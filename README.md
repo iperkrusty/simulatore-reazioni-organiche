@@ -3,7 +3,8 @@
 Portale didattico interattivo in HTML5 standalone per lo studio dei meccanismi di Chimica Organica e per la preparazione agli esami universitari del **Semestre Filtro** (Medicina e Chirurgia, Odontoiatria, Veterinaria), pubblicato su GitHub Pages:
 
 👉 **Portale principale:** https://iperkrusty.github.io/simulatore-reazioni-organiche/  
-👉 **Eserciziario & Simulatore Semestre Filtro:** https://iperkrusty.github.io/simulatore-reazioni-organiche/eserciziario_semestre_filtro.html
+👉 **Eserciziario & Simulatore Semestre Filtro:** https://iperkrusty.github.io/simulatore-reazioni-organiche/eserciziario_semestre_filtro.html  
+👉 **Simulatore di Nomenclatura Chimica:** https://iperkrusty.github.io/simulatore-reazioni-organiche/simulatore_nomenclatura.html
 
 ---
 
@@ -24,6 +25,18 @@ Banca dati strutturata di **688 quesiti commentati** (**474 di Chimica e Propede
   - Calcolo ufficiale MUR (`+1,00` risposta esatta, `−0,10` risposta errata, `0,00` risposta omessa) con verifica separata del superamento della soglia `18/30` per ciascuna disciplina.
   - Valutazione intelligente delle risposte a completamento (case-insensitive, gestione automatica di accenti, pedici/apici chimici, virgola/punto decimale, notazione scientifica e varianti terminologiche).
   - Spiegazione teorica e risolutiva completa per ogni quesito, collegamento diretto ai **Simulatori di Reazioni Organiche** sui quesiti di reattività organica, stampa scheda in PDF e salvataggio locale delle statistiche e dei quesiti da ripassare.
+
+- **Espansione & Rigenerazione da Ulteriori Fonti (`➕ Fonti & Rigenera`):**
+  - Importazione diretta nel browser di file **`.csv`**, **`.json`** e **`.txt`**, incollaggio di nuovi quesiti o inserimento manuale, con esportazione 1-clic del file `banca_dati_semestre_filtro.js` aggiornato.
+  - Pipeline locale (`RIGENERA_BANCA_DATI.bat` + `scripts/rigenera_banca_dati.py` + `fonti_config.json`) per aggiungere intere cartelle di nuove fonti (inclusi PDF) e rigenerare automaticamente la banca dati.
+
+---
+
+## 🏷️ Simulatore di Nomenclatura Chimica (`simulatore_nomenclatura.html`)
+- **Costruttore & Analizzatore interattivo:** genera formule bilanciate con la regola dell'incrocio e il bilanciamento delle cariche (ossidi basici, anidridi, perossidi, idruri, idracidi, idrossidi, ossiacidi, sali binari, sali ternari e sali acidi/idrogenosali) mostrando **Tradizionale**, **IUPAC**, **Stock** e applicazioni biomediche.
+- **Palestra interattiva:** allenamento su *Formula → Nome*, *Nome → Formula*, *Calcolo del Numero di Ossidazione* e *Classificazione*, sia a scelta multipla sia a scrittura libera con correzione automatica.
+- **Verifiche automatiche:** generazione di schede complete (es. 32 quesiti Tradizionale 16 F→N + 16 N→F, 20 IUPAC, 20 composti biomedici) con voto automatico in `/10` e `/30` e stampa PDF.
+- **Tavole di riferimento:** mappa dicotomica, regole prefissi/suffissi e tabella completa dei cationi e anioni poliatomici.
 
 ---
 

@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulatore di Nomenclatura Chimica — Tradizionale, IUPAC &amp; Stock</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --muted-light: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --primary-soft: #e0f2fe;
+      --accent: #7c3aed;
+      --accent-soft: #ede9fe;
+      --emerald: #059669;
+      --emerald-soft: #d1fae5;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 52%, #0d9488 100%);
+      color: #fff;
+      padding: 1.3rem 1.5rem 0;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.18);
+    }
+    .hero-inner { max-width: 1200px; margin: 0 auto; }
+    .hero-top {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 1rem; padding-bottom: 1.1rem;
+    }
+    .pill-badge {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+      padding: 0.24rem 0.68rem; border-radius: 999px;
+      background: rgba(255,255,255,0.16); color: #e0f2fe;
+    }
+    .hero h1 { margin: 0.25rem 0 0.2rem; font-size: clamp(1.3rem, 2.7vw, 1.85rem); font-weight: 800; letter-spacing: -0.02em; }
+    .hero-sub { margin: 0; font-size: 0.91rem; color: rgba(255,255,255,0.88); }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .portal-link {
+      color: #fff; text-decoration: none; font-size: 0.85rem; font-weight: 650;
+      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.26);
+      padding: 0.45rem 0.85rem; border-radius: 999px; transition: background 0.15s;
+    }
+    .portal-link:hover { background: rgba(255,255,255,0.25); }
+
+    .nav-tabs { display: flex; gap: 0.35rem; overflow-x: auto; scrollbar-width: none; }
+    .nav-tab {
+      appearance: none; border: none; background: rgba(255,255,255,0.12);
+      color: rgba(255,255,255,0.9); font-family: inherit; font-size: 0.91rem; font-weight: 650;
+      padding: 0.7rem 1.15rem; border-radius: 11px 11px 0 0; cursor: pointer; white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .nav-tab:hover { background: rgba(255,255,255,0.2); color: #fff; }
+    .nav-tab.active { background: var(--bg); color: var(--text); font-weight: 750; }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 1.5rem 1.25rem 3.5rem; }
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.35rem; box-shadow: var(--shadow);
+      margin-bottom: 1.2rem;
+    }
+    .card-title { margin: 0 0 0.25rem; font-size: 1.12rem; font-weight: 800; display: flex; align-items: center; gap: 0.45rem; }
+    .card-desc { margin: 0 0 1rem; font-size: 0.9rem; color: var(--muted); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.9rem; }
+
+    .field-label {
+      display: block; font-size: 0.78rem; font-weight: 750; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--muted); margin-bottom: 0.4rem;
+    }
+    select, input[type="text"], input[type="search"] {
+      width: 100%; font-family: inherit; font-size: 0.93rem;
+      padding: 0.58rem 0.8rem; border: 1.5px solid var(--border-strong);
+      border-radius: 9px; background: #fff; color: var(--text); outline: none;
+    }
+    select:focus, input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(2,132,199,0.14); }
+
+    .btn {
+      appearance: none; border: 1.5px solid transparent; font-family: inherit;
+      font-size: 0.92rem; font-weight: 700; padding: 0.62rem 1.15rem; border-radius: 10px;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      transition: all 0.14s; text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-emerald:hover { background: #047857; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: #6d28d9; }
+    .btn-outline { background: #fff; border-color: var(--border-strong); color: var(--text); }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+    .btn-sm { font-size: 0.82rem; padding: 0.38rem 0.75rem; border-radius: 8px; }
+
+    /* Formula Display Box */
+    .formula-stage {
+      background: linear-gradient(135deg, #f0f9ff 0%, #f8fafc 60%, #ecfdf5 100%);
+      border: 2px solid #bae6fd; border-radius: 14px; padding: 1.4rem;
+      display: flex; flex-direction: column; gap: 0.85rem;
+    }
+    .formula-big {
+      font-size: clamp(2rem, 4.5vw, 3rem); font-weight: 850; letter-spacing: 0.01em;
+      color: #0c4a6e; line-height: 1.15;
+    }
+    .formula-big sub { font-size: 0.58em; font-weight: 800; }
+    .formula-big sup { font-size: 0.52em; font-weight: 800; }
+
+    .tag {
+      display: inline-block; font-size: 0.76rem; font-weight: 750;
+      padding: 0.2rem 0.58rem; border-radius: 6px; background: #e2e8f0; color: #334155;
+    }
+    .tag-blue { background: var(--primary-soft); color: var(--primary-hover); }
+    .tag-green { background: var(--emerald-soft); color: #047857; }
+    .tag-purple { background: var(--accent-soft); color: #5b21b6; }
+    .tag-amber { background: var(--amber-soft); color: #92400e; }
+
+    .name-row {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.75rem;
+    }
+    .name-box {
+      background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem 0.9rem;
+    }
+    .name-box-lbl { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted-light); }
+    .name-box-val { font-size: 1.02rem; font-weight: 750; color: var(--text); margin-top: 0.15rem; }
+
+    .step-box {
+      background: #fff; border-left: 4px solid var(--primary); border-radius: 0 10px 10px 0;
+      padding: 0.8rem 1rem; font-size: 0.9rem; color: var(--text);
+    }
+    .biomed-box {
+      background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px;
+      padding: 0.75rem 1rem; font-size: 0.88rem; color: #065f46;
+    }
+
+    /* Trainer UI */
+    .opt-btn {
+      appearance: none; width: 100%; text-align: left;
+      background: var(--surface-alt); border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 0.72rem 0.95rem; font-family: inherit; font-size: 0.96rem;
+      cursor: pointer; display: flex; align-items: center; gap: 0.7rem; transition: all 0.13s;
+      margin-bottom: 0.5rem;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: #f0f9ff; }
+    .opt-btn.ok { border-color: var(--emerald); background: var(--emerald-soft); font-weight: 700; }
+    .opt-btn.ko { border-color: var(--danger); background: var(--danger-soft); }
+
+    .feedback-banner {
+      margin-top: 0.9rem; padding: 0.95rem 1.1rem; border-radius: 10px; font-size: 0.92rem;
+    }
+    .feedback-banner.ok { background: var(--emerald-soft); border-left: 4px solid var(--emerald); color: #064e3b; }
+    .feedback-banner.ko { background: var(--danger-soft); border-left: 4px solid var(--danger); color: #7f1d1d; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table.ref-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .ref-table th, .ref-table td { padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--border); text-align: left; }
+    .ref-table th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: var(--surface-alt); }
+    .ref-table tr:hover td { background: #f8fafc; }
+
+    .score-pill {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      background: var(--surface-alt); border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem; border-radius: 999px; font-size: 0.86rem; font-weight: 700;
+    }
+
+    @media print {
+      .hero, .no-print { display: none !important; }
+      body { background: #fff; font-size: 11.5pt; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-top">
+        <div>
+          <span class="pill-badge">🧪 Chimica Inorganica • Liceo &amp; Semestre Filtro</span>
+          <h1>Simulatore di Nomenclatura Chimica</h1>
+          <p class="hero-sub">Costruttore di formule (regola dell'incrocio), analisi N.O., nomenclatura Tradizionale, IUPAC, Stock e composti di interesse biomedico</p>
+        </div>
+        <div class="nav-links">
+          <a class="portal-link" href="eserciziario_semestre_filtro.html">🎓 Eserciziario Semestre Filtro</a>
+          <a class="portal-link" href="index.html">← Portale</a>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="lab" type="button">🧪 Costruttore &amp; Analizzatore</button>
+        <button class="nav-tab" data-tab="trainer" type="button">🎯 Palestra Interattiva</button>
+        <button class="nav-tab" data-tab="exam" type="button">📝 Verifica &amp; Scheda (32 quesiti)</button>
+        <button class="nav-tab" data-tab="tables" type="button">📚 Tavole N.O. &amp; Ioni</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== TAB 1: COSTRUTTORE & ANALIZZATORE ==================== -->
+    <section id="view-lab" class="view-panel active">
+      <div class="card">
+        <h2 class="card-title">⚗️ Costruttore Guidato di Formule &amp; Nomi (Regola dell'Incrocio)</h2>
+        <p class="card-desc">Scegli la classe del composto e combina gli elementi o gli ioni: il simulatore bilancia le cariche, calcola i numeri di ossidazione e genera i nomi Tradizionale, IUPAC e Stock.</p>
+
+        <div class="grid-3">
+          <div>
+            <label class="field-label" for="labClassSelect">1. Classe di Composto</label>
+            <select id="labClassSelect">
+              <option value="ossido_basico">Ossido basico (Metallo + O)</option>
+              <option value="anidride">Anidride / Ossido acido (Non metallo + O)</option>
+              <option value="idruro">Idruro metallico / covalente (El. + H)</option>
+              <option value="idracido">Idracido (H + Alogeno/Calcogeno/CN)</option>
+              <option value="idrossido">Idrossido (Metallo + OH⁻)</option>
+              <option value="ossiacido">Ossiacido (Anidride + H₂O)</option>
+              <option value="sale_binario">Sale binario (Catione + Anione monoatomico)</option>
+              <option value="sale_ternario" selected>Sale ternario / Sale acido (Catione + Ossoanione)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="labLeftSelect">2. Elemento / Catione (+)</label>
+            <select id="labLeftSelect"></select>
+          </div>
+          <div id="labRightWrap">
+            <label class="field-label" for="labRightSelect">3. Anione / Partner (−)</label>
+            <select id="labRightSelect"></select>
+          </div>
+        </div>
+
+        <div class="formula-stage" style="margin-top:1.15rem;" id="labOutputStage"></div>
+      </div>
+
+      <!-- Instant Encyclopedia Search -->
+      <div class="card">
+        <h2 class="card-title">🔎 Analizzatore &amp; Ricerca Rapida (130+ Composti &amp; Ioni)</h2>
+        <p class="card-desc">Digita una formula (es. <code>KMnO4</code>, <code>Fe2O3</code>, <code>H3PO4</code>, <code>NaHCO3</code>, <code>Cu(OH)2</code>) o un nome (es. <em>acido perclorico</em>, <em>bicarbonato</em>, <em>solfito</em>, <em>gesso</em>).</p>
+        <div class="grid-2" style="margin-bottom:0.85rem;">
+          <input type="search" id="labSearchInput" placeholder="Cerca per formula, nome tradizionale, IUPAC o uso biomedico..." />
+          <select id="labSearchClass">
+            <option value="all">Tutte le classi di composti</option>
+            <option value="Ossido basico">Ossidi basici</option>
+            <option value="Anidride / Ossido acido">Anidridi / Ossidi acidi</option>
+            <option value="Perossido">Perossidi</option>
+            <option value="Idruro">Idruri (metallici e covalenti)</option>
+            <option value="Idracido">Idracidi</option>
+            <option value="Idrossido">Idrossidi</option>
+            <option value="Ossiacido">Ossiacidi</option>
+            <option value="Sale binario">Sali binari</option>
+            <option value="Sale ternario">Sali ternari</option>
+            <option value="Sale acido">Sali acidi / Idrogenosali</option>
+          </select>
+        </div>
+        <div class="table-wrap" id="labSearchTableWrap"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PALESTRA INTERATTIVA ==================== -->
+    <section id="view-trainer" class="view-panel">
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem; margin-bottom:0.85rem;">
+          <div>
+            <h2 class="card-title" style="margin:0;">🎯 Palestra Interattiva di Nomenclatura</h2>
+            <p class="card-desc" style="margin:0.15rem 0 0;">Allenati su Formula → Nome, Nome → Formula, calcolo dei Numeri di Ossidazione e classificazione.</p>
+          </div>
+          <div class="score-pill" id="trainerScorePill">✅ 0 &nbsp;|&nbsp; ❌ 0 &nbsp;|&nbsp; 🔥 Serie: 0</div>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label class="field-label" for="trMode">Tipo di Esercizio</label>
+            <select id="trMode">
+              <option value="mix" selected>🔀 Mix completo (tutti i tipi)</option>
+              <option value="f2n">Formula → Nome</option>
+              <option value="n2f">Nome → Formula</option>
+              <option value="no">Calcola il Numero di Ossidazione (N.O.)</option>
+              <option value="class">Classifica il Composto</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="trSystem">Sistema di Nomenclatura</label>
+            <select id="trSystem">
+              <option value="tradizionale" selected>Nomenclatura Tradizionale</option>
+              <option value="iupac">Nomenclatura IUPAC</option>
+              <option value="stock">Notazione di Stock</option>
+              <option value="misto">Misto (Tradizionale + IUPAC)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="trFilter">Ambito / Classi</label>
+            <select id="trFilter">
+              <option value="all" selected>Tutti i composti (Binari + Ternari + Sali acidi)</option>
+              <option value="binari">Solo Composti Binari (Ossidi, Anidridi, Idruri, Idracidi, Sali binari)</option>
+              <option value="ternari">Solo Composti Ternari &amp; Sali acidi (Idrossidi, Ossiacidi, Sali)</option>
+              <option value="biomed">🩺 Solo Composti di Interesse Biomedico (Bellini / Semestre Filtro)</option>
+              <option value="scheda">📄 Composti della Scheda Tradizionale (Binari &amp; Ternari)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:0.85rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem;">
+          <label style="display:inline-flex; align-items:center; gap:0.45rem; font-size:0.9rem; cursor:pointer; color:var(--muted);">
+            <input type="checkbox" id="trFreeInput" />
+            Modalità <strong>Scrittura Libera</strong> (digita formula o nome senza opzioni; disattiva per scelta multipla)
+          </label>
+          <button class="btn btn-primary" id="btnNextTrainerQ" type="button">Nuovo Esercizio →</button>
+        </div>
+      </div>
+
+      <div class="card" id="trainerQuestionCard"></div>
+    </section>
+
+    <!-- ==================== TAB 3: VERIFICA & SCHEDA AUTOMATICA ==================== -->
+    <section id="view-exam" class="view-panel">
+      <div class="card no-print">
+        <h2 class="card-title">📝 Genera Verifica di Nomenclatura con Correzione Automatica</h2>
+        <p class="card-desc">Replica la scheda didattica classica (16 Formula → Nome + 16 Nome → Formula) oppure genera una verifica bilanciata con voto automatico in decimi e trentesimi.</p>
+        <div class="grid-3">
+          <div>
+            <label class="field-label" for="exPreset">Modello di Verifica</label>
+            <select id="exPreset">
+              <option value="trad32" selected>Scheda Nomenclatura Tradizionale (32 quesiti: 16 F→N + 16 N→F)</option>
+              <option value="iupac20">Verifica Nomenclatura IUPAC (20 quesiti: 10 F→N + 10 N→F)</option>
+              <option value="biomed20">Verifica Composti Biomedici Semestre Filtro (20 quesiti misti)</option>
+              <option value="full24">Verifica Completa Bilanciata (24 quesiti: F→N, N→F, N.O., Classi)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="exAnswerMode">Modalità Risposta</label>
+            <select id="exAnswerMode">
+              <option value="mc" selected>Scelta Multipla (4 opzioni)</option>
+              <option value="free">Scrittura Libera (stile scheda cartacea)</option>
+            </select>
+          </div>
+          <div style="display:flex; align-items:flex-end; gap:0.5rem;">
+            <button class="btn btn-primary" id="btnStartNomExam" type="button" style="flex:1;">Genera Verifica →</button>
+            <button class="btn btn-outline" onclick="window.print()" type="button" title="Stampa scheda">🖨️</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="nomExamArea"></div>
+    </section>
+
+    <!-- ==================== TAB 4: TAVOLE DI RIFERIMENTO ==================== -->
+    <section id="view-tables" class="view-panel">
+      <div class="card">
+        <h2 class="card-title">🧭 Mappa Dicotomica &amp; Regole di Nomenclatura</h2>
+        <div class="grid-2" style="margin-top:0.75rem;">
+          <div class="step-box">
+            <strong>Schema di formazione dei composti inorganici</strong><br/>
+            • <strong>Metallo + O₂</strong> → <strong>Ossido basico</strong> → <em>+ H₂O</em> → <strong>Idrossido</strong> <code>Me(OH)ₙ</code><br/>
+            • <strong>Non metallo + O₂</strong> → <strong>Anidride (Ossido acido)</strong> → <em>+ H₂O</em> → <strong>Ossiacido</strong> <code>HₐXᵦO𝒸</code><br/>
+            • <strong>Metallo + H₂</strong> → <strong>Idruro metallico</strong> (H ha n.o. <code>−1</code>)<br/>
+            • <strong>Non metallo (gr. 16–17) + H₂</strong> → <strong>Idracido</strong> (H ha n.o. <code>+1</code>, suffisso <code>-idrico</code> / <code>-uro di idrogeno</code>)<br/>
+            • <strong>Idrossido + Acido</strong> → <strong>Sale + H₂O</strong> (<code>-idrico → -uro</code>, <code>-oso → -ito</code>, <code>-ico → -ato</code>)
+          </div>
+          <div class="step-box" style="border-left-color:var(--accent);">
+            <strong>Prefissi &amp; Suffissi Tradizionali (es. Cloro +1, +3, +5, +7)</strong><br/>
+            • N.O. più basso (<code>+1</code>): <code>ipo-...-oso</code> → Anidride ipoclorosa, Acido ipocloroso, <strong>Ipoclorito</strong> (<code>ClO⁻</code>)<br/>
+            • N.O. intermedio basso (<code>+3</code>): <code>...-oso</code> → Anidride clorosa, Acido cloroso, <strong>Clorito</strong> (<code>ClO₂⁻</code>)<br/>
+            • N.O. intermedio alto (<code>+5</code>): <code>...-ico</code> → Anidride clorica, Acido clorico, <strong>Clorato</strong> (<code>ClO₃⁻</code>)<br/>
+            • N.O. più alto (<code>+7</code>): <code>per-...-ico</code> → Anidride perclorica, Acido perclorico, <strong>Perclorato</strong> (<code>ClO₄⁻</code>)<br/>
+            • <strong>Metalli anfoteri</strong>: <code>Cr</code> (+2/+3 basico, +6 acido) e <code>Mn</code> (+2/+3 basico, +4/+6/+7 acido).
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">📋 Tabella degli Ioni Principali (Cationi e Anioni Poliatomici)</h2>
+        <div class="grid-2" style="margin-top:0.75rem;">
+          <div class="table-wrap" id="refCationsTable"></div>
+          <div class="table-wrap" id="refAnionsTable"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // ==================== FORMAT FORMULA HELPER ====================
+      function formatFormulaHtml(f) {
+        if (!f) return "";
+        // Render charges at end like 2-, 3+, -, + and numeric subscripts
+        let s = String(f);
+        // Handle trailing ionic charge e.g. SO4^2-, NH4^+
+        if (s.includes("^")) {
+          const [base, chg] = s.split("^");
+          return base.replace(/(\d+)/g, "<sub>$1</sub>") + `<sup>${chg}</sup>`;
+        }
+        return s.replace(/(\d+)/g, "<sub>$1</sub>");
+      }
+
+      function normStr(s) {
+        return String(s || "")
+          .trim()
+          .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase()
+          .replace(/\s+/g, " ")
+          .replace(/^(mon)ossido/, "ossido")
+          .replace(/\(i+\)|\(iv\)|\(v\)|\(vi\)|\(vii\)/g, m => m.replace(/\s+/g, ""));
+      }
+
+      function normFormula(s) {
+        const subMap = { "₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9" };
+        return String(s || "").trim()
+          .replace(/[₀-₉]/g, c => subMap[c] || c)
+          .replace(/\s+/g, "");
+      }
+
+      // ==================== CATIONS & ANIONS CATALOG ====================
+      const CATIONS = [
+        { sym: "Li", chg: 1, name: "litio", tradAdj: "di litio", single: true, stock: "di litio" },
+        { sym: "Na", chg: 1, name: "sodio", tradAdj: "di sodio", single: true, stock: "di sodio" },
+        { sym: "K", chg: 1, name: "potassio", tradAdj: "di potassio", single: true, stock: "di potassio" },
+        { sym: "Ag", chg: 1, name: "argento", tradAdj: "di argento", single: true, stock: "di argento(I)" },
+        { sym: "NH4", chg: 1, name: "ammonio", tradAdj: "di ammonio", single: true, poly: true, stock: "di ammonio" },
+        { sym: "Mg", chg: 2, name: "magnesio", tradAdj: "di magnesio", single: true, stock: "di magnesio" },
+        { sym: "Ca", chg: 2, name: "calcio", tradAdj: "di calcio", single: true, stock: "di calcio" },
+        { sym: "Ba", chg: 2, name: "bario", tradAdj: "di bario", single: true, stock: "di bario" },
+        { sym: "Zn", chg: 2, name: "zinco", tradAdj: "di zinco", single: true, stock: "di zinco" },
+        { sym: "Al", chg: 3, name: "alluminio", tradAdj: "di alluminio", single: true, stock: "di alluminio" },
+        { sym: "Fe", chg: 2, name: "ferro", tradAdj: "ferroso", single: false, stock: "di ferro(II)" },
+        { sym: "Fe", chg: 3, name: "ferro", tradAdj: "ferrico", single: false, stock: "di ferro(III)" },
+        { sym: "Cu", chg: 1, name: "rame", tradAdj: "rameoso", single: false, stock: "di rame(I)" },
+        { sym: "Cu", chg: 2, name: "rame", tradAdj: "rameico", single: false, stock: "di rame(II)" },
+        { sym: "Sn", chg: 2, name: "stagno", tradAdj: "stannoso", single: false, stock: "di stagno(II)" },
+        { sym: "Sn", chg: 4, name: "stagno", tradAdj: "stannico", single: false, stock: "di stagno(IV)" },
+        { sym: "Pb", chg: 2, name: "piombo", tradAdj: "piomboso", single: false, stock: "di piombo(II)" },
+        { sym: "Pb", chg: 4, name: "piombo", tradAdj: "piombico", single: false, stock: "di piombo(IV)" },
+        { sym: "Hg", chg: 1, name: "mercurio", tradAdj: "mercuroso", single: false, stock: "di mercurio(I)" },
+        { sym: "Hg", chg: 2, name: "mercurio", tradAdj: "mercurico", single: false, stock: "di mercurio(II)" },
+        { sym: "Cr", chg: 2, name: "cromo", tradAdj: "cromoso", single: false, stock: "di cromo(II)" },
+        { sym: "Cr", chg: 3, name: "cromo", tradAdj: "cromico", single: false, stock: "di cromo(III)" },
+        { sym: "Mn", chg: 2, name: "manganese", tradAdj: "manganoso", single: false, stock: "di manganese(II)" },
+        { sym: "Au", chg: 1, name: "oro", tradAdj: "auroso", single: false, stock: "di oro(I)" },
+        { sym: "Au", chg: 3, name: "oro", tradAdj: "aurico", single: false, stock: "di oro(III)" },
+        { sym: "Co", chg: 2, name: "cobalto", tradAdj: "cobaltoso", single: false, stock: "di cobalto(II)" },
+        { sym: "Co", chg: 3, name: "cobalto", tradAdj: "cobaltico", single: false, stock: "di cobalto(III)" },
+        { sym: "Ni", chg: 2, name: "nichel", tradAdj: "nicheloso", single: false, stock: "di nichel(II)" },
+      ];
+
+      const MONO_ANIONS = [
+        { sym: "F", chg: 1, trad: "Fluoruro", iupac: "fluoruro", acid: "HF (acido fluoridrico)" },
+        { sym: "Cl", chg: 1, trad: "Cloruro", iupac: "cloruro", acid: "HCl (acido cloridrico)" },
+        { sym: "Br", chg: 1, trad: "Bromuro", iupac: "bromuro", acid: "HBr (acido bromidrico)" },
+        { sym: "I", chg: 1, trad: "Ioduro", iupac: "ioduro", acid: "HI (acido iodidrico)" },
+        { sym: "S", chg: 2, trad: "Solfuro", iupac: "solfuro", acid: "H2S (acido solfidrico)" },
+        { sym: "CN", chg: 1, trad: "Cianuro", iupac: "cianuro", poly: true, acid: "HCN (acido cianidrico)" },
+      ];
+
+      const POLY_ANIONS = [
+        { sym: "CO3", chg: 2, trad: "Carbonato", iupac: "triossocarbonato(IV)", acid: "H2CO3 (acido carbonico)", central: "C", no: "+4" },
+        { sym: "HCO3", chg: 1, trad: "Bicarbonato (Carbonato acido)", iupac: "idrogenotriossocarbonato(IV)", acid: "H2CO3 (1° dissoc.)", central: "C", no: "+4", isAcidSalt: true },
+        { sym: "SO3", chg: 2, trad: "Solfito", iupac: "triossosolfato(IV)", acid: "H2SO3 (acido solforoso)", central: "S", no: "+4" },
+        { sym: "SO4", chg: 2, trad: "Solfato", iupac: "tetraossosolfato(VI)", acid: "H2SO4 (acido solforico)", central: "S", no: "+6" },
+        { sym: "HSO4", chg: 1, trad: "Bisolfato (Solfato acido)", iupac: "idrogenotetraossosolfato(VI)", acid: "H2SO4 (1° dissoc.)", central: "S", no: "+6", isAcidSalt: true },
+        { sym: "NO2", chg: 1, trad: "Nitrito", iupac: "diossonitrato(III)", acid: "HNO2 (acido nitroso)", central: "N", no: "+3" },
+        { sym: "NO3", chg: 1, trad: "Nitrato", iupac: "triossonitrato(V)", acid: "HNO3 (acido nitrico)", central: "N", no: "+5" },
+        { sym: "PO4", chg: 3, trad: "Fosfato", iupac: "tetraossofosfato(V)", acid: "H3PO4 (acido ortofosforico)", central: "P", no: "+5" },
+        { sym: "HPO4", chg: 2, trad: "Fosfato monoacido (Idrogenofosfato)", iupac: "monoidrogenotetraossofosfato(V)", acid: "H3PO4 (2° dissoc.)", central: "P", no: "+5", isAcidSalt: true },
+        { sym: "H2PO4", chg: 1, trad: "Fosfato biacido (Diidrogenofosfato)", iupac: "diidrogenotetraossofosfato(V)", acid: "H3PO4 (1° dissoc.)", central: "P", no: "+5", isAcidSalt: true },
+        { sym: "ClO", chg: 1, trad: "Ipoclorito", iupac: "monossoclorato(I)", acid: "HClO (acido ipocloroso)", central: "Cl", no: "+1" },
+        { sym: "ClO2", chg: 1, trad: "Clorito", iupac: "diossoclorato(III)", acid: "HClO2 (acido cloroso)", central: "Cl", no: "+3" },
+        { sym: "ClO3", chg: 1, trad: "Clorato", iupac: "triossoclorato(V)", acid: "HClO3 (acido clorico)", central: "Cl", no: "+5" },
+        { sym: "ClO4", chg: 1, trad: "Perclorato", iupac: "tetraossoclorato(VII)", acid: "HClO4 (acido perclorico)", central: "Cl", no: "+7" },
+        { sym: "CrO4", chg: 2, trad: "Cromato", iupac: "tetraossocromato(VI)", acid: "H2CrO4 (acido cromico)", central: "Cr", no: "+6" },
+        { sym: "Cr2O7", chg: 2, trad: "Dicromato (Bicromato)", iupac: "eptaossodicromato(VI)", acid: "H2Cr2O7 (acido dicromico)", central: "Cr", no: "+6" },
+        { sym: "MnO4", chg: 1, trad: "Permanganato", iupac: "tetraossomanganato(VII)", acid: "HMnO4 (acido permanganico)", central: "Mn", no: "+7" },
+        { sym: "BO3", chg: 3, trad: "Borato", iupac: "triossoborato(III)", acid: "H3BO3 (acido borico)", central: "B", no: "+3" },
+        { sym: "S2O3", chg: 2, trad: "Tiosolfato", iupac: "triossotiosolfato(VI)", acid: "H2S2O3 (acido tiosolforico)", central: "S", no: "+2" },
+        { sym: "C2O4", chg: 2, trad: "Ossalato", iupac: "etandioato", acid: "H2C2O4 (acido ossalico)", central: "C", no: "+3" },
+      ];
+
+      // ==================== ENCYCLOPEDIA OF 100+ CURATED COMPOUNDS ====================
+      // Covers Bellini (biomedical), Versari (Scheda Tradizionale), Guilizzoni (IUPAC/Trad/Stock)
+      const COMPOUNDS = [
+        // --- OSSIDI BASICI ---
+        { f:"Li2O", cls:"Ossido basico", el:"Li", no:"+1", trad:"Ossido di litio", iupac:"Monossido di dilitio", stock:"Ossido di litio", alt:["ossido di dilitio"], rxn:"4 Li + O2 → 2 Li2O" },
+        { f:"Na2O", cls:"Ossido basico", el:"Na", no:"+1", trad:"Ossido di sodio", iupac:"Monossido di disodio", stock:"Ossido di sodio", alt:["ossido di disodio"], rxn:"4 Na + O2 → 2 Na2O" },
+        { f:"K2O", cls:"Ossido basico", el:"K", no:"+1", trad:"Ossido di potassio", iupac:"Monossido di dipotassio", stock:"Ossido di potassio", alt:["ossido di dipotassio"], rxn:"4 K + O2 → 2 K2O" },
+        { f:"MgO", cls:"Ossido basico", el:"Mg", no:"+2", trad:"Ossido di magnesio", iupac:"Monossido di magnesio", stock:"Ossido di magnesio", biomed:"Antiacido gastrico e lassativo osmotico (magnesia).", rxn:"2 Mg + O2 → 2 MgO" },
+        { f:"CaO", cls:"Ossido basico", el:"Ca", no:"+2", trad:"Ossido di calcio", iupac:"Monossido di calcio", stock:"Ossido di calcio", alt:["calce viva"], rxn:"2 Ca + O2 → 2 CaO" },
+        { f:"ZnO", cls:"Ossido basico", el:"Zn", no:"+2", trad:"Ossido di zinco", iupac:"Monossido di zinco", stock:"Ossido di zinco", biomed:"Componente di paste e unguenti dermatologici ad azione lenitiva e antinfiammatoria.", rxn:"2 Zn + O2 → 2 ZnO" },
+        { f:"Al2O3", cls:"Ossido basico", el:"Al", no:"+3", trad:"Ossido di alluminio", iupac:"Triossido di dialluminio", stock:"Ossido di alluminio", alt:["allumina"], rxn:"4 Al + 3 O2 → 2 Al2O3" },
+        { f:"FeO", cls:"Ossido basico", el:"Fe", no:"+2", trad:"Ossido ferroso", iupac:"Monossido di ferro", stock:"Ossido di ferro(II)", rxn:"2 Fe + O2 → 2 FeO" },
+        { f:"Fe2O3", cls:"Ossido basico", el:"Fe", no:"+3", trad:"Ossido ferrico", iupac:"Triossido di diferro", stock:"Ossido di ferro(III)", scheda:true, rxn:"4 Fe + 3 O2 → 2 Fe2O3" },
+        { f:"Cu2O", cls:"Ossido basico", el:"Cu", no:"+1", trad:"Ossido rameoso", iupac:"Monossido di dirame", stock:"Ossido di rame(I)", scheda:true, rxn:"4 Cu + O2 → 2 Cu2O" },
+        { f:"CuO", cls:"Ossido basico", el:"Cu", no:"+2", trad:"Ossido rameico", iupac:"Monossido di rame", stock:"Ossido di rame(II)", rxn:"2 Cu + O2 → 2 CuO" },
+        { f:"SnO", cls:"Ossido basico", el:"Sn", no:"+2", trad:"Ossido stannoso", iupac:"Monossido di stagno", stock:"Ossido di stagno(II)", scheda:true, rxn:"2 Sn + O2 → 2 SnO" },
+        { f:"SnO2", cls:"Ossido basico", el:"Sn", no:"+4", trad:"Ossido stannico", iupac:"Diossido di stagno", stock:"Ossido di stagno(IV)", rxn:"Sn + O2 → SnO2" },
+        { f:"PbO", cls:"Ossido basico", el:"Pb", no:"+2", trad:"Ossido piomboso", iupac:"Monossido di piombo", stock:"Ossido di piombo(II)", biomed:"Composto tossico del piombo (rischio saturnismo).", rxn:"2 Pb + O2 → 2 PbO" },
+        { f:"PbO2", cls:"Ossido basico", el:"Pb", no:"+4", trad:"Ossido piombico", iupac:"Diossido di piombo", stock:"Ossido di piombo(IV)", scheda:true, biomed:"Tossico (saturnismo); forte ossidante.", rxn:"Pb + O2 → PbO2" },
+        { f:"Cr2O3", cls:"Ossido basico", el:"Cr", no:"+3", trad:"Ossido cromico", iupac:"Triossido di dicromo", stock:"Ossido di cromo(III)", rxn:"4 Cr + 3 O2 → 2 Cr2O3 (anfotero)" },
+        { f:"MnO", cls:"Ossido basico", el:"Mn", no:"+2", trad:"Ossido manganoso", iupac:"Monossido di manganese", stock:"Ossido di manganese(II)", rxn:"2 Mn + O2 → 2 MnO" },
+
+        // --- PEROSSIDI ---
+        { f:"H2O2", cls:"Perossido", el:"O", no:"-1", trad:"Perossido di idrogeno", iupac:"Diossido di diidrogeno", stock:"Perossido di idrogeno", alt:["acqua ossigenata"], biomed:"Disinfettante antisettico e sbiancante odontoiatrico; degradato dalla catalasi perossisomiale.", rxn:"L'ossigeno nei perossidi ha n.o. = −1" },
+        { f:"Na2O2", cls:"Perossido", el:"O", no:"-1", trad:"Perossido di sodio", iupac:"Diossido di disodio", stock:"Perossido di sodio", rxn:"2 Na + O2 → Na2O2 (O ha n.o. −1)" },
+        { f:"BaO2", cls:"Perossido", el:"O", no:"-1", trad:"Perossido di bario", iupac:"Diossido di bario", stock:"Perossido di bario", rxn:"BaO + ½ O2 → BaO2 (O ha n.o. −1)" },
+
+        // --- ANIDRIDI / OSSIDI ACIDI ---
+        { f:"CO", cls:"Anidride / Ossido acido", el:"C", no:"+2", trad:"Ossido di carbonio", iupac:"Monossido di carbonio", stock:"Ossido di carbonio(II)", biomed:"Gas altamente tossico: lega il ferro dell'emoglobina con affinità ~200 volte superiore a O₂ (carbossiemoglobina).", rxn:"Ossido neutro (non dà anidride)" },
+        { f:"CO2", cls:"Anidride / Ossido acido", el:"C", no:"+4", trad:"Anidride carbonica", iupac:"Diossido di carbonio", stock:"Ossido di carbonio(IV)", scheda:true, biomed:"Prodotto finale della respirazione cellulare; in acqua forma il tampone H₂CO₃/HCO₃⁻ del sangue.", rxn:"C + O2 → CO2" },
+        { f:"SO2", cls:"Anidride / Ossido acido", el:"S", no:"+4", trad:"Anidride solforosa", iupac:"Diossido di zolfo", stock:"Ossido di zolfo(IV)", rxn:"S + O2 → SO2" },
+        { f:"SO3", cls:"Anidride / Ossido acido", el:"S", no:"+6", trad:"Anidride solforica", iupac:"Triossido di zolfo", stock:"Ossido di zolfo(VI)", scheda:true, rxn:"2 SO2 + O2 → 2 SO3" },
+        { f:"NO", cls:"Anidride / Ossido acido", el:"N", no:"+2", trad:"Ossido nitrico", iupac:"Monossido di azoto", stock:"Ossido di azoto(II)", alt:["ossido di azoto"], biomed:"Messaggero gassoso vasodilatatore (attiva la guanilato ciclasi solubile → cGMP).", rxn:"Ossido neutro dell'azoto (n.o. +2)" },
+        { f:"N2O3", cls:"Anidride / Ossido acido", el:"N", no:"+3", trad:"Anidride nitrosa", iupac:"Triossido di diazoto", stock:"Ossido di azoto(III)", scheda:true, rxn:"N2O3 + H2O → 2 HNO2" },
+        { f:"NO2", cls:"Anidride / Ossido acido", el:"N", no:"+4", trad:"Diossido di azoto", iupac:"Diossido di azoto", stock:"Ossido di azoto(IV)", rxn:"Ossido radicalico dell'azoto (n.o. +4)" },
+        { f:"N2O5", cls:"Anidride / Ossido acido", el:"N", no:"+5", trad:"Anidride nitrica", iupac:"Pentossido di diazoto", stock:"Ossido di azoto(V)", rxn:"N2O5 + H2O → 2 HNO3" },
+        { f:"P2O3", cls:"Anidride / Ossido acido", el:"P", no:"+3", trad:"Anidride fosforosa", iupac:"Triossido di difosforo", stock:"Ossido di fosforo(III)", rxn:"P2O3 + 3 H2O → 2 H3PO3" },
+        { f:"P2O5", cls:"Anidride / Ossido acido", el:"P", no:"+5", trad:"Anidride fosforica", iupac:"Pentossido di difosforo", stock:"Ossido di fosforo(V)", scheda:true, rxn:"Formula molecolare reale P4O10; P2O5 + 3 H2O → 2 H3PO4" },
+        { f:"B2O3", cls:"Anidride / Ossido acido", el:"B", no:"+3", trad:"Anidride borica", iupac:"Triossido di diboro", stock:"Ossido di boro(III)", rxn:"B2O3 + 3 H2O → 2 H3BO3" },
+        { f:"SiO2", cls:"Anidride / Ossido acido", el:"Si", no:"+4", trad:"Anidride silicica", iupac:"Diossido di silicio", stock:"Ossido di silicio(IV)", alt:["silice"], rxn:"Solido covalente reticolare (quarzo)" },
+        { f:"Cl2O", cls:"Anidride / Ossido acido", el:"Cl", no:"+1", trad:"Anidride ipoclorosa", iupac:"Monossido di dicloro", stock:"Ossido di cloro(I)", scheda:true, rxn:"Cl2O + H2O → 2 HClO" },
+        { f:"Cl2O3", cls:"Anidride / Ossido acido", el:"Cl", no:"+3", trad:"Anidride clorosa", iupac:"Triossido di dicloro", stock:"Ossido di cloro(III)", rxn:"Cl2O3 + H2O → 2 HClO2" },
+        { f:"Cl2O5", cls:"Anidride / Ossido acido", el:"Cl", no:"+5", trad:"Anidride clorica", iupac:"Pentossido di dicloro", stock:"Ossido di cloro(V)", rxn:"Cl2O5 + H2O → 2 HClO3" },
+        { f:"Cl2O7", cls:"Anidride / Ossido acido", el:"Cl", no:"+7", trad:"Anidride perclorica", iupac:"Eptossido di dicloro", stock:"Ossido di cloro(VII)", scheda:true, rxn:"Cl2O7 + H2O → 2 HClO4" },
+        { f:"CrO3", cls:"Anidride / Ossido acido", el:"Cr", no:"+6", trad:"Anidride cromica", iupac:"Triossido di cromo", stock:"Ossido di cromo(VI)", biomed:"Cromo esavalente altamente tossico e cancerogeno.", rxn:"CrO3 + H2O → H2CrO4 (Cr con n.o. +6 si comporta da non metallo)" },
+        { f:"Mn2O7", cls:"Anidride / Ossido acido", el:"Mn", no:"+7", trad:"Anidride permanganica", iupac:"Eptossido di dimanganese", stock:"Ossido di manganese(VII)", rxn:"Mn2O7 + H2O → 2 HMnO4 (Mn +7 è acido)" },
+
+        // --- IDRURI ---
+        { f:"NaH", cls:"Idruro", el:"H", no:"-1", trad:"Idruro di sodio", iupac:"Monoidruro di sodio", stock:"Idruro di sodio", scheda:true, rxn:"2 Na + H2 → 2 NaH (H = −1 negli idruri metallici)" },
+        { f:"CaH2", cls:"Idruro", el:"H", no:"-1", trad:"Idruro di calcio", iupac:"Diidruro di calcio", stock:"Idruro di calcio", rxn:"Ca + H2 → CaH2" },
+        { f:"AlH3", cls:"Idruro", el:"H", no:"-1", trad:"Idruro di alluminio", iupac:"Triidruro di alluminio", stock:"Idruro di alluminio", rxn:"Idruro metallico (H = −1)" },
+        { f:"FeH2", cls:"Idruro", el:"Fe", no:"+2", trad:"Idruro ferroso", iupac:"Diidruro di ferro", stock:"Idruro di ferro(II)", scheda:true, rxn:"Fe(+2) + 2 H(−1) → FeH2" },
+        { f:"NH3", cls:"Idruro", el:"N", no:"-3", trad:"Ammoniaca", iupac:"Triidruro di azoto", stock:"Azano", biomed:"Prodotto tossico del catabolismo degli amminoacidi, convertito in urea dal ciclo dell'urea epatico.", rxn:"Idruro covalente (H = +1, N = −3)" },
+        { f:"PH3", cls:"Idruro", el:"P", no:"-3", trad:"Fosfina", iupac:"Triidruro di fosforo", stock:"Fosfano", biomed:"Gas tossico liberato nei processi di decomposizione organica.", rxn:"Idruro covalente (H = +1)" },
+        { f:"CH4", cls:"Idruro", el:"C", no:"-4", trad:"Metano", iupac:"Tetraidruro di carbonio", stock:"Metano", biomed:"Prodotto dalla flora batterica metanogena intestinale.", rxn:"Idruro covalente (geometria tetraedrica 109,5°)" },
+
+        // --- IDRACIDI ---
+        { f:"HF", cls:"Idracido", el:"F", no:"-1", trad:"Acido fluoridrico", iupac:"Fluoruro di idrogeno", stock:"Fluoruro di idrogeno", rxn:"H2 + F2 → 2 HF (acido debole, attacca il vetro)" },
+        { f:"HCl", cls:"Idracido", el:"Cl", no:"-1", trad:"Acido cloridrico", iupac:"Cloruro di idrogeno", stock:"Cloruro di idrogeno", scheda:true, biomed:"Secreto dalle cellule parietali gastriche (pH succo gastrico ~1,5–2) per attivare il pepsinogeno e uccidere patogeni.", rxn:"H2 + Cl2 → 2 HCl (acido forte)" },
+        { f:"HBr", cls:"Idracido", el:"Br", no:"-1", trad:"Acido bromidrico", iupac:"Bromuro di idrogeno", stock:"Bromuro di idrogeno", scheda:true, rxn:"H2 + Br2 → 2 HBr (acido forte)" },
+        { f:"HI", cls:"Idracido", el:"I", no:"-1", trad:"Acido iodidrico", iupac:"Ioduro di idrogeno", stock:"Ioduro di idrogeno", biomed:"Impiegato nella sintesi di ioduri per la profilassi tiroidea.", rxn:"H2 + I2 ⇌ 2 HI (acido forte)" },
+        { f:"H2S", cls:"Idracido", el:"S", no:"-2", trad:"Acido solfidrico", iupac:"Solfuro di diidrogeno", stock:"Solfuro di diidrogeno", scheda:true, biomed:"Gas tossico dal tipico odore di uova marce; interferisce con emoglobina e citocromo c ossidasi.", rxn:"Acido diprotico debole" },
+        { f:"HCN", cls:"Idracido", el:"C", no:"+2", trad:"Acido cianidrico", iupac:"Cianuro di idrogeno", stock:"Cianuro di idrogeno", alt:["acido prussico"], biomed:"Potente veleno metabolico: blocca il Complesso IV (citocromo c ossidasi) della catena respiratoria mitocondriale.", rxn:"Idracido ternario (pseudoidracido)" },
+
+        // --- IDROSSIDI ---
+        { f:"NaOH", cls:"Idrossido", el:"Na", no:"+1", trad:"Idrossido di sodio", iupac:"Monoidrossido di sodio", stock:"Idrossido di sodio", alt:["soda caustica"], rxn:"Na2O + H2O → 2 NaOH (base forte)" },
+        { f:"KOH", cls:"Idrossido", el:"K", no:"+1", trad:"Idrossido di potassio", iupac:"Monoidrossido di potassio", stock:"Idrossido di potassio", alt:["potassa caustica"], rxn:"K2O + H2O → 2 KOH (base forte)" },
+        { f:"Mg(OH)2", cls:"Idrossido", el:"Mg", no:"+2", trad:"Idrossido di magnesio", iupac:"Diidrossido di magnesio", stock:"Idrossido di magnesio", scheda:true, biomed:"Usato come antiacido gastrico e lassativo (latte di magnesia).", rxn:"MgO + H2O → Mg(OH)2" },
+        { f:"Ca(OH)2", cls:"Idrossido", el:"Ca", no:"+2", trad:"Idrossido di calcio", iupac:"Diidrossido di calcio", stock:"Idrossido di calcio", alt:["calce spenta"], rxn:"CaO + H2O → Ca(OH)2" },
+        { f:"Al(OH)3", cls:"Idrossido", el:"Al", no:"+3", trad:"Idrossido di alluminio", iupac:"Triidrossido di alluminio", stock:"Idrossido di alluminio", scheda:true, biomed:"Antiacido per iperacidità gastrica e adiuvante in diversi vaccini.", rxn:"Idrossido anfotero" },
+        { f:"Fe(OH)2", cls:"Idrossido", el:"Fe", no:"+2", trad:"Idrossido ferroso", iupac:"Diidrossido di ferro", stock:"Idrossido di ferro(II)", rxn:"FeO + H2O → Fe(OH)2" },
+        { f:"Fe(OH)3", cls:"Idrossido", el:"Fe", no:"+3", trad:"Idrossido ferrico", iupac:"Triidrossido di ferro", stock:"Idrossido di ferro(III)", scheda:true, rxn:"Fe2O3 + 3 H2O → 2 Fe(OH)3" },
+        { f:"Cu(OH)2", cls:"Idrossido", el:"Cu", no:"+2", trad:"Idrossido rameico", iupac:"Diidrossido di rame", stock:"Idrossido di rame(II)", scheda:true, rxn:"CuO + H2O → Cu(OH)2" },
+        { f:"Sn(OH)2", cls:"Idrossido", el:"Sn", no:"+2", trad:"Idrossido stannoso", iupac:"Diidrossido di stagno", stock:"Idrossido di stagno(II)", rxn:"SnO + H2O → Sn(OH)2" },
+
+        // --- OSSIACIDI ---
+        { f:"H2CO3", cls:"Ossiacido", el:"C", no:"+4", trad:"Acido carbonico", iupac:"Acido triossocarbonico(IV)", stock:"Acido triossocarbonico(IV)", biomed:"Costituente del principale sistema tampone ematico (CO₂/H₂CO₃/HCO₃⁻) che regola il pH del sangue a 7,4.", rxn:"CO2 + H2O ⇌ H2CO3" },
+        { f:"H3BO3", cls:"Ossiacido", el:"B", no:"+3", trad:"Acido borico", iupac:"Acido triossoborico(III)", stock:"Acido triossoborico(III)", alt:["acido ortoborico"], biomed:"Antisettico blando per piccole ferite cutanee e lavaggi oculari.", rxn:"B2O3 + 3 H2O → 2 H3BO3" },
+        { f:"HNO2", cls:"Ossiacido", el:"N", no:"+3", trad:"Acido nitroso", iupac:"Acido diossonitrico(III)", stock:"Acido diossonitrico(III)", scheda:true, rxn:"N2O3 + H2O → 2 HNO2" },
+        { f:"HNO3", cls:"Ossiacido", el:"N", no:"+5", trad:"Acido nitrico", iupac:"Acido triossonitrico(V)", stock:"Acido triossonitrico(V)", scheda:true, rxn:"N2O5 + H2O → 2 HNO3 (acido forte)" },
+        { f:"H2SO3", cls:"Ossiacido", el:"S", no:"+4", trad:"Acido solforoso", iupac:"Acido triossosolforico(IV)", stock:"Acido triossosolforico(IV)", scheda:true, rxn:"SO2 + H2O → H2SO3" },
+        { f:"H2SO4", cls:"Ossiacido", el:"S", no:"+6", trad:"Acido solforico", iupac:"Acido tetraossosolforico(VI)", stock:"Acido tetraossosolforico(VI)", scheda:true, rxn:"SO3 + H2O → H2SO4 (acido forte diprotico)" },
+        { f:"H3PO3", cls:"Ossiacido", el:"P", no:"+3", trad:"Acido fosforoso", iupac:"Acido triossofosforico(III)", stock:"Acido triossofosforico(III)", alt:["acido ortofosforoso"], rxn:"P2O3 + 3 H2O → 2 H3PO3 (diprotico: 1 H legato diretto a P)" },
+        { f:"H3PO4", cls:"Ossiacido", el:"P", no:"+5", trad:"Acido fosforico", iupac:"Acido tetraossofosforico(V)", stock:"Acido tetraossofosforico(V)", alt:["acido ortofosforico"], biomed:"Mordenzante odontoiatrico; i suoi anioni H₂PO₄⁻/HPO₄²⁻ formano il tampone fosfato intracellulare e lo scheletro di DNA/ATP.", rxn:"P2O5 + 3 H2O → 2 H3PO4" },
+        { f:"HPO3", cls:"Ossiacido", el:"P", no:"+5", trad:"Acido metafosforico", iupac:"Acido triossofosforico(V)", stock:"Acido triossofosforico(V)", rxn:"P2O5 + 1 H2O → 2 HPO3 (prefisso meta- = 1 H2O)" },
+        { f:"H4P2O7", cls:"Ossiacido", el:"P", no:"+5", trad:"Acido pirofosforico", iupac:"Acido eptaossodifosforico(V)", stock:"Acido eptaossodifosforico(V)", alt:["acido difosforico"], biomed:"Il suo anione pirofosfato (PPi) viene liberato nella polimerizzazione di DNA e RNA rendendola irreversibile.", rxn:"P2O5 + 2 H2O → H4P2O7 (prefisso piro- = 2 H2O)" },
+        { f:"HClO", cls:"Ossiacido", el:"Cl", no:"+1", trad:"Acido ipocloroso", iupac:"Acido monossoclorico(I)", stock:"Acido monossoclorico(I)", biomed:"Prodotto dalla mieloperossidasi dei neutrofili durante il burst respiratorio antibatterico.", rxn:"Cl2O + H2O → 2 HClO" },
+        { f:"HClO2", cls:"Ossiacido", el:"Cl", no:"+3", trad:"Acido cloroso", iupac:"Acido diossoclorico(III)", stock:"Acido diossoclorico(III)", rxn:"Cl2O3 + H2O → 2 HClO2" },
+        { f:"HClO3", cls:"Ossiacido", el:"Cl", no:"+5", trad:"Acido clorico", iupac:"Acido triossoclorico(V)", stock:"Acido triossoclorico(V)", rxn:"Cl2O5 + H2O → 2 HClO3" },
+        { f:"HClO4", cls:"Ossiacido", el:"Cl", no:"+7", trad:"Acido perclorico", iupac:"Acido tetraossoclorico(VII)", stock:"Acido tetraossoclorico(VII)", scheda:true, rxn:"Cl2O7 + H2O → 2 HClO4 (uno degli acidi minerali più forti)" },
+        { f:"H2CrO4", cls:"Ossiacido", el:"Cr", no:"+6", trad:"Acido cromico", iupac:"Acido tetraossocromico(VI)", stock:"Acido tetraossocromico(VI)", rxn:"CrO3 + H2O → H2CrO4" },
+        { f:"H2Cr2O7", cls:"Ossiacido", el:"Cr", no:"+6", trad:"Acido dicromico", iupac:"Acido eptaossodicromico(VI)", stock:"Acido eptaossodicromico(VI)", rxn:"2 CrO3 + H2O → H2Cr2O7" },
+        { f:"HMnO4", cls:"Ossiacido", el:"Mn", no:"+7", trad:"Acido permanganico", iupac:"Acido tetraossomanganico(VII)", stock:"Acido tetraossomanganico(VII)", rxn:"Mn2O7 + H2O → 2 HMnO4" },
+
+        // --- SALI BINARI ---
+        { f:"NaCl", cls:"Sale binario", el:"Cl", no:"-1", trad:"Cloruro di sodio", iupac:"Monocloruro di sodio", stock:"Cloruro di sodio", biomed:"Soluzione fisiologica isotonica allo 0,9% p/v (~308 mOsm/L) per infusione endovenosa.", rxn:"NaOH + HCl → NaCl + H2O" },
+        { f:"NaF", cls:"Sale binario", el:"F", no:"-1", trad:"Fluoruro di sodio", iupac:"Monofluoruro di sodio", stock:"Fluoruro di sodio", biomed:"Impiegato nei dentifrici per rafforzare lo smalto dentale (formazione di fluoroapatite).", rxn:"NaOH + HF → NaF + H2O" },
+        { f:"CaCl2", cls:"Sale binario", el:"Cl", no:"-1", trad:"Cloruro di calcio", iupac:"Dicloruro di calcio", stock:"Cloruro di calcio", biomed:"Impiegato nel trattamento delle ipocalcemie (in associazione con vitamina D); fattore di van't Hoff i = 3.", rxn:"Ca(OH)2 + 2 HCl → CaCl2 + 2 H2O" },
+        { f:"NH4Cl", cls:"Sale binario", el:"Cl", no:"-1", trad:"Cloruro di ammonio", iupac:"Cloruro di ammonio", stock:"Cloruro di ammonio", biomed:"Sostituto iposodico del sale e acidificante urinario; in acqua dà idrolisi acida (pH < 7).", rxn:"NH3 + HCl → NH4Cl" },
+        { f:"FeCl2", cls:"Sale binario", el:"Fe", no:"+2", trad:"Cloruro ferroso", iupac:"Dicloruro di ferro", stock:"Cloruro di ferro(II)", rxn:"Fe(OH)2 + 2 HCl → FeCl2 + 2 H2O" },
+        { f:"FeCl3", cls:"Sale binario", el:"Fe", no:"+3", trad:"Cloruro ferrico", iupac:"Tricloruro di ferro", stock:"Cloruro di ferro(III)", rxn:"Fe(OH)3 + 3 HCl → FeCl3 + 3 H2O" },
+        { f:"FeS", cls:"Sale binario", el:"Fe", no:"+2", trad:"Solfuro ferroso", iupac:"Monosolfuro di ferro", stock:"Solfuro di ferro(II)", scheda:true, rxn:"Fe(OH)2 + H2S → FeS + 2 H2O" },
+        { f:"FeI2", cls:"Sale binario", el:"Fe", no:"+2", trad:"Ioduro ferroso", iupac:"Diioduro di ferro", stock:"Ioduro di ferro(II)", biomed:"Impiegato come integratore nel trattamento delle anemie sideropeniche.", rxn:"Fe + I2 → FeI2" },
+        { f:"CuCl2", cls:"Sale binario", el:"Cu", no:"+2", trad:"Cloruro rameico", iupac:"Dicloruro di rame", stock:"Cloruro di rame(II)", rxn:"Cu(OH)2 + 2 HCl → CuCl2 + 2 H2O" },
+        { f:"HgCl", cls:"Sale binario", el:"Hg", no:"+1", trad:"Cloruro mercuroso", iupac:"Monocloruro di mercurio", stock:"Cloruro di mercurio(I)", alt:["calomelano","Hg2Cl2"], scheda:true, rxn:"Formula molecolare reale dimera Hg2Cl2 (calomelano)" },
+
+        // --- SALI TERNARI & SALI ACIDI ---
+        { f:"CaCO3", cls:"Sale ternario", el:"C", no:"+4", trad:"Carbonato di calcio", iupac:"Triossocarbonato(IV) di calcio", stock:"Carbonato di calcio", scheda:true, biomed:"Antiacido gastrico e integratore di calcio; costituente di calcare e conchiglie.", rxn:"Ca(OH)2 + H2CO3 → CaCO3 + 2 H2O" },
+        { f:"Li2CO3", cls:"Sale ternario", el:"C", no:"+4", trad:"Carbonato di litio", iupac:"Triossocarbonato(IV) di dilitio", stock:"Carbonato di litio", biomed:"Farmaco stabilizzatore dell'umore nel disturbo bipolare e nella profilassi di cefalee a grappolo.", rxn:"2 LiOH + H2CO3 → Li2CO3 + 2 H2O" },
+        { f:"NaHCO3", cls:"Sale acido", el:"C", no:"+4", trad:"Bicarbonato di sodio", iupac:"Idrogenotriossocarbonato(IV) di sodio", stock:"Idrogenocarbonato di sodio", alt:["carbonato acido di sodio"], biomed:"Antiacido e tampone fisiologico; reagisce con acidi sviluppando CO₂ gassosa.", rxn:"NaOH + H2CO3 → NaHCO3 + H2O (sostituzione parziale di 1 H⁺)" },
+        { f:"CaSO4", cls:"Sale ternario", el:"S", no:"+6", trad:"Solfato di calcio", iupac:"Tetraossosolfato(VI) di calcio", stock:"Solfato di calcio", biomed:"Gesso ortopedico per l'immobilizzazione delle fratture ossee.", rxn:"Ca(OH)2 + H2SO4 → CaSO4 + 2 H2O" },
+        { f:"BaSO4", cls:"Sale ternario", el:"S", no:"+6", trad:"Solfato di bario", iupac:"Tetraossosolfato(VI) di bario", stock:"Solfato di bario", biomed:"Insolubile e radiopaco: utilizzato in radiologia come mezzo di contrasto per l'apparato digerente.", rxn:"Ba(OH)2 + H2SO4 → BaSO4 + 2 H2O" },
+        { f:"MgSO4", cls:"Sale ternario", el:"S", no:"+6", trad:"Solfato di magnesio", iupac:"Tetraossosolfato(VI) di magnesio", stock:"Solfato di magnesio", biomed:"Lassativo osmotico (sale inglese) e farmaco di scelta nell'eclampsia.", rxn:"Mg(OH)2 + H2SO4 → MgSO4 + 2 H2O" },
+        { f:"FeSO4", cls:"Sale ternario", el:"Fe", no:"+2", trad:"Solfato ferroso", iupac:"Tetraossosolfato(VI) di ferro(II)", stock:"Solfato di ferro(II)", scheda:true, biomed:"Integratore di ferro bivalente nella terapia dell'anemia ferropriva.", rxn:"Fe(OH)2 + H2SO4 → FeSO4 + 2 H2O" },
+        { f:"Fe2(SO4)3", cls:"Sale ternario", el:"Fe", no:"+3", trad:"Solfato ferrico", iupac:"Tris(tetraossosolfato(VI)) di diferro", stock:"Solfato di ferro(III)", rxn:"2 Fe(OH)3 + 3 H2SO4 → Fe2(SO4)3 + 6 H2O" },
+        { f:"K2SO3", cls:"Sale ternario", el:"S", no:"+4", trad:"Solfito di potassio", iupac:"Triossosolfato(IV) di dipotassio", stock:"Solfito di potassio", scheda:true, rxn:"2 KOH + H2SO3 → K2SO3 + 2 H2O" },
+        { f:"NaHSO4", cls:"Sale acido", el:"S", no:"+6", trad:"Solfato acido di sodio", iupac:"Idrogenotetraossosolfato(VI) di sodio", stock:"Idrogenosolfato di sodio", alt:["bisolfato di sodio"], rxn:"NaOH + H2SO4 → NaHSO4 + H2O" },
+        { f:"NaClO", cls:"Sale ternario", el:"Cl", no:"+1", trad:"Ipoclorito di sodio", iupac:"Monossoclorato(I) di sodio", stock:"Ipoclorito di sodio", scheda:true, biomed:"Disinfettante ad ampio spettro (candeggina / soluzione di Dakin).", rxn:"NaOH + HClO → NaClO + H2O" },
+        { f:"KClO4", cls:"Sale ternario", el:"Cl", no:"+7", trad:"Perclorato di potassio", iupac:"Tetraossoclorato(VII) di potassio", stock:"Perclorato di potassio", scheda:true, biomed:"Inibisce competitivamente il simporto Na⁺/I⁻ (NIS) della tiroide.", rxn:"KOH + HClO4 → KClO4 + H2O" },
+        { f:"Cu(NO3)2", cls:"Sale ternario", el:"Cu", no:"+2", trad:"Nitrato rameico", iupac:"Bis(triossonitrato(V)) di rame", stock:"Nitrato di rame(II)", scheda:true, rxn:"Cu(OH)2 + 2 HNO3 → Cu(NO3)2 + 2 H2O" },
+        { f:"AgNO3", cls:"Sale ternario", el:"N", no:"+5", trad:"Nitrato di argento", iupac:"Triossonitrato(V) di argento", stock:"Nitrato di argento(I)", biomed:"Antisettico e cauterizzante (pietra infernale); reagente analitico per ioni alogenuro.", rxn:"AgOH + HNO3 → AgNO3 + H2O" },
+        { f:"KNO2", cls:"Sale ternario", el:"N", no:"+3", trad:"Nitrito di potassio", iupac:"Diossonitrato(III) di potassio", stock:"Nitrito di potassio", biomed:"Impiegato (come il nitrito di sodio) quale antidoto d'emergenza nell'avvelenamento da cianuro.", rxn:"KOH + HNO2 → KNO2 + H2O" },
+        { f:"NH4NO3", cls:"Sale ternario", el:"N", no:"+5", trad:"Nitrato di ammonio", iupac:"Triossonitrato(V) di ammonio", stock:"Nitrato di ammonio", biomed:"Usato nei sacchetti del ghiaccio istantaneo (dissoluzione fortemente endotermica).", rxn:"NH3 + HNO3 → NH4NO3" },
+        { f:"Ca3(PO4)2", cls:"Sale ternario", el:"P", no:"+5", trad:"Fosfato di calcio", iupac:"Bis(tetraossofosfato(V)) di tricalcio", stock:"Fosfato di calcio", biomed:"Principale costituente minerale della matrice di ossa e denti (idrossiapatite).", rxn:"3 Ca(OH)2 + 2 H3PO4 → Ca3(PO4)2 + 6 H2O" },
+        { f:"NaH2PO4", cls:"Sale acido", el:"P", no:"+5", trad:"Fosfato biacido di sodio", iupac:"Diidrogenotetraossofosfato(V) di sodio", stock:"Fosfato monosodico", alt:["diidrogenofosfato di sodio"], biomed:"Componente acido (H₂PO₄⁻) del tampone fosfato intracellulare e urinario.", rxn:"NaOH + H3PO4 → NaH2PO4 + H2O" },
+        { f:"Na2HPO4", cls:"Sale acido", el:"P", no:"+5", trad:"Fosfato monoacido di sodio", iupac:"Monoidrogenotetraossofosfato(V) di disodio", stock:"Fosfato disodico", alt:["idrogenofosfato di sodio","fosfato acido di sodio"], biomed:"Componente basico (HPO₄²⁻) del tampone fosfato ematico e urinario.", rxn:"2 NaOH + H3PO4 → Na2HPO4 + 2 H2O" },
+        { f:"KMnO4", cls:"Sale ternario", el:"Mn", no:"+7", trad:"Permanganato di potassio", iupac:"Tetraossomanganato(VII) di potassio", stock:"Permanganato di potassio", biomed:"Forte agente ossidante impiegato in dermatologia come disinfettante di ulcere e ferite.", rxn:"KOH + HMnO4 → KMnO4 + H2O" },
+        { f:"K2Cr2O7", cls:"Sale ternario", el:"Cr", no:"+6", trad:"Dicromato di potassio", iupac:"Eptaossodicromato(VI) di dipotassio", stock:"Dicromato di potassio", alt:["bicromato di potassio"], rxn:"2 KOH + H2Cr2O7 → K2Cr2O7 + 2 H2O (forte ossidante arancione)" },
+        { f:"(NH4)2SO4", cls:"Sale ternario", el:"S", no:"+6", trad:"Solfato di ammonio", iupac:"Tetraossosolfato(VI) di diammonio", stock:"Solfato di ammonio", biomed:"Utilizzato in biochimica per la purificazione delle proteine mediante salting-out.", rxn:"2 NH3 + H2SO4 → (NH4)2SO4" },
+      ];
+
+      // ==================== TAB NAVIGATION ====================
+      const navTabs = document.querySelectorAll(".nav-tab");
+      navTabs.forEach(btn => {
+        btn.addEventListener("click", () => {
+          navTabs.forEach(t => t.classList.remove("active"));
+          btn.classList.add("active");
+          document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+          document.getElementById("view-" + btn.dataset.tab).classList.add("active");
+        });
+      });
+
+      // ==================== TAB 1: INTERACTIVE FORMULA CONSTRUCTOR ====================
+      function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+      const GREEK = { 1: "", 2: "di", 3: "tri", 4: "tetra", 5: "penta", 6: "esa", 7: "epta" };
+      const ROMAN = { 1: "I", 2: "II", 3: "III", 4: "IV", 5: "V", 6: "VI", 7: "VII" };
+
+      const ANHYDRIDE_ELEMENTS = [
+        { sym:"C", no:4, trad:"Anidride carbonica", f:"CO2", iupac:"Diossido di carbonio", acid:"H2CO3", acidTrad:"Acido carbonico", acidIupac:"Acido triossocarbonico(IV)" },
+        { sym:"S", no:4, trad:"Anidride solforosa", f:"SO2", iupac:"Diossido di zolfo", acid:"H2SO3", acidTrad:"Acido solforoso", acidIupac:"Acido triossosolforico(IV)" },
+        { sym:"S", no:6, trad:"Anidride solforica", f:"SO3", iupac:"Triossido di zolfo", acid:"H2SO4", acidTrad:"Acido solforico", acidIupac:"Acido tetraossosolforico(VI)" },
+        { sym:"N", no:3, trad:"Anidride nitrosa", f:"N2O3", iupac:"Triossido di diazoto", acid:"HNO2", acidTrad:"Acido nitroso", acidIupac:"Acido diossonitrico(III)" },
+        { sym:"N", no:5, trad:"Anidride nitrica", f:"N2O5", iupac:"Pentossido di diazoto", acid:"HNO3", acidTrad:"Acido nitrico", acidIupac:"Acido triossonitrico(V)" },
+        { sym:"P", no:3, trad:"Anidride fosforosa", f:"P2O3", iupac:"Triossido di difosforo", acid:"H3PO3", acidTrad:"Acido fosforoso", acidIupac:"Acido triossofosforico(III)" },
+        { sym:"P", no:5, trad:"Anidride fosforica", f:"P2O5", iupac:"Pentossido di difosforo", acid:"H3PO4", acidTrad:"Acido ortofosforico (fosforico)", acidIupac:"Acido tetraossofosforico(V)" },
+        { sym:"Cl", no:1, trad:"Anidride ipoclorosa", f:"Cl2O", iupac:"Monossido di dicloro", acid:"HClO", acidTrad:"Acido ipocloroso", acidIupac:"Acido monossoclorico(I)" },
+        { sym:"Cl", no:3, trad:"Anidride clorosa", f:"Cl2O3", iupac:"Triossido di dicloro", acid:"HClO2", acidTrad:"Acido cloroso", acidIupac:"Acido diossoclorico(III)" },
+        { sym:"Cl", no:5, trad:"Anidride clorica", f:"Cl2O5", iupac:"Pentossido di dicloro", acid:"HClO3", acidTrad:"Acido clorico", acidIupac:"Acido triossoclorico(V)" },
+        { sym:"Cl", no:7, trad:"Anidride perclorica", f:"Cl2O7", iupac:"Eptossido di dicloro", acid:"HClO4", acidTrad:"Acido perclorico", acidIupac:"Acido tetraossoclorico(VII)" },
+        { sym:"B", no:3, trad:"Anidride borica", f:"B2O3", iupac:"Triossido di diboro", acid:"H3BO3", acidTrad:"Acido borico", acidIupac:"Acido triossoborico(III)" },
+        { sym:"Cr", no:6, trad:"Anidride cromica", f:"CrO3", iupac:"Triossido di cromo", acid:"H2CrO4", acidTrad:"Acido cromico", acidIupac:"Acido tetraossocromico(VI)" },
+        { sym:"Mn", no:7, trad:"Anidride permanganica", f:"Mn2O7", iupac:"Eptossido di dimanganese", acid:"HMnO4", acidTrad:"Acido permanganico", acidIupac:"Acido tetraossomanganico(VII)" },
+      ];
+
+      function populateLabSelectors() {
+        const cls = document.getElementById("labClassSelect").value;
+        const leftSel = document.getElementById("labLeftSelect");
+        const rightSel = document.getElementById("labRightSelect");
+        const rightWrap = document.getElementById("labRightWrap");
+
+        leftSel.innerHTML = "";
+        rightSel.innerHTML = "";
+
+        if (cls === "ossido_basico" || cls === "idrossido" || cls === "idruro") {
+          rightWrap.style.display = "none";
+          CATIONS.filter(c => !c.poly).forEach((c, idx) => {
+            leftSel.innerHTML += `<option value="${idx}">${c.sym} (+${c.chg}) — ${c.name} (${c.tradAdj})</option>`;
+          });
+        } else if (cls === "anidride" || cls === "ossiacido") {
+          rightWrap.style.display = "none";
+          ANHYDRIDE_ELEMENTS.forEach((a, idx) => {
+            leftSel.innerHTML += `<option value="${idx}">${a.sym} (+${a.no}) — ${cls === "anidride" ? a.trad : a.acidTrad}</option>`;
+          });
+        } else if (cls === "idracido") {
+          rightWrap.style.display = "none";
+          MONO_ANIONS.forEach((a, idx) => {
+            leftSel.innerHTML += `<option value="${idx}">${a.sym} (−${a.chg}) — ${a.acid}</option>`;
+          });
+        } else if (cls === "sale_binario") {
+          rightWrap.style.display = "block";
+          CATIONS.forEach((c, idx) => {
+            leftSel.innerHTML += `<option value="${idx}">${c.sym}^${c.chg}+ — ${c.name} (${c.tradAdj})</option>`;
+          });
+          MONO_ANIONS.forEach((a, idx) => {
+            rightSel.innerHTML += `<option value="${idx}">${a.sym}^${a.chg}− — ${a.trad}</option>`;
+          });
+          leftSel.value = "10"; // Fe2+
+          rightSel.value = "1"; // Cl-
+        } else {
+          // sale_ternario
+          rightWrap.style.display = "block";
+          CATIONS.forEach((c, idx) => {
+            leftSel.innerHTML += `<option value="${idx}">${c.sym}^${c.chg}+ — ${c.name} (${c.tradAdj})</option>`;
+          });
+          POLY_ANIONS.forEach((a, idx) => {
+            rightSel.innerHTML += `<option value="${idx}">${a.sym}^${a.chg}− — ${a.trad}</option>`;
+          });
+          leftSel.value = "11"; // Fe3+
+          rightSel.value = "3"; // SO4^2-
+        }
+        renderLabOutput();
+      }
+
+      function buildFormulaFromIons(cat, an) {
+        const g = gcd(cat.chg, an.chg);
+        const nCat = an.chg / g;
+        const nAn = cat.chg / g;
+        const catPart = (cat.poly && nCat > 1) ? `(${cat.sym})${nCat}` : (nCat > 1 ? `${cat.sym}${nCat}` : cat.sym);
+        const anPart = (an.poly || an.sym.length > 2 || /\d/.test(an.sym)) && nAn > 1
+          ? `(${an.sym})${nAn}`
+          : (nAn > 1 ? `${an.sym}${nAn}` : an.sym);
+        return { formula: catPart + anPart, nCat, nAn };
+      }
+
+      function renderLabOutput() {
+        const cls = document.getElementById("labClassSelect").value;
+        const lIdx = parseInt(document.getElementById("labLeftSelect").value, 10) || 0;
+        const rIdx = parseInt(document.getElementById("labRightSelect").value, 10) || 0;
+
+        let formula = "", trad = "", iupac = "", stock = "", classLabel = "", steps = "", rxn = "";
+
+        if (cls === "ossido_basico") {
+          const cat = CATIONS.filter(c => !c.poly)[lIdx];
+          const g = gcd(cat.chg, 2);
+          const nM = 2 / g, nO = cat.chg / g;
+          formula = `${cat.sym}${nM > 1 ? nM : ""}O${nO > 1 ? nO : ""}`;
+          trad = `Ossido ${cat.tradAdj}`;
+          iupac = `${(GREEK[nO] || "mon").replace(/^$/, "Mon")}ossido di ${GREEK[nM] || ""}${cat.name}`;
+          iupac = iupac.charAt(0).toUpperCase() + iupac.slice(1);
+          stock = `Ossido ${cat.stock}`;
+          classLabel = "Ossido basico (Binario)";
+          steps = `Incrocio dei numeri di ossidazione: ${cat.sym}(+${cat.chg}) + O(−2) → indici ${2} e ${cat.chg}${g > 1 ? ` (semplificati per ${g} → ${nM} e ${nO})` : ""}. Somma cariche: ${nM}(+${cat.chg}) + ${nO}(−2) = 0.`;
+          rxn = `Reazione con acqua: ${formula} + H₂O → Idrossido corrispondente.`;
+        } else if (cls === "idrossido") {
+          const cat = CATIONS.filter(c => !c.poly)[lIdx];
+          formula = `${cat.sym}${cat.chg > 1 ? `(OH)${cat.chg}` : "OH"}`;
+          trad = `Idrossido ${cat.tradAdj}`;
+          iupac = `${GREEK[cat.chg] ? GREEK[cat.chg].charAt(0).toUpperCase() + GREEK[cat.chg].slice(1) + "idrossido" : "Idrossido"} di ${cat.name}`;
+          stock = `Idrossido ${cat.stock}`;
+          classLabel = "Idrossido / Base (Ternario)";
+          steps = `Il catione ${cat.sym}^${cat.chg}+ si combina con ${cat.chg} ioni idrossido OH⁻ (carica −1): somma cariche (+${cat.chg}) + ${cat.chg}(−1) = 0.`;
+          rxn = `In acqua dissocia liberando ${cat.chg} ioni OH⁻ (pH basico > 7).`;
+        } else if (cls === "idruro") {
+          const cat = CATIONS.filter(c => !c.poly)[lIdx];
+          formula = `${cat.sym}H${cat.chg > 1 ? cat.chg : ""}`;
+          trad = `Idruro ${cat.tradAdj}`;
+          iupac = `${GREEK[cat.chg] ? GREEK[cat.chg].charAt(0).toUpperCase() + GREEK[cat.chg].slice(1) + "idruro" : "Monoidruro"} di ${cat.name}`;
+          stock = `Idruro ${cat.stock}`;
+          classLabel = "Idruro metallico (Binario)";
+          steps = `Negli idruri metallici l'idrogeno assume numero di ossidazione −1: ${cat.sym}(+${cat.chg}) + ${cat.chg} H(−1) → ${formula}.`;
+          rxn = `Reazione diretta: Metallo + H₂ → Idruro metallico.`;
+        } else if (cls === "anidride") {
+          const a = ANHYDRIDE_ELEMENTS[lIdx];
+          formula = a.f; trad = a.trad; iupac = a.iupac;
+          stock = `Ossido di ${a.sym} (${ROMAN[a.no]})`;
+          classLabel = "Anidride / Ossido acido (Binario)";
+          steps = `Non metallo ${a.sym} con n.o. +${a.no} combinato con O(−2): scambio indici e semplificazione → ${a.f}.`;
+          rxn = `Reazione con acqua: ${a.f} + H₂O → ${a.acid} (${a.acidTrad}).`;
+        } else if (cls === "ossiacido") {
+          const a = ANHYDRIDE_ELEMENTS[lIdx];
+          formula = a.acid; trad = a.acidTrad; iupac = a.acidIupac; stock = a.acidIupac;
+          classLabel = "Ossiacido (Ternario)";
+          steps = `Si ottiene sommando H₂O all'anidride corrispondente (${a.f}, dove ${a.sym} ha n.o. +${a.no}) e semplificando gli indici se tutti pari.`;
+          rxn = `Formazione: ${a.f} + H₂O → ${a.acid}. In acqua libera ioni H⁺ (pH < 7).`;
+        } else if (cls === "idracido") {
+          const a = MONO_ANIONS[lIdx];
+          formula = `H${a.chg > 1 ? a.chg : ""}${a.sym}`;
+          trad = a.acid.match(/\((.*?)\)/)[1];
+          trad = trad.charAt(0).toUpperCase() + trad.slice(1);
+          iupac = `${a.trad} di ${a.chg > 1 ? "diidrogeno" : "idrogeno"}`;
+          stock = iupac;
+          classLabel = "Idracido";
+          steps = `Negli idracidi H precede il non metallo e ha n.o. +1, mentre ${a.sym} ha carica −${a.chg}: servono ${a.chg} H⁺ → ${formula}.`;
+          rxn = `In acqua libera H⁺ formando l'anione ${a.sym}^${a.chg}− (${a.trad.toLowerCase()}).`;
+        } else if (cls === "sale_binario") {
+          const cat = CATIONS[lIdx];
+          const an = MONO_ANIONS[rIdx];
+          const built = buildFormulaFromIons(cat, an);
+          formula = built.formula;
+          trad = `${an.trad} ${cat.tradAdj}`;
+          iupac = `${GREEK[built.nAn] ? GREEK[built.nAn].charAt(0).toUpperCase() + GREEK[built.nAn].slice(1) + an.iupac : an.trad} di ${GREEK[built.nCat] || ""}${cat.name}`;
+          stock = `${an.trad} ${cat.stock}`;
+          classLabel = "Sale binario";
+          steps = `Bilanciamento ionico: ${built.nCat} × ${cat.sym}^${cat.chg}+ e ${built.nAn} × ${an.sym}^${an.chg}− → ${formula} (carica netta = 0). L'anione deriva da ${an.acid} (suffisso -idrico → -uro).`;
+          rxn = `Neutralizzazione: Idrossido + ${an.acid} → ${formula} + H₂O.`;
+        } else {
+          const cat = CATIONS[lIdx];
+          const an = POLY_ANIONS[rIdx];
+          const built = buildFormulaFromIons(cat, an);
+          formula = built.formula;
+          trad = `${an.trad} ${cat.tradAdj}`;
+          iupac = `${built.nAn > 1 ? `Bis/Tris(${an.iupac})` : an.iupac.charAt(0).toUpperCase() + an.iupac.slice(1)} di ${GREEK[built.nCat] || ""}${cat.name}`;
+          if (built.nAn === 2) iupac = `Bis(${an.iupac}) di ${GREEK[built.nCat] || ""}${cat.name}`;
+          if (built.nAn === 3) iupac = `Tris(${an.iupac}) di ${GREEK[built.nCat] || ""}${cat.name}`;
+          stock = `${an.trad.split(" (")[0]} ${cat.stock}`;
+          classLabel = an.isAcidSalt ? "Sale acido / Idrogenosale (Quaternario)" : "Sale ternario / Ossisale";
+          steps = `Bilanciamento ionico: ${built.nCat} × ${cat.sym}^${cat.chg}+ e ${built.nAn} × ${an.sym}^${an.chg}− → ${formula}. Elemento centrale ${an.central} ha n.o. ${an.no}; anione derivato da ${an.acid}.`;
+          rxn = `Neutralizzazione: Idrossido (${cat.name}) + ${an.acid} → ${formula} + H₂O.`;
+        }
+
+        const matched = COMPOUNDS.find(c => normFormula(c.f) === normFormula(formula));
+        const biomedHtml = matched && matched.biomed
+          ? `<div class="biomed-box"><strong>🩺 Rilevanza Biomedica (Bellini / Semestre Filtro):</strong> ${matched.biomed}</div>`
+          : "";
+
+        document.getElementById("labOutputStage").innerHTML = `
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.6rem;">
+            <div class="formula-big">${formatFormulaHtml(formula)}</div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.4rem;">
+              <span class="tag tag-blue">${classLabel}</span>
+              ${matched && matched.biomed ? `<span class="tag tag-green">🩺 Interesse Biomedico</span>` : ""}
+            </div>
+          </div>
+          <div class="name-row">
+            <div class="name-box"><div class="name-box-lbl">Nomenclatura Tradizionale</div><div class="name-box-val">${trad}</div></div>
+            <div class="name-box"><div class="name-box-lbl">Nomenclatura IUPAC</div><div class="name-box-val">${iupac}</div></div>
+            <div class="name-box"><div class="name-box-lbl">Notazione di Stock</div><div class="name-box-val">${stock}</div></div>
+          </div>
+          <div class="step-box">
+            <strong>Ragionamento passo-passo:</strong> ${steps}<br/>
+            <span style="color:var(--muted);">${rxn}</span>
+          </div>
+          ${biomedHtml}
+        `;
+      }
+
+      document.getElementById("labClassSelect").addEventListener("change", populateLabSelectors);
+      document.getElementById("labLeftSelect").addEventListener("change", renderLabOutput);
+      document.getElementById("labRightSelect").addEventListener("change", renderLabOutput);
+
+      // Search Encyclopedia Table
+      function renderSearchTable() {
+        const q = document.getElementById("labSearchInput").value.trim().toLowerCase();
+        const cls = document.getElementById("labSearchClass").value;
+        const rows = COMPOUNDS.filter(c => {
+          if (cls !== "all" && c.cls !== cls) return false;
+          if (!q) return true;
+          const hay = (c.f + " " + c.trad + " " + c.iupac + " " + c.stock + " " + (c.biomed || "") + " " + (c.alt || []).join(" ")).toLowerCase();
+          return hay.includes(q);
+        });
+        let html = `<table class="ref-table"><thead><tr><th>Formula</th><th>Classe</th><th>N.O. (${"El."})</th><th>Tradizionale</th><th>IUPAC / Stock</th><th>Note / Biomedicina</th></tr></thead><tbody>`;
+        for (const c of rows) {
+          html += `
+            <tr>
+              <td style="font-weight:800; font-size:1rem; white-space:nowrap;">${formatFormulaHtml(c.f)}</td>
+              <td><span class="tag tag-blue">${c.cls}</span></td>
+              <td style="white-space:nowrap; font-weight:700;">${c.el} = ${c.no}</td>
+              <td style="font-weight:650;">${c.trad}</td>
+              <td>${c.iupac}<br/><span style="font-size:0.8rem; color:var(--muted);">${c.stock}</span></td>
+              <td style="font-size:0.83rem; color:${c.biomed ? "#065f46" : "var(--muted)"};">${c.biomed ? "🩺 " + c.biomed : (c.rxn || "")}</td>
+            </tr>
+          `;
+        }
+        html += `</tbody></table>`;
+        if (!rows.length) html = `<p style="color:var(--muted);">Nessun composto trovato per "${q}".</p>`;
+        document.getElementById("labSearchTableWrap").innerHTML = html;
+      }
+      document.getElementById("labSearchInput").addEventListener("input", renderSearchTable);
+      document.getElementById("labSearchClass").addEventListener("change", renderSearchTable);
+
+      // ==================== TAB 2: INTERACTIVE TRAINER ====================
+      let trStats = { ok: 0, ko: 0, streak: 0 };
+      let currentTrQ = null;
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function getFilteredCompounds(filterKey) {
+        if (filterKey === "binari") return COMPOUNDS.filter(c => ["Ossido basico","Anidride / Ossido acido","Perossido","Idruro","Idracido","Sale binario"].includes(c.cls));
+        if (filterKey === "ternari") return COMPOUNDS.filter(c => ["Idrossido","Ossiacido","Sale ternario","Sale acido"].includes(c.cls));
+        if (filterKey === "biomed") return COMPOUNDS.filter(c => !!c.biomed);
+        if (filterKey === "scheda") return COMPOUNDS.filter(c => !!c.scheda);
+        return COMPOUNDS;
+      }
+
+      function buildExerciseItem(pool, modeSetting, sysSetting) {
+        const item = pool[Math.floor(Math.random() * pool.length)];
+        const modes = ["f2n", "n2f", "no", "class"];
+        const mode = modeSetting === "mix" ? modes[Math.floor(Math.random() * modes.length)] : modeSetting;
+        const sys = sysSetting === "misto" ? (Math.random() < 0.5 ? "tradizionale" : "iupac") : sysSetting;
+        const targetName = sys === "iupac" ? item.iupac : (sys === "stock" ? item.stock : item.trad);
+        const sysLabel = sys === "iupac" ? "IUPAC" : (sys === "stock" ? "Notazione di Stock" : "Tradizionale");
+
+        const others = shuffle(COMPOUNDS.filter(c => c.f !== item.f));
+        if (mode === "f2n") {
+          const distractors = [];
+          for (const o of others) {
+            const dn = sys === "iupac" ? o.iupac : (sys === "stock" ? o.stock : o.trad);
+            if (dn !== targetName && !distractors.includes(dn)) distractors.push(dn);
+            if (distractors.length === 3) break;
+          }
+          const accepted = [targetName, item.trad, item.iupac, item.stock, ...(item.alt || [])];
+          return {
+            item, mode, sysLabel,
+            promptHtml: `Attribuisci il nome (<strong>${sysLabel}</strong>) alla formula: <span class="formula-big" style="font-size:1.65rem; margin-left:0.4rem;">${formatFormulaHtml(item.f)}</span>`,
+            correctDisplay: targetName,
+            acceptedNorm: accepted.map(normStr),
+            options: shuffle([targetName, ...distractors]),
+            isFormulaAnswer: false,
+            expl: `<strong>${formatFormulaHtml(item.f)}</strong> è un <em>${item.cls}</em> (${item.el} ha n.o. ${item.no}). Tradizionale: <strong>${item.trad}</strong> • IUPAC: <strong>${item.iupac}</strong> • Stock: <strong>${item.stock}</strong>.${item.biomed ? " 🩺 " + item.biomed : ""}`
+          };
+        } else if (mode === "n2f") {
+          const distractors = others.slice(0, 3).map(o => o.f);
+          return {
+            item, mode, sysLabel,
+            promptHtml: `Scrivi o seleziona la <strong>formula chimica</strong> corrispondente al nome (<strong>${sysLabel}</strong>): <strong style="color:var(--primary-hover); font-size:1.15rem;">${targetName}</strong>`,
+            correctDisplay: item.f,
+            acceptedNorm: [normFormula(item.f), ...(item.alt || []).map(normFormula)],
+            options: shuffle([item.f, ...distractors]),
+            isFormulaAnswer: true,
+            expl: `La formula corretta di <strong>${targetName}</strong> è <strong>${formatFormulaHtml(item.f)}</strong> (${item.cls}, ${item.el} = ${item.no}). ${item.rxn || ""}`
+          };
+        } else if (mode === "no") {
+          const allNos = ["-4","-3","-2","-1","+1","+2","+3","+4","+5","+6","+7"];
+          const distractors = shuffle(allNos.filter(n => n !== item.no)).slice(0, 3);
+          return {
+            item, mode, sysLabel: "Numero di Ossidazione",
+            promptHtml: `Qual è il <strong>numero di ossidazione (N.O.)</strong> dell'elemento <strong>${item.el}</strong> nel composto <span class="formula-big" style="font-size:1.6rem; margin-left:0.35rem;">${formatFormulaHtml(item.f)}</span> (${item.trad})?`,
+            correctDisplay: item.no,
+            acceptedNorm: [item.no.toLowerCase(), item.no.replace("+", "").toLowerCase()],
+            options: shuffle([item.no, ...distractors]),
+            isFormulaAnswer: false,
+            expl: `In <strong>${formatFormulaHtml(item.f)}</strong> (${item.trad}), applicando la regola della somma algebrica pari a 0 (con O = −2 tranne nei perossidi −1, e H = +1 tranne negli idruri metallici −1), l'elemento <strong>${item.el}</strong> ha n.o. <strong>${item.no}</strong>.`
+          };
+        } else {
+          const allClasses = ["Ossido basico","Anidride / Ossido acido","Perossido","Idruro","Idracido","Idrossido","Ossiacido","Sale binario","Sale ternario","Sale acido"];
+          const distractors = shuffle(allClasses.filter(cl => cl !== item.cls)).slice(0, 3);
+          return {
+            item, mode, sysLabel: "Classificazione",
+            promptHtml: `A quale <strong>classe di composti inorganici</strong> appartiene <span class="formula-big" style="font-size:1.6rem; margin-left:0.35rem;">${formatFormulaHtml(item.f)}</span>?`,
+            correctDisplay: item.cls,
+            acceptedNorm: [normStr(item.cls)],
+            options: shuffle([item.cls, ...distractors]),
+            isFormulaAnswer: false,
+            expl: `<strong>${formatFormulaHtml(item.f)}</strong> (${item.trad}) è classificato come <strong>${item.cls}</strong>. ${item.rxn || ""}`
+          };
+        }
+      }
+
+      function renderNextTrainerQ() {
+        const pool = getFilteredCompounds(document.getElementById("trFilter").value);
+        currentTrQ = buildExerciseItem(pool, document.getElementById("trMode").value, document.getElementById("trSystem").value);
+        const freeMode = document.getElementById("trFreeInput").checked;
+        const card = document.getElementById("trainerQuestionCard");
+
+        let interactHtml = "";
+        if (freeMode) {
+          interactHtml = `
+            <div style="display:flex; flex-wrap:wrap; gap:0.6rem; max-width:540px; margin-top:0.85rem;">
+              <input type="text" id="trFreeText" placeholder="${currentTrQ.isFormulaAnswer ? "Es. Fe2O3 oppure Ca(OH)2..." : "Scrivi la risposta..."}" style="flex:1;" autocomplete="off" />
+              <button class="btn btn-primary" id="btnCheckTrFree" type="button">Verifica</button>
+            </div>
+          `;
+        } else {
+          interactHtml = `<div style="margin-top:0.9rem;">` + currentTrQ.options.map((opt, i) =>
+            `<button class="opt-btn tr-opt" data-val="${opt.replace(/"/g, "&quot;")}" type="button">
+               <span class="tag">${String.fromCharCode(65 + i)}</span>
+               <span>${currentTrQ.isFormulaAnswer ? formatFormulaHtml(opt) : opt}</span>
+             </button>`
+          ).join("") + `</div>`;
+        }
+
+        card.innerHTML = `
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+            <span class="tag tag-purple">${currentTrQ.sysLabel}</span>
+            <span class="tag tag-blue">${currentTrQ.item.cls}</span>
+            ${currentTrQ.item.biomed ? `<span class="tag tag-green">🩺 Biomedico</span>` : ""}
+          </div>
+          <div style="font-size:1.05rem; line-height:1.5;">${currentTrQ.promptHtml}</div>
+          ${interactHtml}
+          <div id="trFeedback"></div>
+        `;
+
+        function showTrResult(isOk, chosenVal) {
+          if (isOk) { trStats.ok++; trStats.streak++; }
+          else { trStats.ko++; trStats.streak = 0; }
+          document.getElementById("trainerScorePill").textContent = `✅ ${trStats.ok}  |  ❌ ${trStats.ko}  |  🔥 Serie: ${trStats.streak}`;
+
+          document.getElementById("trFeedback").innerHTML = `
+            <div class="feedback-banner ${isOk ? "ok" : "ko"}">
+              <div style="font-weight:800; margin-bottom:0.3rem;">
+                ${isOk ? "✅ Risposta Corretta!" : `❌ Non esatto — Hai risposto: "${chosenVal || "(vuoto)"}". Risposta attesa: ${currentTrQ.isFormulaAnswer ? formatFormulaHtml(currentTrQ.correctDisplay) : currentTrQ.correctDisplay}`}
+              </div>
+              <div>${currentTrQ.expl}</div>
+            </div>
+          `;
+        }
+
+        if (freeMode) {
+          const inp = document.getElementById("trFreeText");
+          const btn = document.getElementById("btnCheckTrFree");
+          const check = () => {
+            if (btn.disabled) return;
+            btn.disabled = true; inp.disabled = true;
+            const raw = inp.value.trim();
+            const isOk = currentTrQ.isFormulaAnswer
+              ? currentTrQ.acceptedNorm.includes(normFormula(raw))
+              : currentTrQ.acceptedNorm.includes(normStr(raw));
+            showTrResult(isOk, raw);
+          };
+          btn.addEventListener("click", check);
+          inp.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+          inp.focus();
+        } else {
+          card.querySelectorAll(".tr-opt").forEach(b => {
+            b.addEventListener("click", () => {
+              card.querySelectorAll(".tr-opt").forEach(x => x.disabled = true);
+              const val = b.dataset.val;
+              const isOk = val === currentTrQ.correctDisplay;
+              b.classList.add(isOk ? "ok" : "ko");
+              if (!isOk) {
+                card.querySelectorAll(".tr-opt").forEach(x => {
+                  if (x.dataset.val === currentTrQ.correctDisplay) x.classList.add("ok");
+                });
+              }
+              showTrResult(isOk, val);
+            });
+          });
+        }
+      }
+
+      document.getElementById("btnNextTrainerQ").addEventListener("click", renderNextTrainerQ);
+      ["trMode","trSystem","trFilter","trFreeInput"].forEach(id => {
+        document.getElementById(id).addEventListener("change", renderNextTrainerQ);
+      });
+
+      // ==================== TAB 3: EXAM / VERIFICA GENERATOR ====================
+      let nomExamQs = [];
+
+      function startNomExam() {
+        const preset = document.getElementById("exPreset").value;
+        const ansMode = document.getElementById("exAnswerMode").value;
+        nomExamQs = [];
+
+        if (preset === "trad32") {
+          const pool = shuffle(COMPOUNDS);
+          for (let i = 0; i < 16; i++) nomExamQs.push(buildExerciseItem([pool[i % pool.length]], "f2n", "tradizionale"));
+          for (let i = 16; i < 32; i++) nomExamQs.push(buildExerciseItem([pool[i % pool.length]], "n2f", "tradizionale"));
+        } else if (preset === "iupac20") {
+          const pool = shuffle(COMPOUNDS);
+          for (let i = 0; i < 10; i++) nomExamQs.push(buildExerciseItem([pool[i % pool.length]], "f2n", "iupac"));
+          for (let i = 10; i < 20; i++) nomExamQs.push(buildExerciseItem([pool[i % pool.length]], "n2f", "iupac"));
+        } else if (preset === "biomed20") {
+          const pool = shuffle(COMPOUNDS.filter(c => !!c.biomed));
+          for (let i = 0; i < 20; i++) nomExamQs.push(buildExerciseItem([pool[i % pool.length]], i % 2 === 0 ? "f2n" : "n2f", "misto"));
+        } else {
+          const pool = shuffle(COMPOUNDS);
+          const ms = ["f2n","n2f","no","class"];
+          for (let i = 0; i < 24; i++) nomExamQs.push(buildExerciseItem([pool[i % pool.length]], ms[i % 4], "misto"));
+        }
+
+        const area = document.getElementById("nomExamArea");
+        let html = `<div id="nomExamScoreBanner"></div>`;
+        nomExamQs.forEach((q, idx) => {
+          const bodyHtml = ansMode === "free"
+            ? `<input type="text" class="ex-free-inp" data-idx="${idx}" placeholder="${q.isFormulaAnswer ? "Formula (es. H2SO4)" : "Scrivi la risposta..."}" style="max-width:420px; margin-top:0.55rem;" />`
+            : `<div style="margin-top:0.55rem;">` + q.options.map((opt, oi) =>
+                `<label style="display:flex; align-items:center; gap:0.55rem; padding:0.42rem 0.65rem; border:1px solid var(--border); border-radius:8px; margin-bottom:0.35rem; cursor:pointer; background:var(--surface-alt);">
+                   <input type="radio" name="ex_q_${idx}" value="${opt.replace(/"/g, "&quot;")}" />
+                   <span><strong>${String.fromCharCode(65 + oi)})</strong> ${q.isFormulaAnswer ? formatFormulaHtml(opt) : opt}</span>
+                 </label>`
+              ).join("") + `</div>`;
+
+          html += `
+            <article class="card" id="ex-card-${idx}">
+              <div style="display:flex; justify-content:space-between; gap:0.5rem; margin-bottom:0.4rem;">
+                <span class="tag" style="background:#0f172a; color:#fff;">Quesito ${idx + 1} / ${nomExamQs.length}</span>
+                <span class="tag tag-purple">${q.sysLabel}</span>
+              </div>
+              <div style="font-size:1rem;">${q.promptHtml}</div>
+              ${bodyHtml}
+              <div class="ex-fb" id="ex-fb-${idx}"></div>
+            </article>
+          `;
+        });
+        html += `<div class="card no-print" style="text-align:center;"><button class="btn btn-emerald" id="btnGradeNomExam" type="button" style="font-size:1rem; padding:0.8rem 1.8rem;">✅ Correggi Verifica &amp; Calcola Voto</button></div>`;
+        area.innerHTML = html;
+
+        document.getElementById("btnGradeNomExam").addEventListener("click", () => {
+          let ok = 0, ko = 0, om = 0;
+          nomExamQs.forEach((q, idx) => {
+            let raw = "";
+            if (ansMode === "free") {
+              const el = document.querySelector(`.ex-free-inp[data-idx="${idx}"]`);
+              raw = el ? el.value.trim() : "";
+              if (el) el.disabled = true;
+            } else {
+              const sel = document.querySelector(`input[name="ex_q_${idx}"]:checked`);
+              raw = sel ? sel.value : "";
+              document.querySelectorAll(`input[name="ex_q_${idx}"]`).forEach(r => r.disabled = true);
+            }
+            let isOk = false;
+            if (!raw) {
+              om++;
+            } else {
+              isOk = ansMode === "free"
+                ? (q.isFormulaAnswer ? q.acceptedNorm.includes(normFormula(raw)) : q.acceptedNorm.includes(normStr(raw)))
+                : (raw === q.correctDisplay);
+              if (isOk) ok++; else ko++;
+            }
+            const fb = document.getElementById(`ex-fb-${idx}`);
+            fb.innerHTML = `
+              <div class="feedback-banner ${isOk ? "ok" : "ko"}">
+                <strong>${isOk ? "✅ Esatta" : (!raw ? "⚪ Omessa" : "❌ Errata")}</strong> — Risposta corretta: <strong>${q.isFormulaAnswer ? formatFormulaHtml(q.correctDisplay) : q.correctDisplay}</strong><br/>
+                ${q.expl}
+              </div>
+            `;
+          });
+          const voto10 = ((ok / nomExamQs.length) * 10).toFixed(1).replace(".", ",");
+          const voto30 = Math.round((ok / nomExamQs.length) * 30);
+          document.getElementById("nomExamScoreBanner").innerHTML = `
+            <div class="card" style="background:linear-gradient(135deg,#0c4a6e,#0d9488); color:#fff; border:none;">
+              <h3 style="margin:0 0 0.35rem;">Risultato Verifica di Nomenclatura</h3>
+              <div style="font-size:1.75rem; font-weight:850;">Voto: ${voto10} / 10 &nbsp;(${voto30} / 30)</div>
+              <div style="margin-top:0.35rem; font-size:0.95rem;">✅ Esatte: <strong>${ok}</strong> &nbsp;•&nbsp; ❌ Errate: <strong>${ko}</strong> &nbsp;•&nbsp; ⚪ Omesse: <strong>${om}</strong> su ${nomExamQs.length}</div>
+            </div>
+          `;
+          document.getElementById("btnGradeNomExam").disabled = true;
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+      document.getElementById("btnStartNomExam").addEventListener("click", startNomExam);
+
+      // ==================== TAB 4: REFERENCE TABLES ====================
+      function renderRefTables() {
+        let cHtml = `<table class="ref-table"><thead><tr><th>Catione</th><th>Nome Tradizionale</th><th>Stock</th></tr></thead><tbody>`;
+        for (const c of CATIONS) {
+          cHtml += `<tr><td style="font-weight:800;">${formatFormulaHtml(c.sym + "^" + (c.chg > 1 ? c.chg : "") + "+")}</td><td>Ione ${c.single ? c.name : c.tradAdj}</td><td>Ione ${c.stock.replace(/^di /,"")}</td></tr>`;
+        }
+        cHtml += `</tbody></table>`;
+        document.getElementById("refCationsTable").innerHTML = cHtml;
+
+        let aHtml = `<table class="ref-table"><thead><tr><th>Anione</th><th>Nome Tradizionale</th><th>IUPAC</th></tr></thead><tbody>`;
+        for (const a of [...MONO_ANIONS, ...POLY_ANIONS]) {
+          aHtml += `<tr><td style="font-weight:800;">${formatFormulaHtml(a.sym + "^" + (a.chg > 1 ? a.chg : "") + "−")}</td><td>${a.trad}</td><td style="font-size:0.83rem;">${a.iupac}</td></tr>`;
+        }
+        aHtml += `</tbody></table>`;
+        document.getElementById("refAnionsTable").innerHTML = aHtml;
+      }
+
+      // Initialize all views
+      populateLabSelectors();
+      renderSearchTable();
+      renderNextTrainerQ();
+      renderRefTables();
+    })();
+  </script>
+</body>
+</html>

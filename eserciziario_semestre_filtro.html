@@ -860,6 +860,7 @@
         <button class="nav-tab" data-tab="exam" type="button">🏆 Componi Prova &amp; Simulazione</button>
         <button class="nav-tab" data-tab="browse" type="button">📖 Esplora Banca Dati</button>
         <button class="nav-tab" data-tab="stats" type="button">📊 Statistiche &amp; Ripasso</button>
+        <button class="nav-tab" data-tab="sources" type="button">➕ Fonti &amp; Rigenera</button>
       </nav>
     </div>
   </header>
@@ -1179,6 +1180,137 @@
       </div>
     </section>
 
+    <!-- ==================== VIEW 4B: GESTIONE FONTI & RIGENERAZIONE ==================== -->
+    <section id="view-sources" class="view-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">➕ Aggiungi Ulteriori Fonti &amp; Rigenera Banca Dati</h2>
+            <p class="card-desc">Importa nuovi file (<strong>.csv</strong>, <strong>.json</strong>, <strong>.txt</strong>) o incolla testo di nuovi quesiti per rigenerare istantaneamente la banca dati nel browser ed esportare il file aggiornato <code>banca_dati_semestre_filtro.js</code> pronto per GitHub Pages.</p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.45rem;">
+            <button class="btn btn-outline btn-sm" id="btnDownloadCsvTemplate" type="button">📥 Modello CSV</button>
+            <button class="btn btn-success btn-sm" id="btnExportMergedJs" type="button">⬇️ Esporta banca_dati_semestre_filtro.js</button>
+          </div>
+        </div>
+
+        <div class="controls-grid" style="margin-top:0;">
+          <div>
+            <label class="field-label" for="srcDefaultSubject">Disciplina predefinita (se non nel file)</label>
+            <select id="srcDefaultSubject">
+              <option value="auto">Riconoscimento automatico dal testo</option>
+              <option value="chimica">⚗️ Chimica e Propedeutica Biochimica</option>
+              <option value="biologia">🧬 Biologia e Genetica</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="srcDefaultUd">Unità Didattica predefinita</label>
+            <select id="srcDefaultUd">
+              <option value="auto">Riconoscimento automatico</option>
+              <option value="UD1">UD1</option><option value="UD2">UD2</option><option value="UD3">UD3</option>
+              <option value="UD4">UD4</option><option value="UD5">UD5</option><option value="UD6">UD6</option><option value="UD7">UD7</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="srcNameInput">Etichetta / Nome della Fonte</label>
+            <input type="text" id="srcNameInput" placeholder="Es. Appunti Prof. / Nuovi Quiz 2026" />
+          </div>
+        </div>
+
+        <div style="margin-top:1rem; padding:1rem; border:2px dashed #93c5fd; border-radius:12px; background:#f8fbff;">
+          <label class="field-label" for="srcFileInput">1. Carica uno o più file (.csv, .json, .txt)</label>
+          <input type="file" id="srcFileInput" accept=".csv,.json,.txt" multiple style="margin-bottom:0.65rem;" />
+          <div style="font-size:0.82rem; color:var(--muted);">
+            Supporta: <strong>CSV</strong> (separatore <code>;</code> o <code>,</code> con colonne <code>materia;ud;argomento;formato;tipologia;testo;A;B;C;D;E;risposta;spiegazione</code>), <strong>JSON</strong> (array di quesiti), oppure <strong>TXT</strong> con quesiti numerati (<code>1. Domanda... A)... E)... Risposta: B Spiegazione: ...</code>). Per importare intere cartelle con <strong>PDF</strong> (anche scansionati con OCR), usa lo script locale <code>RIGENERA_BANCA_DATI.bat</code>.
+          </div>
+        </div>
+
+        <div style="margin-top:1rem;">
+          <label class="field-label" for="srcPasteArea">2. Oppure incolla direttamente testo di nuovi quesiti (Multipla o Completamento)</label>
+          <textarea id="srcPasteArea" rows="6" style="width:100%; font-family:inherit; font-size:0.9rem; padding:0.75rem; border:1.5px solid var(--border-strong); border-radius:9px;" placeholder="Esempio:&#10;1. Qual è la formula chimica dell'acido solforico?&#10;A) H2SO3&#10;B) H2SO4&#10;C) H2S&#10;D) HSO4&#10;E) SO3&#10;Risposta: B&#10;Spiegazione: L'acido solforico deriva da SO3 + H2O (zolfo con n.o. +6).&#10;&#10;2. L'unità fondamentale della cromatina eucariotica è il __________.&#10;Risposta: NUCLEOSOMA&#10;Spiegazione: Il DNA si avvolge attorno all'ottamero istonico formando il nucleosoma."></textarea>
+          <div style="margin-top:0.65rem; display:flex; flex-wrap:wrap; gap:0.6rem; align-items:center;">
+            <button class="btn btn-primary" id="btnParseAndAddText" type="button">⚡ Estrai e Aggiungi alla Banca Dati</button>
+            <span id="srcImportFeedback" style="font-size:0.88rem; font-weight:650; color:var(--primary);"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Manual Single Question Adder -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">✍️ Inserisci un Singolo Quesito</h3>
+            <p class="card-desc">Aggiungi rapidamente un quesito personalizzato a scelta multipla o a completamento.</p>
+          </div>
+        </div>
+        <div class="controls-grid" style="margin-top:0;">
+          <div>
+            <label class="field-label" for="manSubj">Disciplina</label>
+            <select id="manSubj"><option value="chimica">⚗️ Chimica</option><option value="biologia">🧬 Biologia</option></select>
+          </div>
+          <div>
+            <label class="field-label" for="manUd">Unità Didattica</label>
+            <select id="manUd"><option>UD1</option><option>UD2</option><option>UD3</option><option>UD4</option><option>UD5</option><option>UD6</option><option>UD7</option></select>
+          </div>
+          <div>
+            <label class="field-label" for="manFmt">Formato</label>
+            <select id="manFmt"><option value="multipla">Risposta Multipla (A–E)</option><option value="completamento">Completamento</option></select>
+          </div>
+          <div>
+            <label class="field-label" for="manTyp">Tipologia</label>
+            <select id="manTyp">
+              <option value="concettuale">Teoria &amp; Meccanismi</option>
+              <option value="calcolo">Calcolo &amp; Quantitativo</option>
+              <option value="struttura">Strutture, Nomenclatura &amp; Reattività</option>
+              <option value="biomedico">Applicazione Biomedica &amp; Clinica</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:0.75rem;">
+          <label class="field-label" for="manArg">Argomento specifico</label>
+          <input type="text" id="manArg" placeholder="Es. Nomenclatura degli ossiacidi" />
+        </div>
+        <div style="margin-top:0.75rem;">
+          <label class="field-label" for="manTesto">Testo del quesito (per completamento usa __________ per lo spazio mancante)</label>
+          <input type="text" id="manTesto" placeholder="Scrivi la domanda..." />
+        </div>
+        <div id="manMcBox" class="controls-grid" style="margin-top:0.75rem;">
+          <div><label class="field-label" for="manA">Opzione A</label><input type="text" id="manA" /></div>
+          <div><label class="field-label" for="manB">Opzione B</label><input type="text" id="manB" /></div>
+          <div><label class="field-label" for="manC">Opzione C</label><input type="text" id="manC" /></div>
+          <div><label class="field-label" for="manD">Opzione D</label><input type="text" id="manD" /></div>
+          <div><label class="field-label" for="manE">Opzione E</label><input type="text" id="manE" /></div>
+          <div>
+            <label class="field-label" for="manAnsMc">Risposta esatta</label>
+            <select id="manAnsMc"><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select>
+          </div>
+        </div>
+        <div id="manCompBox" style="display:none; margin-top:0.75rem;">
+          <label class="field-label" for="manAnsComp">Parola/Valore corretto (eventuali sinonimi separati da virgola)</label>
+          <input type="text" id="manAnsComp" placeholder="Es. OSMOSI, DIFFUSIONE OSOMOTICA" />
+        </div>
+        <div style="margin-top:0.75rem;">
+          <label class="field-label" for="manExpl">Spiegazione commentata</label>
+          <input type="text" id="manExpl" placeholder="Spiega perché la risposta è corretta..." />
+        </div>
+        <div style="margin-top:0.9rem;">
+          <button class="btn btn-primary" id="btnAddManualQ" type="button">➕ Aggiungi Quesito alla Banca Dati</button>
+        </div>
+      </div>
+
+      <!-- List of Active Custom Sources -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">📚 Fonti Aggiuntive Attive nel Browser</h3>
+            <p class="card-desc">Le fonti aggiunte qui vengono integrate automaticamente in tutte le schede dell'eserciziario.</p>
+          </div>
+          <button class="btn btn-outline btn-sm" id="btnClearCustomSources" type="button">Rimuovi tutte le fonti aggiunte</button>
+        </div>
+        <div id="customSourcesListWrap"></div>
+      </div>
+    </section>
+
     <!-- ==================== VIEW 5: ACTIVE QUIZ / EXAM RUNNER ==================== -->
     <section id="view-runner" class="view-panel">
       <div class="runner-sticky">
@@ -1258,9 +1390,36 @@
       "use strict";
 
       const DB = window.SEMESTRE_FILTRO_DB || { meta: {}, syllabus: { chimica: {}, biologia: {} }, questions: [] };
-      const QUESTIONS = DB.questions || [];
+      const BASE_QUESTIONS = (DB.questions || []).slice();
+      let QUESTIONS = BASE_QUESTIONS.slice();
       const SYLLABUS = DB.syllabus || { chimica: {}, biologia: {} };
       const STORAGE_KEY = "semestre_filtro_stats_v1";
+      const CUSTOM_SOURCES_KEY = "semestre_filtro_custom_sources_v1";
+
+      function loadCustomSources() {
+        try {
+          const raw = localStorage.getItem(CUSTOM_SOURCES_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return [];
+      }
+      function saveCustomSources(arr) {
+        try { localStorage.setItem(CUSTOM_SOURCES_KEY, JSON.stringify(arr)); } catch (e) {}
+      }
+      let customSources = loadCustomSources();
+
+      function rebuildActiveQuestions() {
+        QUESTIONS = BASE_QUESTIONS.slice();
+        for (const src of customSources) {
+          for (const q of (src.questions || [])) {
+            QUESTIONS.push(q);
+          }
+        }
+        const totCh = QUESTIONS.filter(q => q.materia === "chimica").length;
+        const totBio = QUESTIONS.filter(q => q.materia === "biologia").length;
+        const badge = document.getElementById("dbCountBadge");
+        if (badge) badge.textContent = `${QUESTIONS.length} Quesiti (${totCh} Chimica • ${totBio} Biologia)`;
+      }
 
       const TYPE_LABELS = {
         concettuale: "📘 Teoria & Meccanismi",
@@ -1363,8 +1522,7 @@
       }
 
       // Header badge
-      document.getElementById("dbCountBadge").textContent =
-        `${QUESTIONS.length} Quesiti (${DB.meta.totale_chimica || 0} Chimica • ${DB.meta.totale_biologia || 0} Biologia)`;
+      rebuildActiveQuestions();
 
       // ==================== TAB NAVIGATION ====================
       let activeMainTab = "practice";
@@ -1390,6 +1548,7 @@
           const tab = btn.dataset.tab;
           if (tab === "browse") renderBrowse();
           if (tab === "stats") renderStatsView();
+          if (tab === "sources") renderCustomSourcesList();
           showPanel("view-" + tab, tab);
         });
       });
@@ -2693,6 +2852,288 @@
         userStats = { answeredMap: {}, history: [] };
         saveStats(userStats);
         renderStatsView();
+      });
+
+      // ==================== VIEW 4B: CUSTOM SOURCES & REGENERATION ====================
+      function inferMetaClient(text, defSubj, defUd) {
+        const low = (text || "").toLowerCase();
+        let mat = defSubj !== "auto" ? defSubj : (
+          /(biologia|genetica|cellula|mitosi|meiosi|dna|rna|ribosom|apoptosi|mendel|cariotipo|cromosom|membrana|mitocondr)/.test(low)
+            ? "biologia" : "chimica"
+        );
+        let ud = defUd !== "auto" ? defUd : "UD1";
+        if (defUd === "auto") {
+          if (mat === "chimica") {
+            if (/(osmosi|raoult|colligativ|molarit|soluzion|henry|dalton)/.test(low)) ud = "UD2";
+            else if (/(cinetica|arrhenius|equilibrio|kps|le chatelier|stechiometr)/.test(low)) ud = "UD3";
+            else if (/(ph|tampone|henderson|acido|base|redox|nernst|pila|elettrochim)/.test(low)) ud = "UD4";
+            else if (/(sn1|sn2|alcan|alchen|benzene|aromatic|stereochim|enantiomer)/.test(low)) ud = "UD5";
+            else if (/(alcol|fenol|aldeid|cheton|carbossil|ester|ammin|ammid)/.test(low)) ud = "UD6";
+            else if (/(amminoacid|protein|carboidrat|glucosio|lipid|nucleotid|atp)/.test(low)) ud = "UD7";
+          } else {
+            if (/(nucleosom|istone|cromatina|epigenet|metilazion|telomer|centromer)/.test(low)) ud = "UD2";
+            else if (/(replicazion|trascrizion|traduzion|splicing|operone|ribosom|codice genetico)/.test(low)) ud = "UD3";
+            else if (/(mendel|mutazion|hardy|albero genealogico|cariotipo|trisomia|linkage)/.test(low)) ud = "UD4";
+            else if (/(membrana|mitocondr|golgi|reticolo|lisosom|perossisom|vescicol|citoscheletro|endocitosi)/.test(low)) ud = "UD5";
+            else if (/(matrice extracellulare|giunzion|integrin|caderin|gpcr|proteina g|segnalazion)/.test(low)) ud = "UD6";
+            else if (/(ciclo cellulare|ciclina|mitosi|meiosi|apoptosi|p53|caspasi|oncogen)/.test(low)) ud = "UD7";
+          }
+        }
+        return { mat, ud };
+      }
+
+      function parseClientFreeText(rawText, sourceName, defSubj, defUd) {
+        const blocks = rawText.replace(/\r/g, "").split(/(?=^\d{1,3}[.)]\s+)/m);
+        const out = [];
+        for (const rawBlk of blocks) {
+          const blk = rawBlk.trim();
+          const mNum = blk.match(/^\d{1,3}[.)]\s+/);
+          if (!mNum) continue;
+          const body = blk.slice(mNum[0].length).trim();
+          const mAns = body.match(/^Risposta(?:\s+corretta)?\s*[:\-–—]\s*([^\n]+)/mi);
+          if (!mAns) continue;
+          const ansRaw = mAns[1].trim();
+          const qPart = body.slice(0, mAns.index).trim();
+          const rest = body.slice(mAns.index + mAns[0].length).trim();
+          const mExp = rest.match(/^Spiegazione\s*[:\-–—]\s*([\s\S]+)/i);
+          const expl = mExp ? mExp[1].replace(/\s+/g, " ").trim() : (rest.replace(/\s+/g, " ").trim() || `Risposta corretta: ${ansRaw}.`);
+          const { mat, ud } = inferMetaClient(qPart + " " + expl, defSubj, defUd);
+          const optMatches = [...qPart.matchAll(/^([A-E])[.)]\s*/gm)];
+          if (optMatches.length === 5 && /^[A-E]/i.test(ansRaw)) {
+            const stem = qPart.slice(0, optMatches[0].index).replace(/\s+/g, " ").trim();
+            const opts = {};
+            optMatches.forEach((om, i) => {
+              const end = i + 1 < 5 ? optMatches[i + 1].index : qPart.length;
+              opts[om[1]] = qPart.slice(om.index + om[0].length, end).replace(/\s+/g, " ").trim();
+            });
+            out.push({
+              id: `EXT-${Date.now().toString(36).slice(-4).toUpperCase()}-${out.length + 1}`,
+              materia: mat, ud, sub_ud: "", argomento: (SYLLABUS[mat][ud] && SYLLABUS[mat][ud].titolo) || ud,
+              formato: "multipla", tipologia: "concettuale", difficolta: "intermedio",
+              testo: stem, opzioni: opts, risposta: ansRaw[0].toUpperCase(), spiegazione: expl, fonte: sourceName
+            });
+          } else if (optMatches.length === 0) {
+            let stem = qPart.replace(/\s+/g, " ").replace(/_{3,}/g, "__________").trim();
+            if (!stem.includes("__________")) stem = stem.replace(/\.$/, "") + " __________.";
+            out.push({
+              id: `EXT-${Date.now().toString(36).slice(-4).toUpperCase()}-${out.length + 1}`,
+              materia: mat, ud, sub_ud: "", argomento: (SYLLABUS[mat][ud] && SYLLABUS[mat][ud].titolo) || ud,
+              formato: "completamento", tipologia: "concettuale", difficolta: "intermedio",
+              testo: stem, risposta: ansRaw.toUpperCase(), risposte_accettate: [ansRaw.toUpperCase()],
+              spiegazione: expl, fonte: sourceName
+            });
+          }
+        }
+        return out;
+      }
+
+      function parseClientCsv(rawText, sourceName, defSubj, defUd) {
+        const lines = rawText.replace(/\r/g, "").split("\n").filter(l => l.trim());
+        if (lines.length < 2) return [];
+        const delim = (lines[0].split(";").length >= lines[0].split(",").length) ? ";" : ",";
+        const headers = lines[0].split(delim).map(h => h.trim().toLowerCase().replace(/^"|"$/g, ""));
+        const out = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(delim).map(c => c.trim().replace(/^"|"$/g, ""));
+          const row = {};
+          headers.forEach((h, idx) => { row[h] = cols[idx] || ""; });
+          const testo = row.testo || row.domanda || "";
+          const risposta = row.risposta || "";
+          if (!testo || !risposta) continue;
+          const inf = inferMetaClient(testo, defSubj, defUd);
+          const mat = (row.materia === "chimica" || row.materia === "biologia") ? row.materia : inf.mat;
+          const ud = (SYLLABUS[mat] && SYLLABUS[mat][(row.ud || "").toUpperCase()]) ? row.ud.toUpperCase() : inf.ud;
+          const fmt = (row.formato === "multipla" || row.formato === "completamento") ? row.formato : ((row.a && row.b) ? "multipla" : "completamento");
+          const tip = ["concettuale","calcolo","struttura","biomedico"].includes(row.tipologia) ? row.tipologia : "concettuale";
+          const item = {
+            id: `CSV-${Date.now().toString(36).slice(-4).toUpperCase()}-${out.length + 1}`,
+            materia: mat, ud, sub_ud: "", argomento: row.argomento || (SYLLABUS[mat][ud] && SYLLABUS[mat][ud].titolo) || ud,
+            formato: fmt, tipologia: tip, difficolta: "intermedio",
+            testo, spiegazione: row.spiegazione || `Risposta corretta: ${risposta}.`, fonte: sourceName
+          };
+          if (fmt === "multipla") {
+            item.opzioni = { A: row.a || "", B: row.b || "", C: row.c || "", D: row.d || "", E: row.e || "" };
+            if (!item.opzioni.A || !item.opzioni.B || !/^[A-E]/i.test(risposta)) continue;
+            item.risposta = risposta[0].toUpperCase();
+          } else {
+            item.testo = item.testo.replace(/_{3,}/g, "__________");
+            if (!item.testo.includes("__________")) item.testo = item.testo.replace(/\.$/, "") + " __________.";
+            item.risposta = risposta.toUpperCase();
+            item.risposte_accettate = risposta.split("|").map(s => s.trim().toUpperCase()).filter(Boolean);
+          }
+          out.push(item);
+        }
+        return out;
+      }
+
+      function addCustomSourceBatch(sourceName, items) {
+        if (!items.length) return 0;
+        customSources.push({ id: "src_" + Date.now(), name: sourceName, date: new Date().toLocaleString("it-IT"), questions: items });
+        saveCustomSources(customSources);
+        rebuildActiveQuestions();
+        renderPracticeUdGrid();
+        populateSubtopicDropdown();
+        updatePracticeMatchCount();
+        renderCustomSourcesList();
+        return items.length;
+      }
+
+      function renderCustomSourcesList() {
+        const wrap = document.getElementById("customSourcesListWrap");
+        if (!customSources.length) {
+          wrap.innerHTML = `<p style="color:var(--muted); font-size:0.9rem; margin:0;">Nessuna fonte aggiuntiva caricata in questo browser. La banca dati include attualmente i <strong>${BASE_QUESTIONS.length}</strong> quesiti base.</p>`;
+          return;
+        }
+        let html = `<table class="stats-table"><thead><tr><th>Nome Fonte</th><th>Data</th><th>Quesiti</th><th>Azione</th></tr></thead><tbody>`;
+        for (const s of customSources) {
+          html += `<tr><td style="font-weight:700;">${escapeHtml(s.name)}</td><td style="color:var(--muted);">${escapeHtml(s.date)}</td><td><strong>${s.questions.length}</strong></td><td><button class="btn btn-outline btn-sm del-src-btn" data-sid="${s.id}" type="button">Elimina</button></td></tr>`;
+        }
+        html += `</tbody></table>`;
+        wrap.innerHTML = html;
+        wrap.querySelectorAll(".del-src-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            customSources = customSources.filter(x => x.id !== btn.dataset.sid);
+            saveCustomSources(customSources);
+            rebuildActiveQuestions();
+            renderPracticeUdGrid();
+            populateSubtopicDropdown();
+            updatePracticeMatchCount();
+            renderCustomSourcesList();
+          });
+        });
+      }
+
+      document.getElementById("srcFileInput").addEventListener("change", async (e) => {
+        const files = Array.from(e.target.files || []);
+        const defSubj = document.getElementById("srcDefaultSubject").value;
+        const defUd = document.getElementById("srcDefaultUd").value;
+        let totalAdded = 0;
+        for (const file of files) {
+          const text = await file.text();
+          const ext = file.name.split(".").pop().toLowerCase();
+          let parsed = [];
+          try {
+            if (ext === "json") {
+              const obj = JSON.parse(text);
+              const arr = Array.isArray(obj) ? obj : (obj.questions || []);
+              parsed = arr.filter(q => q && q.testo && q.risposta);
+            } else if (ext === "csv") {
+              parsed = parseClientCsv(text, file.name, defSubj, defUd);
+            } else {
+              parsed = parseClientFreeText(text, file.name, defSubj, defUd);
+            }
+          } catch (err) {
+            alert("Errore lettura file " + file.name + ": " + err.message);
+          }
+          if (parsed.length) totalAdded += addCustomSourceBatch(file.name, parsed);
+        }
+        document.getElementById("srcImportFeedback").textContent = totalAdded > 0
+          ? `✅ Importati ${totalAdded} nuovi quesiti! Banca dati aggiornata a ${QUESTIONS.length} quesiti.`
+          : "⚠️ Nessun quesito riconosciuto nel file (verifica il formato CSV/JSON/TXT).";
+        e.target.value = "";
+      });
+
+      document.getElementById("btnParseAndAddText").addEventListener("click", () => {
+        const raw = document.getElementById("srcPasteArea").value.trim();
+        if (!raw) return;
+        const name = document.getElementById("srcNameInput").value.trim() || "Fonte incollata manualmente";
+        const defSubj = document.getElementById("srcDefaultSubject").value;
+        const defUd = document.getElementById("srcDefaultUd").value;
+        const items = parseClientFreeText(raw, name, defSubj, defUd);
+        if (!items.length) {
+          document.getElementById("srcImportFeedback").textContent = "⚠️ Formato non riconosciuto: assicurati che ogni quesito inizi con '1. ...' e contenga 'Risposta: ...'.";
+          return;
+        }
+        addCustomSourceBatch(name, items);
+        document.getElementById("srcPasteArea").value = "";
+        document.getElementById("srcImportFeedback").textContent = `✅ Aggiunti ${items.length} quesiti da "${name}"! Totale banca dati: ${QUESTIONS.length}.`;
+      });
+
+      document.getElementById("manFmt").addEventListener("change", () => {
+        const isMc = document.getElementById("manFmt").value === "multipla";
+        document.getElementById("manMcBox").style.display = isMc ? "grid" : "none";
+        document.getElementById("manCompBox").style.display = isMc ? "none" : "block";
+      });
+
+      document.getElementById("btnAddManualQ").addEventListener("click", () => {
+        const mat = document.getElementById("manSubj").value;
+        const ud = document.getElementById("manUd").value;
+        const fmt = document.getElementById("manFmt").value;
+        const typ = document.getElementById("manTyp").value;
+        const arg = document.getElementById("manArg").value.trim() || SYLLABUS[mat][ud].titolo;
+        let testo = document.getElementById("manTesto").value.trim();
+        const expl = document.getElementById("manExpl").value.trim() || "Quesito inserito manualmente.";
+        if (!testo) { alert("Inserisci il testo del quesito."); return; }
+
+        const item = {
+          id: `MAN-${Date.now().toString(36).slice(-5).toUpperCase()}`,
+          materia: mat, ud, sub_ud: "", argomento: arg, formato: fmt, tipologia: typ,
+          difficolta: "intermedio", testo, spiegazione: expl, fonte: "Inserimento manuale"
+        };
+        if (fmt === "multipla") {
+          item.opzioni = {
+            A: document.getElementById("manA").value.trim(),
+            B: document.getElementById("manB").value.trim(),
+            C: document.getElementById("manC").value.trim(),
+            D: document.getElementById("manD").value.trim(),
+            E: document.getElementById("manE").value.trim()
+          };
+          if (!item.opzioni.A || !item.opzioni.B || !item.opzioni.C || !item.opzioni.D || !item.opzioni.E) {
+            alert("Compila tutte e 5 le opzioni A–E."); return;
+          }
+          item.risposta = document.getElementById("manAnsMc").value;
+        } else {
+          const ansRaw = document.getElementById("manAnsComp").value.trim();
+          if (!ansRaw) { alert("Inserisci la risposta corretta."); return; }
+          if (!item.testo.includes("__________")) item.testo = item.testo.replace(/\.$/, "") + " __________.";
+          const parts = ansRaw.split(",").map(s => s.trim().toUpperCase()).filter(Boolean);
+          item.risposta = parts[0];
+          item.risposte_accettate = parts;
+        }
+        addCustomSourceBatch("Quesito manuale: " + arg.slice(0, 28), [item]);
+        document.getElementById("manTesto").value = "";
+        document.getElementById("manExpl").value = "";
+        alert(`✅ Quesito aggiunto! La banca dati ora contiene ${QUESTIONS.length} quesiti.`);
+      });
+
+      document.getElementById("btnClearCustomSources").addEventListener("click", () => {
+        if (!customSources.length || !confirm("Rimuovere tutte le fonti aggiuntive salvate nel browser?")) return;
+        customSources = [];
+        saveCustomSources(customSources);
+        rebuildActiveQuestions();
+        renderPracticeUdGrid();
+        populateSubtopicDropdown();
+        updatePracticeMatchCount();
+        renderCustomSourcesList();
+      });
+
+      document.getElementById("btnDownloadCsvTemplate").addEventListener("click", () => {
+        const csv = "materia;ud;argomento;formato;tipologia;testo;A;B;C;D;E;risposta;spiegazione\n"
+          + "chimica;UD1;Nomenclatura inorganica;multipla;struttura;Qual è la formula dell'acido perclorico?;HClO;HClO2;HClO3;HClO4;HCl;D;Il cloro ha n.o. +7 nell'acido perclorico (HClO4).\n"
+          + "biologia;UD5;Membrane cellulari;completamento;concettuale;Il trasporto passivo dell'acqua attraverso una membrana semipermeabile è l'__________.;;;;;;OSMOSI;L'osmosi muove acqua dalla soluzione ipotonica a quella ipertonica.\n";
+        const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "modello_nuove_fonti_semestre_filtro.csv";
+        a.click();
+      });
+
+      document.getElementById("btnExportMergedJs").addEventListener("click", () => {
+        const merged = {
+          meta: Object.assign({}, DB.meta, {
+            totale_quesiti: QUESTIONS.length,
+            totale_chimica: QUESTIONS.filter(q => q.materia === "chimica").length,
+            totale_biologia: QUESTIONS.filter(q => q.materia === "biologia").length
+          }),
+          syllabus: SYLLABUS,
+          questions: QUESTIONS
+        };
+        const content = "// Banca Dati Eserciziario Semestre Filtro (Esportata con fonti aggiuntive)\nwindow.SEMESTRE_FILTRO_DB = " + JSON.stringify(merged) + ";\n";
+        const blob = new Blob([content], { type: "application/javascript;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "banca_dati_semestre_filtro.js";
+        a.click();
       });
 
       // ==================== INITIALIZE APP ====================
