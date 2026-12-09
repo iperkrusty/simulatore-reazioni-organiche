@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simulatore di Nomenclatura Chimica — Tradizionale, IUPAC &amp; Stock</title>
+  <title>Simulatore di Nomenclatura Chimica — Tradizionale &amp; IUPAC</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -204,7 +204,7 @@
         <div>
           <span class="pill-badge">🧪 Chimica Inorganica • Liceo &amp; Semestre Filtro</span>
           <h1>Simulatore di Nomenclatura Chimica</h1>
-          <p class="hero-sub">Costruttore di formule (regola dell'incrocio), analisi N.O., nomenclatura Tradizionale, IUPAC, Stock e composti di interesse biomedico</p>
+          <p class="hero-sub">Costruttore di formule (regola dell'incrocio), analisi N.O., nomenclatura Tradizionale e IUPAC e composti di interesse biomedico</p>
         </div>
         <div class="nav-links">
           <a class="portal-link" href="eserciziario_semestre_filtro.html">🎓 Eserciziario Semestre Filtro</a>
@@ -226,7 +226,7 @@
     <section id="view-lab" class="view-panel active">
       <div class="card">
         <h2 class="card-title">⚗️ Costruttore Guidato di Formule &amp; Nomi (Regola dell'Incrocio)</h2>
-        <p class="card-desc">Scegli la classe del composto e combina gli elementi o gli ioni: il simulatore bilancia le cariche, calcola i numeri di ossidazione e genera i nomi Tradizionale, IUPAC e Stock.</p>
+        <p class="card-desc">Scegli la classe del composto e combina gli elementi o gli ioni: il simulatore bilancia le cariche, calcola i numeri di ossidazione e genera i nomi Tradizionale e IUPAC.</p>
 
         <div class="grid-3">
           <div>
@@ -306,8 +306,7 @@
             <select id="trSystem">
               <option value="tradizionale" selected>Nomenclatura Tradizionale</option>
               <option value="iupac">Nomenclatura IUPAC</option>
-              <option value="stock">Notazione di Stock</option>
-              <option value="misto">Misto (Tradizionale + IUPAC)</option>
+              <option value="misto">Tradizionale + IUPAC (alternati)</option>
             </select>
           </div>
           <div>
@@ -727,7 +726,7 @@
         const lIdx = parseInt(document.getElementById("labLeftSelect").value, 10) || 0;
         const rIdx = parseInt(document.getElementById("labRightSelect").value, 10) || 0;
 
-        let formula = "", trad = "", iupac = "", stock = "", classLabel = "", steps = "", rxn = "";
+        let formula = "", trad = "", iupac = "", classLabel = "", steps = "", rxn = "";
 
         if (cls === "ossido_basico") {
           const cat = CATIONS.filter(c => !c.poly)[lIdx];
@@ -737,7 +736,6 @@
           trad = `Ossido ${cat.tradAdj}`;
           iupac = `${(GREEK[nO] || "mon").replace(/^$/, "Mon")}ossido di ${GREEK[nM] || ""}${cat.name}`;
           iupac = iupac.charAt(0).toUpperCase() + iupac.slice(1);
-          stock = `Ossido ${cat.stock}`;
           classLabel = "Ossido basico (Binario)";
           steps = `Incrocio dei numeri di ossidazione: ${cat.sym}(+${cat.chg}) + O(−2) → indici ${2} e ${cat.chg}${g > 1 ? ` (semplificati per ${g} → ${nM} e ${nO})` : ""}. Somma cariche: ${nM}(+${cat.chg}) + ${nO}(−2) = 0.`;
           rxn = `Reazione con acqua: ${formula} + H₂O → Idrossido corrispondente.`;
@@ -746,7 +744,6 @@
           formula = `${cat.sym}${cat.chg > 1 ? `(OH)${cat.chg}` : "OH"}`;
           trad = `Idrossido ${cat.tradAdj}`;
           iupac = `${GREEK[cat.chg] ? GREEK[cat.chg].charAt(0).toUpperCase() + GREEK[cat.chg].slice(1) + "idrossido" : "Idrossido"} di ${cat.name}`;
-          stock = `Idrossido ${cat.stock}`;
           classLabel = "Idrossido / Base (Ternario)";
           steps = `Il catione ${cat.sym}^${cat.chg}+ si combina con ${cat.chg} ioni idrossido OH⁻ (carica −1): somma cariche (+${cat.chg}) + ${cat.chg}(−1) = 0.`;
           rxn = `In acqua dissocia liberando ${cat.chg} ioni OH⁻ (pH basico > 7).`;
@@ -755,20 +752,18 @@
           formula = `${cat.sym}H${cat.chg > 1 ? cat.chg : ""}`;
           trad = `Idruro ${cat.tradAdj}`;
           iupac = `${GREEK[cat.chg] ? GREEK[cat.chg].charAt(0).toUpperCase() + GREEK[cat.chg].slice(1) + "idruro" : "Monoidruro"} di ${cat.name}`;
-          stock = `Idruro ${cat.stock}`;
           classLabel = "Idruro metallico (Binario)";
           steps = `Negli idruri metallici l'idrogeno assume numero di ossidazione −1: ${cat.sym}(+${cat.chg}) + ${cat.chg} H(−1) → ${formula}.`;
           rxn = `Reazione diretta: Metallo + H₂ → Idruro metallico.`;
         } else if (cls === "anidride") {
           const a = ANHYDRIDE_ELEMENTS[lIdx];
           formula = a.f; trad = a.trad; iupac = a.iupac;
-          stock = `Ossido di ${a.sym} (${ROMAN[a.no]})`;
           classLabel = "Anidride / Ossido acido (Binario)";
           steps = `Non metallo ${a.sym} con n.o. +${a.no} combinato con O(−2): scambio indici e semplificazione → ${a.f}.`;
           rxn = `Reazione con acqua: ${a.f} + H₂O → ${a.acid} (${a.acidTrad}).`;
         } else if (cls === "ossiacido") {
           const a = ANHYDRIDE_ELEMENTS[lIdx];
-          formula = a.acid; trad = a.acidTrad; iupac = a.acidIupac; stock = a.acidIupac;
+          formula = a.acid; trad = a.acidTrad; iupac = a.acidIupac;
           classLabel = "Ossiacido (Ternario)";
           steps = `Si ottiene sommando H₂O all'anidride corrispondente (${a.f}, dove ${a.sym} ha n.o. +${a.no}) e semplificando gli indici se tutti pari.`;
           rxn = `Formazione: ${a.f} + H₂O → ${a.acid}. In acqua libera ioni H⁺ (pH < 7).`;
@@ -778,7 +773,6 @@
           trad = a.acid.match(/\((.*?)\)/)[1];
           trad = trad.charAt(0).toUpperCase() + trad.slice(1);
           iupac = `${a.trad} di ${a.chg > 1 ? "diidrogeno" : "idrogeno"}`;
-          stock = iupac;
           classLabel = "Idracido";
           steps = `Negli idracidi H precede il non metallo e ha n.o. +1, mentre ${a.sym} ha carica −${a.chg}: servono ${a.chg} H⁺ → ${formula}.`;
           rxn = `In acqua libera H⁺ formando l'anione ${a.sym}^${a.chg}− (${a.trad.toLowerCase()}).`;
@@ -789,7 +783,6 @@
           formula = built.formula;
           trad = `${an.trad} ${cat.tradAdj}`;
           iupac = `${GREEK[built.nAn] ? GREEK[built.nAn].charAt(0).toUpperCase() + GREEK[built.nAn].slice(1) + an.iupac : an.trad} di ${GREEK[built.nCat] || ""}${cat.name}`;
-          stock = `${an.trad} ${cat.stock}`;
           classLabel = "Sale binario";
           steps = `Bilanciamento ionico: ${built.nCat} × ${cat.sym}^${cat.chg}+ e ${built.nAn} × ${an.sym}^${an.chg}− → ${formula} (carica netta = 0). L'anione deriva da ${an.acid} (suffisso -idrico → -uro).`;
           rxn = `Neutralizzazione: Idrossido + ${an.acid} → ${formula} + H₂O.`;
@@ -802,7 +795,6 @@
           iupac = `${built.nAn > 1 ? `Bis/Tris(${an.iupac})` : an.iupac.charAt(0).toUpperCase() + an.iupac.slice(1)} di ${GREEK[built.nCat] || ""}${cat.name}`;
           if (built.nAn === 2) iupac = `Bis(${an.iupac}) di ${GREEK[built.nCat] || ""}${cat.name}`;
           if (built.nAn === 3) iupac = `Tris(${an.iupac}) di ${GREEK[built.nCat] || ""}${cat.name}`;
-          stock = `${an.trad.split(" (")[0]} ${cat.stock}`;
           classLabel = an.isAcidSalt ? "Sale acido / Idrogenosale (Quaternario)" : "Sale ternario / Ossisale";
           steps = `Bilanciamento ionico: ${built.nCat} × ${cat.sym}^${cat.chg}+ e ${built.nAn} × ${an.sym}^${an.chg}− → ${formula}. Elemento centrale ${an.central} ha n.o. ${an.no}; anione derivato da ${an.acid}.`;
           rxn = `Neutralizzazione: Idrossido (${cat.name}) + ${an.acid} → ${formula} + H₂O.`;
@@ -824,7 +816,6 @@
           <div class="name-row">
             <div class="name-box"><div class="name-box-lbl">Nomenclatura Tradizionale</div><div class="name-box-val">${trad}</div></div>
             <div class="name-box"><div class="name-box-lbl">Nomenclatura IUPAC</div><div class="name-box-val">${iupac}</div></div>
-            <div class="name-box"><div class="name-box-lbl">Notazione di Stock</div><div class="name-box-val">${stock}</div></div>
           </div>
           <div class="step-box">
             <strong>Ragionamento passo-passo:</strong> ${steps}<br/>
@@ -845,10 +836,10 @@
         const rows = COMPOUNDS.filter(c => {
           if (cls !== "all" && c.cls !== cls) return false;
           if (!q) return true;
-          const hay = (c.f + " " + c.trad + " " + c.iupac + " " + c.stock + " " + (c.biomed || "") + " " + (c.alt || []).join(" ")).toLowerCase();
+          const hay = (c.f + " " + c.trad + " " + c.iupac + " " + (c.biomed || "") + " " + (c.alt || []).join(" ")).toLowerCase();
           return hay.includes(q);
         });
-        let html = `<table class="ref-table"><thead><tr><th>Formula</th><th>Classe</th><th>N.O. (${"El."})</th><th>Tradizionale</th><th>IUPAC / Stock</th><th>Note / Biomedicina</th></tr></thead><tbody>`;
+        let html = `<table class="ref-table"><thead><tr><th>Formula</th><th>Classe</th><th>N.O. (${"El."})</th><th>Tradizionale</th><th>IUPAC</th><th>Note / Biomedicina</th></tr></thead><tbody>`;
         for (const c of rows) {
           html += `
             <tr>
@@ -856,7 +847,7 @@
               <td><span class="tag tag-blue">${c.cls}</span></td>
               <td style="white-space:nowrap; font-weight:700;">${c.el} = ${c.no}</td>
               <td style="font-weight:650;">${c.trad}</td>
-              <td>${c.iupac}<br/><span style="font-size:0.8rem; color:var(--muted);">${c.stock}</span></td>
+              <td>${c.iupac}</td>
               <td style="font-size:0.83rem; color:${c.biomed ? "#065f46" : "var(--muted)"};">${c.biomed ? "🩺 " + c.biomed : (c.rxn || "")}</td>
             </tr>
           `;
@@ -894,18 +885,18 @@
         const modes = ["f2n", "n2f", "no", "class"];
         const mode = modeSetting === "mix" ? modes[Math.floor(Math.random() * modes.length)] : modeSetting;
         const sys = sysSetting === "misto" ? (Math.random() < 0.5 ? "tradizionale" : "iupac") : sysSetting;
-        const targetName = sys === "iupac" ? item.iupac : (sys === "stock" ? item.stock : item.trad);
-        const sysLabel = sys === "iupac" ? "IUPAC" : (sys === "stock" ? "Notazione di Stock" : "Tradizionale");
+        const targetName = sys === "iupac" ? item.iupac : item.trad;
+        const sysLabel = sys === "iupac" ? "IUPAC" : "Tradizionale";
 
         const others = shuffle(COMPOUNDS.filter(c => c.f !== item.f));
         if (mode === "f2n") {
           const distractors = [];
           for (const o of others) {
-            const dn = sys === "iupac" ? o.iupac : (sys === "stock" ? o.stock : o.trad);
+            const dn = sys === "iupac" ? o.iupac : o.trad;
             if (dn !== targetName && !distractors.includes(dn)) distractors.push(dn);
             if (distractors.length === 3) break;
           }
-          const accepted = [targetName, item.trad, item.iupac, item.stock, ...(item.alt || [])];
+          const accepted = [targetName, item.trad, item.iupac, ...(item.alt || [])];
           return {
             item, mode, sysLabel,
             promptHtml: `Attribuisci il nome (<strong>${sysLabel}</strong>) alla formula: <span class="formula-big" style="font-size:1.65rem; margin-left:0.4rem;">${formatFormulaHtml(item.f)}</span>`,
@@ -913,7 +904,7 @@
             acceptedNorm: accepted.map(normStr),
             options: shuffle([targetName, ...distractors]),
             isFormulaAnswer: false,
-            expl: `<strong>${formatFormulaHtml(item.f)}</strong> è un <em>${item.cls}</em> (${item.el} ha n.o. ${item.no}). Tradizionale: <strong>${item.trad}</strong> • IUPAC: <strong>${item.iupac}</strong> • Stock: <strong>${item.stock}</strong>.${item.biomed ? " 🩺 " + item.biomed : ""}`
+            expl: `<strong>${formatFormulaHtml(item.f)}</strong> è un <em>${item.cls}</em> (${item.el} ha n.o. ${item.no}). Tradizionale: <strong>${item.trad}</strong> • IUPAC: <strong>${item.iupac}</strong>.${item.biomed ? " 🩺 " + item.biomed : ""}`
           };
         } else if (mode === "n2f") {
           const distractors = others.slice(0, 3).map(o => o.f);
@@ -1139,9 +1130,9 @@
 
       // ==================== TAB 4: REFERENCE TABLES ====================
       function renderRefTables() {
-        let cHtml = `<table class="ref-table"><thead><tr><th>Catione</th><th>Nome Tradizionale</th><th>Stock</th></tr></thead><tbody>`;
+        let cHtml = `<table class="ref-table"><thead><tr><th>Catione</th><th>Nome Tradizionale</th><th>N.O.</th></tr></thead><tbody>`;
         for (const c of CATIONS) {
-          cHtml += `<tr><td style="font-weight:800;">${formatFormulaHtml(c.sym + "^" + (c.chg > 1 ? c.chg : "") + "+")}</td><td>Ione ${c.single ? c.name : c.tradAdj}</td><td>Ione ${c.stock.replace(/^di /,"")}</td></tr>`;
+          cHtml += `<tr><td style="font-weight:800;">${formatFormulaHtml(c.sym + "^" + (c.chg > 1 ? c.chg : "") + "+")}</td><td>Ione ${c.single ? c.name : c.tradAdj}</td><td>+${c.chg}</td></tr>`;
         }
         cHtml += `</tbody></table>`;
         document.getElementById("refCationsTable").innerHTML = cHtml;

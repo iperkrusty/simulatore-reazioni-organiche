@@ -33,7 +33,7 @@ Banca dati strutturata di **688 quesiti commentati** (**474 di Chimica e Propede
 ---
 
 ## 🏷️ Simulatore di Nomenclatura Chimica (`simulatore_nomenclatura.html`)
-- **Costruttore & Analizzatore interattivo:** genera formule bilanciate con la regola dell'incrocio e il bilanciamento delle cariche (ossidi basici, anidridi, perossidi, idruri, idracidi, idrossidi, ossiacidi, sali binari, sali ternari e sali acidi/idrogenosali) mostrando **Tradizionale**, **IUPAC**, **Stock** e applicazioni biomediche.
+- **Costruttore & Analizzatore interattivo:** genera formule bilanciate con la regola dell'incrocio e il bilanciamento delle cariche (ossidi basici, anidridi, perossidi, idruri, idracidi, idrossidi, ossiacidi, sali binari, sali ternari e sali acidi/idrogenosali) mostrando **Tradizionale**, **IUPAC** e applicazioni biomediche.
 - **Palestra interattiva:** allenamento su *Formula → Nome*, *Nome → Formula*, *Calcolo del Numero di Ossidazione* e *Classificazione*, sia a scelta multipla sia a scrittura libera con correzione automatica.
 - **Verifiche automatiche:** generazione di schede complete (es. 32 quesiti Tradizionale 16 F→N + 16 N→F, 20 IUPAC, 20 composti biomedici) con voto automatico in `/10` e `/30` e stampa PDF.
 - **Tavole di riferimento:** mappa dicotomica, regole prefissi/suffissi e tabella completa dei cationi e anioni poliatomici.
