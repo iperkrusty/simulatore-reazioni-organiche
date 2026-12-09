@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simulatori di Reazioni Organiche — 5ASA</title>
+  <title>Simulatori Chimica Organica &amp; Eserciziario Semestre Filtro</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -17,6 +17,8 @@
       --accent-hover: #6d28d9;
       --teal: #0d9488;
       --teal-hover: #0f766e;
+      --emerald: #059669;
+      --emerald-hover: #047857;
       --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
     }
 
@@ -35,18 +37,18 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 2rem 1.25rem;
+      padding: 2.25rem 1.25rem;
       line-height: 1.5;
     }
 
     .container {
       width: 100%;
-      max-width: 1120px;
+      max-width: 1140px;
     }
 
     header {
       text-align: center;
-      margin-bottom: 2.5rem;
+      margin-bottom: 2.25rem;
     }
 
     .badge {
@@ -63,18 +65,114 @@
     }
 
     h1 {
-      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      font-size: clamp(1.75rem, 4vw, 2.45rem);
       font-weight: 800;
       color: var(--text);
       letter-spacing: -0.02em;
-      margin-bottom: 0.6rem;
+      margin-bottom: 0.55rem;
     }
 
     header p {
       color: var(--muted);
       font-size: 1.05rem;
-      max-width: 640px;
+      max-width: 680px;
       margin: 0 auto;
+    }
+
+    .section-label {
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #475569;
+      margin: 0 0 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .featured-card {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 58%, #0f766e 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 2rem;
+      box-shadow: 0 18px 36px -10px rgba(15, 23, 42, 0.28);
+      margin-bottom: 2.25rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    @media (max-width: 780px) {
+      .featured-card {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .featured-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ccfbf1;
+      font-weight: 700;
+      font-size: 0.76rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 0.28rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    .featured-card h2 {
+      font-size: clamp(1.35rem, 2.6vw, 1.75rem);
+      font-weight: 800;
+      margin-bottom: 0.55rem;
+      color: #ffffff;
+    }
+
+    .featured-card p {
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 0.98rem;
+      margin-bottom: 1.1rem;
+      max-width: 720px;
+    }
+
+    .featured-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .featured-tag {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-featured {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 1rem 1.5rem;
+      border-radius: 12px;
+      font-weight: 750;
+      font-size: 1rem;
+      text-decoration: none;
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+      white-space: nowrap;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn-featured:hover {
+      background: #f0fdf4;
+      transform: translateY(-2px);
     }
 
     .grid {
@@ -111,20 +209,9 @@
       margin-bottom: 1.1rem;
     }
 
-    .icon-sn {
-      background: #dbeafe;
-      color: #1d4ed8;
-    }
-
-    .icon-sear {
-      background: #ede9fe;
-      color: #6d28d9;
-    }
-
-    .icon-gen {
-      background: #ccfbf1;
-      color: #0f766e;
-    }
+    .icon-sn { background: #dbeafe; color: #1d4ed8; }
+    .icon-sear { background: #ede9fe; color: #6d28d9; }
+    .icon-gen { background: #ccfbf1; color: #0f766e; }
 
     .card h2 {
       font-size: 1.3rem;
@@ -171,29 +258,12 @@
       transition: background-color 0.15s ease;
     }
 
-    .btn-primary {
-      background: var(--primary);
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
-
-    .btn-accent {
-      background: var(--accent);
-    }
-
-    .btn-accent:hover {
-      background: var(--accent-hover);
-    }
-
-    .btn-teal {
-      background: var(--teal);
-    }
-
-    .btn-teal:hover {
-      background: var(--teal-hover);
-    }
+    .btn-primary { background: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-accent { background: var(--accent); }
+    .btn-accent:hover { background: var(--accent-hover); }
+    .btn-teal { background: var(--teal); }
+    .btn-teal:hover { background: var(--teal-hover); }
 
     footer {
       text-align: center;
@@ -206,11 +276,29 @@
 <body>
   <div class="container">
     <header>
-      <span class="badge">Chimica Organica Interattiva • 5ASA</span>
-      <h1>Simulatori di Reazioni Organiche</h1>
-      <p>Scegli il simulatore per esercitarti su meccanismi, selettività, catalizzatori e sintesi multi-stadio.</p>
+      <span class="badge">Chimica &amp; Biologia Interattiva • Liceo &amp; Semestre Filtro</span>
+      <h1>Simulatori Didattici &amp; Eserciziario Universitario</h1>
+      <p>Ambiente interattivo per lo studio dei meccanismi di Chimica Organica e la preparazione agli esami del Semestre Filtro (Medicina, Odontoiatria e Veterinaria).</p>
     </header>
 
+    <div class="section-label">🎓 Preparazione Universitaria — Semestre Filtro MUR</div>
+    <section class="featured-card">
+      <div>
+        <span class="featured-badge">Nuovo • 688 Quesiti Commentati • Syllabus MUR 2025/2026</span>
+        <h2>Eserciziario &amp; Simulatore Semestre Filtro (Chimica e Biologia)</h2>
+        <p>Estrai quesiti per Unità Didattica, sotto-argomento e tipologia (Teoria, Calcolo, Strutture/Reattività, Biomedico; Risposta Multipla A–E e Completamento) oppure componi prove ufficiali bilanciate da 31 o 62 quesiti con correzione automatica secondo il punteggio MUR (+1 / −0,10 / 0).</p>
+        <div class="featured-tags">
+          <span class="featured-tag">⚗️ Chimica e Propedeutica Biochimica (474)</span>
+          <span class="featured-tag">🧬 Biologia e Genetica (214)</span>
+          <span class="featured-tag">📝 Multipla + Completamento</span>
+          <span class="featured-tag">⚖️ Prove Bilanciate su CFU</span>
+          <span class="featured-tag">✅ Correzione Automatica</span>
+        </div>
+      </div>
+      <a class="btn-featured" href="eserciziario_semestre_filtro.html">Apri Eserciziario Semestre Filtro →</a>
+    </section>
+
+    <div class="section-label">⚗️ Simulatori di Meccanismi di Chimica Organica</div>
     <main class="grid">
       <article class="card">
         <div>
@@ -259,7 +347,7 @@
     </main>
 
     <footer>
-      Simulatori didattici standalone HTML5 — utilizzabili direttamente da browser.
+      Applicazioni didattiche standalone HTML5 — utilizzabili direttamente da browser online e offline.
     </footer>
   </div>
 </body>

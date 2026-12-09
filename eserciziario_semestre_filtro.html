@@ -1,0 +1,2707 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eserciziario &amp; Simulatore Semestre Filtro — Chimica e Biologia</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --muted-light: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --chem: #0284c7;
+      --chem-soft: #e0f2fe;
+      --chem-dark: #0369a1;
+      --bio: #059669;
+      --bio-soft: #d1fae5;
+      --bio-dark: #047857;
+      --accent: #7c3aed;
+      --accent-soft: #f5f3ff;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --success-border: #86efac;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.10);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    /* Hero Header */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0f766e 100%);
+      color: #fff;
+      padding: 1.35rem 1.5rem 0;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.2);
+    }
+    .hero-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1.15rem;
+    }
+    .hero-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 0.2rem;
+    }
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.15);
+      color: #e0f2fe;
+      backdrop-filter: blur(4px);
+    }
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(1.3rem, 2.6vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .hero-sub {
+      margin: 0;
+      font-size: 0.92rem;
+      color: rgba(255, 255, 255, 0.84);
+    }
+    .portal-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 0.5rem 0.9rem;
+      border-radius: 999px;
+      transition: background 0.15s;
+    }
+    .portal-link:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    /* Main Nav Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 0.35rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-tab {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.10);
+      color: rgba(255, 255, 255, 0.86);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 650;
+      padding: 0.72rem 1.15rem;
+      border-radius: 11px 11px 0 0;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .nav-tab:hover {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+    }
+    .nav-tab.active {
+      background: var(--bg);
+      color: var(--text);
+      font-weight: 750;
+    }
+
+    /* Container & Panels */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3.5rem;
+    }
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.2rem;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 750;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .card-desc {
+      margin: 0.2rem 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Segmented & Pill Selectors */
+    .field-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .choice-pill {
+      appearance: none;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.48rem 0.9rem;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.14s;
+    }
+    .choice-pill:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .choice-pill.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .choice-pill.selected.chem-pill {
+      background: var(--chem);
+      border-color: var(--chem);
+    }
+    .choice-pill.selected.bio-pill {
+      background: var(--bio);
+      border-color: var(--bio);
+    }
+    .count-chip {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+    }
+    .choice-pill.selected .count-chip {
+      background: rgba(255, 255, 255, 0.24);
+      color: #fff;
+    }
+
+    /* UD Grid */
+    .ud-section-group {
+      margin-top: 0.85rem;
+    }
+    .ud-group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.55rem;
+      gap: 0.5rem;
+    }
+    .ud-group-title {
+      font-size: 0.92rem;
+      font-weight: 750;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .ud-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 0.65rem;
+    }
+    .ud-card {
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 11px;
+      padding: 0.75rem 0.9rem;
+      cursor: pointer;
+      transition: all 0.14s;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      user-select: none;
+    }
+    .ud-card:hover {
+      border-color: #94a3b8;
+      background: #fff;
+    }
+    .ud-card.selected.chem {
+      border-color: var(--chem);
+      background: #f0f9ff;
+      box-shadow: 0 0 0 1px var(--chem);
+    }
+    .ud-card.selected.bio {
+      border-color: var(--bio);
+      background: #ecfdf5;
+      box-shadow: 0 0 0 1px var(--bio);
+    }
+    .ud-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+    .ud-code {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+    .chem .ud-code { background: var(--chem-soft); color: var(--chem-dark); }
+    .bio .ud-code { background: var(--bio-soft); color: var(--bio-dark); }
+    .ud-meta {
+      font-size: 0.76rem;
+      color: var(--muted-light);
+      font-weight: 600;
+    }
+    .ud-name {
+      font-size: 0.87rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.32;
+    }
+    .ud-topics {
+      font-size: 0.77rem;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    /* Controls Grid */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    select, input[type="text"], input[type="number"], input[type="search"] {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.92rem;
+      padding: 0.58rem 0.8rem;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    select:focus, input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: 1.5px solid transparent;
+      font-family: inherit;
+      font-size: 0.93rem;
+      font-weight: 700;
+      padding: 0.65rem 1.2rem;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: all 0.15s;
+      text-decoration: none;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-chem { background: var(--chem); color: #fff; }
+    .btn-chem:hover:not(:disabled) { background: var(--chem-dark); }
+    .btn-bio { background: var(--bio); color: #fff; }
+    .btn-bio:hover:not(:disabled) { background: var(--bio-dark); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover:not(:disabled) { background: #6d28d9; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover:not(:disabled) { background: #15803d; }
+    .btn-outline {
+      background: #fff;
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+    .btn-outline:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .btn-sm {
+      font-size: 0.8rem;
+      padding: 0.35rem 0.7rem;
+      border-radius: 7px;
+    }
+
+    /* Action Footer Bar */
+    .launch-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.2rem;
+      background: var(--primary-soft);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 12px;
+      margin-top: 1.15rem;
+    }
+    .match-summary {
+      font-size: 0.93rem;
+      color: #1e3a8a;
+      font-weight: 600;
+    }
+    .match-summary strong {
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    /* Preset Exam Cards */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
+      gap: 1.1rem;
+      margin-bottom: 1.25rem;
+    }
+    .preset-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .preset-card.featured {
+      border-color: #6366f1;
+      background: linear-gradient(180deg, #eef2ff 0%, #ffffff 38%);
+    }
+    .preset-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      margin-bottom: 0.5rem;
+    }
+    .preset-card h3 {
+      margin: 0 0 0.4rem;
+      font-size: 1.12rem;
+      font-weight: 800;
+    }
+    .preset-card p {
+      margin: 0 0 0.75rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .spec-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+    .spec-list li {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* Active Runner Sticky Header */
+    .runner-sticky {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.85rem 1.15rem;
+      box-shadow: var(--shadow-lg);
+      margin-bottom: 1.1rem;
+    }
+    .runner-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .timer-box {
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      font-size: 1.08rem;
+      padding: 0.35rem 0.8rem;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .timer-box.urgent {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+    }
+    .palette-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.32rem;
+      margin-top: 0.75rem;
+      padding-top: 0.7rem;
+      border-top: 1px solid var(--border);
+      max-height: 112px;
+      overflow-y: auto;
+    }
+    .q-dot {
+      width: 32px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-strong);
+      background: #fff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      transition: all 0.12s;
+    }
+    .q-dot.chem-dot { border-bottom: 3px solid var(--chem); }
+    .q-dot.bio-dot { border-bottom: 3px solid var(--bio); }
+    .q-dot.current {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .q-dot.answered {
+      background: #dbeafe;
+      border-color: #60a5fa;
+      color: #1e3a8a;
+    }
+    .q-dot.flagged {
+      background: var(--warn-bg);
+      border-color: var(--warn);
+      color: #92400e;
+    }
+    .q-dot.ok {
+      background: #dcfce7;
+      border-color: var(--success);
+      color: #14532d;
+    }
+    .q-dot.ko {
+      background: #fee2e2;
+      border-color: var(--danger);
+      color: #7f1d1d;
+    }
+
+    /* Question Card */
+    .q-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.1rem;
+    }
+    .q-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.9rem;
+    }
+    .q-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: center;
+    }
+    .q-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+    .q-tag.chem { background: var(--chem-soft); color: var(--chem-dark); }
+    .q-tag.bio { background: var(--bio-soft); color: var(--bio-dark); }
+    .q-tag.fmt-mc { background: #ede9fe; color: #5b21b6; }
+    .q-tag.fmt-comp { background: #fef3c7; color: #92400e; }
+
+    .q-stem {
+      font-size: 1.04rem;
+      font-weight: 650;
+      color: var(--text);
+      margin-bottom: 1.1rem;
+      line-height: 1.55;
+    }
+    .blank-token {
+      display: inline-block;
+      min-width: 120px;
+      border-bottom: 2.5px solid var(--primary);
+      color: var(--primary);
+      font-weight: 800;
+      text-align: center;
+      padding: 0 0.35rem;
+      margin: 0 0.15rem;
+      background: var(--primary-soft);
+      border-radius: 4px 4px 0 0;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .opt-btn {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      transition: all 0.13s;
+      line-height: 1.45;
+    }
+    .opt-btn:hover:not(:disabled) {
+      border-color: #93c5fd;
+      background: #f8fbff;
+    }
+    .opt-letter {
+      flex-shrink: 0;
+      width: 27px;
+      height: 27px;
+      border-radius: 7px;
+      background: #e2e8f0;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .opt-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    .opt-btn.selected .opt-letter {
+      background: var(--primary);
+      color: #fff;
+    }
+    .opt-btn.correct-opt {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+    .opt-btn.correct-opt .opt-letter {
+      background: var(--success);
+      color: #fff;
+    }
+    .opt-btn.wrong-opt {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+    .opt-btn.wrong-opt .opt-letter {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    /* Completion Input */
+    .comp-input-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      max-width: 520px;
+    }
+    .comp-input {
+      font-family: "Consolas", "SFMono-Regular", Menlo, monospace;
+      font-size: 1.05rem !important;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.75rem 1rem !important;
+      border: 2px solid var(--border-strong) !important;
+    }
+    .comp-hint {
+      font-size: 0.8rem;
+      color: var(--muted-light);
+    }
+
+    /* Explanation Box */
+    .expl-box {
+      margin-top: 1rem;
+      padding: 1rem 1.15rem;
+      border-radius: 10px;
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      font-size: 0.91rem;
+      line-height: 1.55;
+    }
+    .expl-box.ok {
+      background: var(--success-bg);
+      border-left-color: var(--success);
+    }
+    .expl-box.ko {
+      background: var(--danger-bg);
+      border-left-color: var(--danger);
+    }
+    .expl-box.omitted {
+      background: var(--warn-bg);
+      border-left-color: var(--warn);
+    }
+    .sim-deep-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: 0.65rem;
+      padding: 0.38rem 0.78rem;
+      border-radius: 7px;
+      background: #ede9fe;
+      color: #5b21b6;
+      font-weight: 700;
+      font-size: 0.83rem;
+      text-decoration: none;
+      border: 1px solid #c4b5fd;
+    }
+    .sim-deep-link:hover { background: #ddd6fe; }
+
+    /* Report Summary Grid */
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .score-box {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.2rem;
+      box-shadow: var(--shadow);
+    }
+    .score-big {
+      font-size: 2rem;
+      font-weight: 850;
+      line-height: 1.1;
+      margin: 0.25rem 0;
+    }
+    .pass-badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .pass-ok { background: #dcfce7; color: #15803d; }
+    .pass-ko { background: #fee2e2; color: #b91c1c; }
+
+    /* Breakdown Table */
+    .table-wrap { overflow-x: auto; }
+    table.stats-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .stats-table th, .stats-table td {
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .stats-table th {
+      font-size: 0.77rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: var(--surface-alt);
+    }
+    .bar-track {
+      width: 100%;
+      min-width: 90px;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--primary);
+    }
+
+    @media print {
+      .hero, .runner-sticky, .no-print { display: none !important; }
+      body { background: #fff; font-size: 12pt; }
+      .container { max-width: 100%; padding: 0; }
+      .q-card { box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-top">
+        <div class="hero-brand">
+          <div class="hero-badges">
+            <span class="pill-badge">🎓 Medicina • Odontoiatria • Veterinaria</span>
+            <span class="pill-badge" id="dbCountBadge">Caricamento banca dati…</span>
+          </div>
+          <h1>Eserciziario &amp; Simulatore Semestre Filtro</h1>
+          <p class="hero-sub">Chimica e Propedeutica Biochimica • Biologia e Genetica — Estrazione per argomento/tipologia e prove bilanciate con correzione automatica MUR</p>
+        </div>
+        <a class="portal-link" href="index.html">← Portale Simulatori</a>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="practice" type="button">🎯 Allenamento per Argomento</button>
+        <button class="nav-tab" data-tab="exam" type="button">🏆 Componi Prova &amp; Simulazione</button>
+        <button class="nav-tab" data-tab="browse" type="button">📖 Esplora Banca Dati</button>
+        <button class="nav-tab" data-tab="stats" type="button">📊 Statistiche &amp; Ripasso</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== VIEW 1: ALLENAMENTO MIRATO ==================== -->
+    <section id="view-practice" class="view-panel active">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">🎯 Estrai Quesiti per Argomento e Tipologia</h2>
+            <p class="card-desc">Seleziona la disciplina, una o più Unità Didattiche del Syllabus MUR 2025/2026, il sotto-argomento e la tipologia di domanda.</p>
+          </div>
+          <button class="btn btn-outline btn-sm" id="btnResetPracticeFilters" type="button">Ripristina filtri</button>
+        </div>
+
+        <!-- Step 1: Disciplina -->
+        <div style="margin-bottom: 1rem;">
+          <span class="field-label">1. Disciplina</span>
+          <div class="pill-row" id="pracSubjectPills">
+            <button class="choice-pill selected" data-subj="all" type="button">⚖️ Entrambe (Chimica + Biologia)</button>
+            <button class="choice-pill chem-pill" data-subj="chimica" type="button">⚗️ Chimica e Propedeutica Biochimica</button>
+            <button class="choice-pill bio-pill" data-subj="biologia" type="button">🧬 Biologia e Genetica</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Unità Didattiche -->
+        <div style="margin-bottom: 1rem;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem;">
+            <span class="field-label" style="margin-bottom:0;">2. Argomenti del Syllabus (clicca per filtrare una o più Unità Didattiche)</span>
+            <div style="display:flex; gap:0.4rem;">
+              <button class="btn btn-outline btn-sm" id="btnSelectAllUD" type="button">Seleziona tutte</button>
+              <button class="btn btn-outline btn-sm" id="btnClearAllUD" type="button">Deseleziona tutte</button>
+            </div>
+          </div>
+          <div id="pracUdContainer"></div>
+        </div>
+
+        <!-- Step 3: Formato & Tipologia -->
+        <div class="controls-grid">
+          <div>
+            <label class="field-label" for="pracSubtopicSelect">3. Sotto-argomento specifico</label>
+            <select id="pracSubtopicSelect">
+              <option value="all">Tutti i sotto-argomenti selezionati</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label" for="pracFormatSelect">4. Formato del quesito</label>
+            <select id="pracFormatSelect">
+              <option value="all">Tutti (Risposta Multipla + Completamento)</option>
+              <option value="multipla">Solo Risposta Multipla (5 opzioni A–E)</option>
+              <option value="completamento">Solo Completamento (parola/valore mancante)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label" for="pracTypeSelect">5. Tipologia funzionale di domanda</label>
+            <select id="pracTypeSelect">
+              <option value="all">Tutte le tipologie</option>
+              <option value="concettuale">📘 Teoria, Definizioni &amp; Meccanismi</option>
+              <option value="calcolo">🧮 Calcolo, Stechiometria &amp; Genetica Quantitativa</option>
+              <option value="struttura">🧪 Strutture, Nomenclatura &amp; Reattività</option>
+              <option value="biomedico">🩺 Applicazione Biomedica, Clinica &amp; Sperimentale</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label" for="pracCountSelect">6. Numero di quesiti e correzione</label>
+            <div style="display:flex; gap:0.5rem;">
+              <select id="pracCountSelect" style="flex:1;">
+                <option value="10">10 quesiti</option>
+                <option value="5">5 quesiti</option>
+                <option value="15" selected>15 quesiti</option>
+                <option value="20">20 quesiti</option>
+                <option value="31">31 quesiti</option>
+                <option value="9999">Tutti i disponibili</option>
+              </select>
+              <select id="pracFeedbackSelect" style="flex:1.25;">
+                <option value="immediate">⚡ Correzione immediata</option>
+                <option value="end">📋 Correzione a fine scheda</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:0.85rem; display:flex; flex-wrap:wrap; gap:1.1rem; align-items:center;">
+          <label style="display:inline-flex; align-items:center; gap:0.45rem; font-size:0.88rem; cursor:pointer; color:var(--muted);">
+            <input type="checkbox" id="pracPrioritizeUnseen" checked />
+            Dai priorità ai quesiti non ancora risolti o sbagliati in precedenza
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:0.45rem; font-size:0.88rem; cursor:pointer; color:var(--muted);">
+            <input type="checkbox" id="pracShuffleOptions" />
+            Mescola ordine di estrazione casuale
+          </label>
+        </div>
+
+        <div class="launch-bar">
+          <div class="match-summary" id="pracMatchSummary">Calcolo quesiti disponibili…</div>
+          <button class="btn btn-primary" id="btnStartPractice" type="button">Avvia Allenamento Mirato →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: COMPONI PROVA & SIMULAZIONE ==================== -->
+    <section id="view-exam" class="view-panel">
+      <div class="preset-grid">
+        <!-- Preset 1: Combined Official -->
+        <article class="preset-card featured">
+          <div>
+            <span class="preset-tag" style="background:#e0e7ff; color:#3730a3;">🏆 Prova Completa Combinata</span>
+            <h3>Simulazione Bilanciata Chimica + Biologia</h3>
+            <p>Doppia prova ufficiale completa stratificata in base ai CFU ministeriali su tutte le 14 Unità Didattiche.</p>
+            <ul class="spec-list">
+              <li>⚖️ <strong>62 quesiti totali</strong> (31 Chimica + 31 Biologia)</li>
+              <li>📝 <strong>30 Risposta Multipla</strong> + <strong>32 a Completamento</strong></li>
+              <li>⏱️ Durata ufficiale: <strong>90 minuti</strong> (45 + 45 min)</li>
+              <li>🎯 Punteggio MUR: <strong>+1</strong> esatta, <strong>−0,10</strong> errata, <strong>0</strong> omessa (soglia 18/30 per materia)</li>
+            </ul>
+          </div>
+          <button class="btn btn-accent" id="btnPresetCombined" type="button">Avvia Prova Combinata (62 quesiti) →</button>
+        </article>
+
+        <!-- Preset 2: Chemistry Official -->
+        <article class="preset-card">
+          <div>
+            <span class="preset-tag" style="background:var(--chem-soft); color:var(--chem-dark);">⚗️ Esame Singola Disciplina</span>
+            <h3>Simulazione Ufficiale di Chimica</h3>
+            <p>Prova strutturata secondo le linee guida MUR per Chimica e Propedeutica Biochimica (UD1–UD7).</p>
+            <ul class="spec-list">
+              <li>⚗️ <strong>31 quesiti</strong> bilanciati sui 6 CFU del Syllabus</li>
+              <li>📝 <strong>15 Risposta Multipla (A–E)</strong> + <strong>16 a Completamento</strong></li>
+              <li>⏱️ Durata ufficiale: <strong>45 minuti</strong></li>
+              <li>🎯 Soglia di superamento: <strong>18,0 / 30</strong> (+1 / −0,10 / 0)</li>
+            </ul>
+          </div>
+          <button class="btn btn-chem" id="btnPresetChem" type="button">Avvia Esame di Chimica (31 quesiti) →</button>
+        </article>
+
+        <!-- Preset 3: Biology Official -->
+        <article class="preset-card">
+          <div>
+            <span class="preset-tag" style="background:var(--bio-soft); color:var(--bio-dark);">🧬 Esame Singola Disciplina</span>
+            <h3>Simulazione Ufficiale di Biologia</h3>
+            <p>Prova strutturata secondo le linee guida MUR per Biologia e Genetica (UD1–UD7).</p>
+            <ul class="spec-list">
+              <li>🧬 <strong>31 quesiti</strong> bilanciati sui 6 CFU del Syllabus</li>
+              <li>📝 <strong>15 Risposta Multipla (A–E)</strong> + <strong>16 a Completamento</strong></li>
+              <li>⏱️ Durata ufficiale: <strong>45 minuti</strong></li>
+              <li>🎯 Soglia di superamento: <strong>18,0 / 30</strong> (+1 / −0,10 / 0)</li>
+            </ul>
+          </div>
+          <button class="btn btn-bio" id="btnPresetBio" type="button">Avvia Esame di Biologia (31 quesiti) →</button>
+        </article>
+      </div>
+
+      <!-- Custom Balanced Builder -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">🛠️ Costruttore di Prova Personalizzata Bilanciata</h2>
+            <p class="card-desc">Componi una verifica su misura (mista Chimica + Biologia o singola disciplina) scegliendo numero di quesiti, formato, tipologie, timer e penalità.</p>
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <div>
+            <label class="field-label" for="customMixSelect">Bilanciamento Discipline</label>
+            <select id="customMixSelect">
+              <option value="balanced" selected>⚖️ Bilanciata 50% Chimica + 50% Biologia</option>
+              <option value="chimica">⚗️ Solo Chimica e Propedeutica Biochimica</option>
+              <option value="biologia">🧬 Solo Biologia e Genetica</option>
+              <option value="chem70">⚗️ Prevalenza Chimica (70% Chimica / 30% Biologia)</option>
+              <option value="bio70">🧬 Prevalenza Biologia (30% Chimica / 70% Biologia)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label" for="customTotalSelect">Numero Totale di Quesiti</label>
+            <select id="customTotalSelect">
+              <option value="10">10 quesiti (mini-test ~15 min)</option>
+              <option value="20" selected>20 quesiti (verifica rapida ~30 min)</option>
+              <option value="30">30 quesiti (15 + 15 bilanciata ~45 min)</option>
+              <option value="31">31 quesiti (formato singolo esame MUR)</option>
+              <option value="40">40 quesiti (20 + 20 ~60 min)</option>
+              <option value="62">62 quesiti (doppio esame completo 31 + 31)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label" for="customFormatRatio">Proporzione Tipologia Formato</label>
+            <select id="customFormatRatio">
+              <option value="mur" selected>Standard MUR (~48% Multipla / 52% Completamento)</option>
+              <option value="50_50">50% Multipla / 50% Completamento</option>
+              <option value="only_mc">100% Risposta Multipla (5 opzioni A–E)</option>
+              <option value="only_comp">100% Completamento / Parola mancante</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label" for="customTypeFilter">Tipologia Funzionale Quesiti</label>
+            <select id="customTypeFilter">
+              <option value="all" selected>Mix completo di tutte le tipologie</option>
+              <option value="concettuale">Solo Teoria, Definizioni &amp; Meccanismi</option>
+              <option value="calcolo_bio">Focus Calcolo, Stechiometria, Genetica &amp; Casi Biomedici</option>
+              <option value="struttura">Focus Strutture, Nomenclatura &amp; Reattività</option>
+              <option value="biomedico">Solo Applicazioni Biomediche &amp; Cliniche</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label" for="customTimerSelect">Gestione Tempo</label>
+            <select id="customTimerSelect">
+              <option value="auto" selected>Proporzionale MUR (90 secondi per quesito)</option>
+              <option value="45">45 minuti fissi</option>
+              <option value="90">90 minuti fissi</option>
+              <option value="none">Senza conto alla rovescia (solo cronometro)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label" for="customScoringSelect">Sistema di Punteggio</label>
+            <select id="customScoringSelect">
+              <option value="mur" selected>Ufficiale MUR (+1,00 esatta | −0,10 errata | 0 omessa)</option>
+              <option value="nopenalty">Didattico senza penalità (+1,00 esatta | 0 errata | 0 omessa)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:0.9rem;">
+          <label style="display:inline-flex; align-items:center; gap:0.45rem; font-size:0.89rem; cursor:pointer; color:var(--muted);">
+            <input type="checkbox" id="customStratifyCfu" checked />
+            Stratifica automaticamente i quesiti su tutte le Unità Didattiche in proporzione ai CFU del Syllabus
+          </label>
+        </div>
+
+        <div class="launch-bar">
+          <div class="match-summary" id="customExamPreview">Prova bilanciata: 10 Chimica + 10 Biologia • 30 minuti</div>
+          <button class="btn btn-primary" id="btnStartCustomExam" type="button">Genera e Avvia Prova →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: ESPLORA BANCA DATI ==================== -->
+    <section id="view-browse" class="view-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">📖 Esplora e Cerca nella Banca Dati</h2>
+            <p class="card-desc">Consulta liberamente tutti i quesiti, filtra per parola chiave, argomento o tipologia e rivela le spiegazioni commentate.</p>
+          </div>
+          <button class="btn btn-outline btn-sm" id="btnToggleAllBrowseAnswers" type="button">👁️ Mostra tutte le soluzioni</button>
+        </div>
+
+        <div class="controls-grid" style="margin-top:0;">
+          <div>
+            <label class="field-label" for="browseSearch">Ricerca testuale</label>
+            <input type="search" id="browseSearch" placeholder="Es. tampone, Henderson, mitosi, SN2, Hardy..." />
+          </div>
+          <div>
+            <label class="field-label" for="browseSubj">Disciplina &amp; Unità Didattica</label>
+            <select id="browseSubj">
+              <option value="all">Tutte le discipline e Unità Didattiche</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="browseFmt">Formato</label>
+            <select id="browseFmt">
+              <option value="all">Tutti i formati</option>
+              <option value="multipla">Risposta Multipla (A–E)</option>
+              <option value="completamento">Completamento</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="browseTyp">Tipologia</label>
+            <select id="browseTyp">
+              <option value="all">Tutte le tipologie</option>
+              <option value="concettuale">Teoria &amp; Meccanismi</option>
+              <option value="calcolo">Calcolo &amp; Quantitativo</option>
+              <option value="struttura">Strutture, Nomenclatura &amp; Reattività</option>
+              <option value="biomedico">Applicazione Biomedica &amp; Clinica</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:0.85rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+          <span style="font-size:0.88rem; color:var(--muted); font-weight:600;" id="browseCountInfo">0 quesiti trovati</span>
+          <div style="display:flex; gap:0.4rem;" id="browsePaginationTop"></div>
+        </div>
+      </div>
+
+      <div id="browseListContainer"></div>
+      <div style="display:flex; justify-content:center; gap:0.5rem; margin-top:1rem;" id="browsePaginationBottom"></div>
+    </section>
+
+    <!-- ==================== VIEW 4: STATISTICHE & RIPASSO ==================== -->
+    <section id="view-stats" class="view-panel">
+      <div class="score-grid" id="statsKpiGrid"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">📈 Preparazione per Unità Didattica (Chimica &amp; Biologia)</h2>
+            <p class="card-desc">I tuoi progressi vengono salvati automaticamente nel browser per individuare gli argomenti da ripassare.</p>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" id="btnPracticeMistakes" type="button">🔄 Ripassa quesiti errati (0)</button>
+            <button class="btn btn-outline btn-sm" id="btnResetStats" type="button">Azzera statistiche</button>
+          </div>
+        </div>
+        <div class="table-wrap" id="statsUdTableWrap"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:0.8rem;">🕒 Storico ultime prove svolte</h3>
+        <div class="table-wrap" id="statsHistoryWrap"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: ACTIVE QUIZ / EXAM RUNNER ==================== -->
+    <section id="view-runner" class="view-panel">
+      <div class="runner-sticky">
+        <div class="runner-top-row">
+          <div>
+            <div style="font-weight:800; font-size:1.02rem;" id="runnerTitle">Simulazione Semestre Filtro</div>
+            <div style="font-size:0.82rem; color:var(--muted);" id="runnerProgressText">Risposte date: 0 / 31</div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.55rem;">
+            <div class="timer-box" id="runnerTimerBox">⏱️ <span id="runnerTimerText">45:00</span></div>
+            <button class="btn btn-outline btn-sm" id="btnToggleRunnerLayout" type="button">📄 Vista Foglio Unico</button>
+            <button class="btn btn-outline btn-sm" id="btnPrintWorksheet" type="button">🖨️ Stampa</button>
+            <button class="btn btn-outline btn-sm" id="btnExitRunner" type="button">Esci</button>
+            <button class="btn btn-success btn-sm" id="btnSubmitExam" type="button" style="font-size:0.88rem; padding:0.48rem 0.95rem;">✅ Consegna e Correggi</button>
+          </div>
+        </div>
+        <div class="palette-grid" id="runnerPalette"></div>
+      </div>
+
+      <div id="runnerQuestionsArea"></div>
+
+      <div class="card no-print" id="runnerSingleNavBar" style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap;">
+        <button class="btn btn-outline" id="btnPrevQ" type="button">← Precedente</button>
+        <div style="display:flex; gap:0.5rem; align-items:center;">
+          <button class="btn btn-outline btn-sm" id="btnFlagQ" type="button">🚩 Segna da rivedere</button>
+          <button class="btn btn-primary btn-sm" id="btnCheckImmediate" type="button" style="display:none;">Verifica risposta</button>
+        </div>
+        <button class="btn btn-primary" id="btnNextQ" type="button">Successiva →</button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: REPORT CORREZIONE AUTOMATICA ==================== -->
+    <section id="view-results" class="view-panel">
+      <div class="card" style="background:linear-gradient(135deg,#0f172a,#1e3a8a); color:#fff; border:none;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
+          <div>
+            <div class="pill-badge" style="margin-bottom:0.4rem;">Esito Correzione Automatica</div>
+            <h2 style="margin:0; font-size:1.45rem;" id="resHeaderTitle">Risultato della Prova</h2>
+            <p style="margin:0.25rem 0 0; color:rgba(255,255,255,0.84); font-size:0.9rem;" id="resHeaderSub"></p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.55rem;" class="no-print">
+            <button class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.3);" id="btnRetryWrong" type="button">🔄 Ripeti Errate/Omesse</button>
+            <button class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.14); color:#fff; border-color:rgba(255,255,255,0.3);" onclick="window.print()" type="button">🖨️ Salva Report PDF</button>
+            <button class="btn btn-primary btn-sm" style="background:#fff; color:#0f172a;" id="btnNewTestFromRes" type="button">Nuova Prova →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="score-grid" id="resScoreCards"></div>
+
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:0.85rem;">📊 Analisi Dettagliata per Argomento e Tipologia</h3>
+        <div class="table-wrap" id="resBreakdownTable"></div>
+      </div>
+
+      <div class="card no-print">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem;">
+          <h3 class="card-title" style="margin:0;">🧐 Correzione Commentata Quesito per Quesito</h3>
+          <div class="pill-row" id="resFilterPills">
+            <button class="choice-pill selected btn-sm" data-rfilt="all" type="button">Tutti</button>
+            <button class="choice-pill btn-sm" data-rfilt="wrong" type="button">❌ Errati</button>
+            <button class="choice-pill btn-sm" data-rfilt="omitted" type="button">⚪ Omessi</button>
+            <button class="choice-pill btn-sm" data-rfilt="correct" type="button">✅ Esatti</button>
+            <button class="choice-pill btn-sm" data-rfilt="chimica" type="button">⚗️ Chimica</button>
+            <button class="choice-pill btn-sm" data-rfilt="biologia" type="button">🧬 Biologia</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="resReviewList"></div>
+    </section>
+  </main>
+
+  <script src="banca_dati_semestre_filtro.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const DB = window.SEMESTRE_FILTRO_DB || { meta: {}, syllabus: { chimica: {}, biologia: {} }, questions: [] };
+      const QUESTIONS = DB.questions || [];
+      const SYLLABUS = DB.syllabus || { chimica: {}, biologia: {} };
+      const STORAGE_KEY = "semestre_filtro_stats_v1";
+
+      const TYPE_LABELS = {
+        concettuale: "📘 Teoria & Meccanismi",
+        calcolo: "🧮 Calcolo & Quantitativo",
+        struttura: "🧪 Strutture, Nomenclatura & Reattività",
+        biomedico: "🩺 Applicazione Biomedica & Clinica"
+      };
+
+      // Persistent User Stats
+      function loadStats() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return { answeredMap: {}, history: [] };
+      }
+      function saveStats(st) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (e) {}
+      }
+      let userStats = loadStats();
+
+      // Normalization & Automatic Completion Grader
+      const SUB_MAP = { "₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9","₊":"+","₋":"-","⁺":"+","⁻":"-","⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9" };
+      function normalizeCompletion(str) {
+        if (!str) return "";
+        let s = String(str).trim();
+        s = s.replace(/[₀-₉₊₋⁺⁻⁰-⁹]/g, ch => SUB_MAP[ch] || ch);
+        s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        s = s.toUpperCase();
+        s = s.replace(/[–—−]/g, "-");
+        // Strip leading Italian articles if student wrote e.g. "IL NUCLEOSOMA" or "LA METIONINA"
+        s = s.replace(/^(IL|LO|LA|I|GLI|LE|UN|UNO|UNA)\s+/, "");
+        s = s.replace(/^L['’]\s*/, "");
+        s = s.replace(/\^/g, "");
+        s = s.replace(/[.;:!?]+$/g, "").trim();
+        s = s.replace(/\s+/g, " ");
+        return s;
+      }
+
+      function isCompletionCorrect(question, userRaw) {
+        if (!userRaw || !String(userRaw).trim()) return false;
+        const uNorm = normalizeCompletion(userRaw);
+        if (!uNorm) return false;
+        const uNum = uNorm.replace(",", ".");
+        const accepted = (question.risposte_accettate && question.risposte_accettate.length)
+          ? question.risposte_accettate
+          : [question.risposta];
+
+        for (const cand of accepted) {
+          const cNorm = normalizeCompletion(cand);
+          if (!cNorm) continue;
+          if (uNorm === cNorm) return true;
+          // Compact comparison without spaces/hyphens (e.g. TATA BOX vs TATABOX, 10-4 vs 10 - 4)
+          if (uNorm.replace(/[\s\-]/g, "") === cNorm.replace(/[\s\-]/g, "")) return true;
+          // Numeric equivalence (e.g. 5,76 == 5.76 == 5.760, 0.0001 == 1e-4)
+          const cNum = cNorm.replace(",", ".");
+          if (/^[+-]?\d+(\.\d+)?([E][+-]?\d+)?$/.test(uNum) && /^[+-]?\d+(\.\d+)?([E][+-]?\d+)?$/.test(cNum)) {
+            const vf = parseFloat(uNum);
+            const cf = parseFloat(cNum);
+            if (!isNaN(vf) && !isNaN(cf) && Math.abs(vf - cf) <= Math.max(1e-7, Math.abs(cf) * 0.005)) {
+              return true;
+            }
+          }
+          // Scientific notation 10-4 vs 0.0001
+          if (/^10[+-]\d+$/.test(cNorm)) {
+            const exp = parseInt(cNorm.slice(2), 10);
+            const target = Math.pow(10, exp);
+            const vf = parseFloat(uNum);
+            if (!isNaN(vf) && Math.abs(vf - target) <= target * 0.01) return true;
+          }
+        }
+        return false;
+      }
+
+      function gradeQuestion(q, ans) {
+        if (ans === undefined || ans === null || String(ans).trim() === "") {
+          return "omitted";
+        }
+        if (q.formato === "multipla") {
+          return String(ans).toUpperCase() === String(q.risposta).toUpperCase() ? "correct" : "wrong";
+        }
+        return isCompletionCorrect(q, ans) ? "correct" : "wrong";
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatStemHtml(q, filledWord) {
+        let safe = escapeHtml(q.testo);
+        if (q.formato === "completamento") {
+          const disp = filledWord ? escapeHtml(filledWord) : "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;";
+          safe = safe.replace("__________", `<span class="blank-token">${disp}</span>`);
+        }
+        return safe;
+      }
+
+      // Header badge
+      document.getElementById("dbCountBadge").textContent =
+        `${QUESTIONS.length} Quesiti (${DB.meta.totale_chimica || 0} Chimica • ${DB.meta.totale_biologia || 0} Biologia)`;
+
+      // ==================== TAB NAVIGATION ====================
+      let activeMainTab = "practice";
+      const navTabs = document.querySelectorAll(".nav-tab");
+      function showPanel(panelId, tabName) {
+        document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+        const el = document.getElementById(panelId);
+        if (el) el.classList.add("active");
+        if (tabName) {
+          activeMainTab = tabName;
+          navTabs.forEach(t => t.classList.toggle("active", t.dataset.tab === tabName));
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      navTabs.forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (runnerState.active && !confirm("Hai una prova in corso. Vuoi uscire dalla prova corrente?")) {
+            return;
+          }
+          stopRunnerTimer();
+          runnerState.active = false;
+          const tab = btn.dataset.tab;
+          if (tab === "browse") renderBrowse();
+          if (tab === "stats") renderStatsView();
+          showPanel("view-" + tab, tab);
+        });
+      });
+
+      // ==================== VIEW 1: PRACTICE FILTER STATE ====================
+      let pracSubject = "all";
+      let selectedUdKeys = new Set(); // format: "chimica:UD1", "biologia:UD1"
+
+      function initAllUdKeys() {
+        selectedUdKeys.clear();
+        for (const mat of ["chimica", "biologia"]) {
+          for (const ud of Object.keys(SYLLABUS[mat] || {})) {
+            selectedUdKeys.add(`${mat}:${ud}`);
+          }
+        }
+      }
+      initAllUdKeys();
+
+      function renderPracticeUdGrid() {
+        const container = document.getElementById("pracUdContainer");
+        container.innerHTML = "";
+        const subjects = pracSubject === "all" ? ["chimica", "biologia"] : [pracSubject];
+
+        for (const mat of subjects) {
+          const groupDiv = document.createElement("div");
+          groupDiv.className = "ud-section-group";
+          const matTitle = mat === "chimica" ? "⚗️ Chimica e Propedeutica Biochimica (6 CFU)" : "🧬 Biologia e Genetica (6 CFU)";
+          groupDiv.innerHTML = `
+            <div class="ud-group-header">
+              <div class="ud-group-title">${matTitle}</div>
+            </div>
+            <div class="ud-grid" id="ud-grid-${mat}"></div>
+          `;
+          container.appendChild(groupDiv);
+          const grid = groupDiv.querySelector(`#ud-grid-${mat}`);
+
+          for (const [ud, info] of Object.entries(SYLLABUS[mat] || {})) {
+            const key = `${mat}:${ud}`;
+            const udQuestions = QUESTIONS.filter(q => q.materia === mat && q.ud === ud);
+            const mcCount = udQuestions.filter(q => q.formato === "multipla").length;
+            const compCount = udQuestions.length - mcCount;
+            const card = document.createElement("div");
+            card.className = `ud-card ${mat === "chimica" ? "chem" : "bio"} ${selectedUdKeys.has(key) ? "selected" : ""}`;
+            card.innerHTML = `
+              <div class="ud-card-top">
+                <span class="ud-code">${mat === "chimica" ? "CH" : "BIO"} • ${ud} (${info.cfu} CFU)</span>
+                <span class="ud-meta">${udQuestions.length} quiz (${mcCount}M / ${compCount}C)</span>
+              </div>
+              <div class="ud-name">${escapeHtml(info.titolo)}</div>
+              <div class="ud-topics">${escapeHtml(info.argomenti)}</div>
+            `;
+            card.addEventListener("click", () => {
+              if (selectedUdKeys.has(key)) selectedUdKeys.delete(key);
+              else selectedUdKeys.add(key);
+              card.classList.toggle("selected", selectedUdKeys.has(key));
+              populateSubtopicDropdown();
+              updatePracticeMatchCount();
+            });
+            grid.appendChild(card);
+          }
+        }
+      }
+
+      function getPracticeBasePool(ignoreSubtopic = false) {
+        const subjects = pracSubject === "all" ? ["chimica", "biologia"] : [pracSubject];
+        const fmt = document.getElementById("pracFormatSelect").value;
+        const typ = document.getElementById("pracTypeSelect").value;
+        const subtopic = document.getElementById("pracSubtopicSelect").value;
+
+        return QUESTIONS.filter(q => {
+          if (!subjects.includes(q.materia)) return false;
+          if (!selectedUdKeys.has(`${q.materia}:${q.ud}`)) return false;
+          if (fmt !== "all" && q.formato !== fmt) return false;
+          if (typ !== "all" && q.tipologia !== typ) return false;
+          if (!ignoreSubtopic && subtopic !== "all" && q.argomento !== subtopic) return false;
+          return true;
+        });
+      }
+
+      function populateSubtopicDropdown() {
+        const sel = document.getElementById("pracSubtopicSelect");
+        const prev = sel.value;
+        const pool = getPracticeBasePool(true);
+        const counts = {};
+        for (const q of pool) {
+          counts[q.argomento] = (counts[q.argomento] || 0) + 1;
+        }
+        const topics = Object.keys(counts).sort((a, b) => a.localeCompare(b, "it"));
+        sel.innerHTML = `<option value="all">Tutti i sotto-argomenti selezionati (${pool.length})</option>`;
+        for (const t of topics) {
+          const opt = document.createElement("option");
+          opt.value = t;
+          opt.textContent = `${t} (${counts[t]})`;
+          sel.appendChild(opt);
+        }
+        if (topics.includes(prev)) sel.value = prev;
+      }
+
+      function updatePracticeMatchCount() {
+        const pool = getPracticeBasePool(false);
+        const mc = pool.filter(q => q.formato === "multipla").length;
+        const comp = pool.length - mc;
+        const sumEl = document.getElementById("pracMatchSummary");
+        sumEl.innerHTML = `Quesiti corrispondenti ai filtri: <strong>${pool.length}</strong> &nbsp;(${mc} Risposta Multipla • ${comp} Completamento)`;
+        document.getElementById("btnStartPractice").disabled = pool.length === 0;
+      }
+
+      document.querySelectorAll("#pracSubjectPills .choice-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#pracSubjectPills .choice-pill").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          pracSubject = btn.dataset.subj;
+          renderPracticeUdGrid();
+          populateSubtopicDropdown();
+          updatePracticeMatchCount();
+        });
+      });
+
+      document.getElementById("btnSelectAllUD").addEventListener("click", () => {
+        const subjects = pracSubject === "all" ? ["chimica", "biologia"] : [pracSubject];
+        for (const m of subjects) {
+          for (const ud of Object.keys(SYLLABUS[m] || {})) selectedUdKeys.add(`${m}:${ud}`);
+        }
+        renderPracticeUdGrid();
+        populateSubtopicDropdown();
+        updatePracticeMatchCount();
+      });
+
+      document.getElementById("btnClearAllUD").addEventListener("click", () => {
+        const subjects = pracSubject === "all" ? ["chimica", "biologia"] : [pracSubject];
+        for (const m of subjects) {
+          for (const ud of Object.keys(SYLLABUS[m] || {})) selectedUdKeys.delete(`${m}:${ud}`);
+        }
+        renderPracticeUdGrid();
+        populateSubtopicDropdown();
+        updatePracticeMatchCount();
+      });
+
+      document.getElementById("btnResetPracticeFilters").addEventListener("click", () => {
+        pracSubject = "all";
+        document.querySelectorAll("#pracSubjectPills .choice-pill").forEach(b => b.classList.toggle("selected", b.dataset.subj === "all"));
+        initAllUdKeys();
+        document.getElementById("pracFormatSelect").value = "all";
+        document.getElementById("pracTypeSelect").value = "all";
+        document.getElementById("pracCountSelect").value = "15";
+        renderPracticeUdGrid();
+        populateSubtopicDropdown();
+        updatePracticeMatchCount();
+      });
+
+      ["pracSubtopicSelect", "pracFormatSelect", "pracTypeSelect"].forEach(id => {
+        document.getElementById(id).addEventListener("change", () => {
+          if (id !== "pracSubtopicSelect") populateSubtopicDropdown();
+          updatePracticeMatchCount();
+        });
+      });
+
+      // Shuffle helper
+      function shuffleArray(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function prioritizePool(pool, prioritize) {
+        const shuffled = shuffleArray(pool);
+        if (!prioritize) return shuffled;
+        // Order: 1) previously wrong, 2) never seen, 3) previously correct
+        return shuffled.sort((a, b) => {
+          const sa = userStats.answeredMap[a.id];
+          const sb = userStats.answeredMap[b.id];
+          const rank = st => !st ? 1 : (st.lastOutcome === "wrong" ? 0 : 2);
+          return rank(sa) - rank(sb);
+        });
+      }
+
+      document.getElementById("btnStartPractice").addEventListener("click", () => {
+        const pool = getPracticeBasePool(false);
+        if (!pool.length) return;
+        const maxCount = parseInt(document.getElementById("pracCountSelect").value, 10) || 15;
+        const prio = document.getElementById("pracPrioritizeUnseen").checked;
+        const ordered = prioritizePool(pool, prio).slice(0, maxCount);
+        const fbMode = document.getElementById("pracFeedbackSelect").value;
+
+        startRunner({
+          title: `Allenamento Mirato (${ordered.length} quesiti)`,
+          mode: "practice",
+          feedback: fbMode, // "immediate" | "end"
+          scoring: "mur",
+          durationSec: 0, // stopwatch
+          officialThreshold: false,
+          questions: ordered
+        });
+      });
+
+      // ==================== VIEW 2: BALANCED CFU-STRATIFIED EXAM GENERATOR ====================
+      function drawBalancedSubjectQuestions(materia, numMc, numComp, typeFilterMode, stratifyCfu) {
+        let base = QUESTIONS.filter(q => q.materia === materia);
+        if (typeFilterMode === "concettuale") base = base.filter(q => q.tipologia === "concettuale");
+        else if (typeFilterMode === "struttura") base = base.filter(q => q.tipologia === "struttura");
+        else if (typeFilterMode === "biomedico") base = base.filter(q => q.tipologia === "biomedico");
+        else if (typeFilterMode === "calcolo_bio") base = base.filter(q => q.tipologia === "calcolo" || q.tipologia === "biomedico");
+
+        // Fallback if strict filter leaves fewer questions than requested
+        if (base.length < (numMc + numComp)) {
+          base = QUESTIONS.filter(q => q.materia === materia);
+        }
+
+        function pickByFormat(fmt, targetN) {
+          if (targetN <= 0) return [];
+          const fmtPool = base.filter(q => q.formato === fmt);
+          if (!stratifyCfu || fmtPool.length <= targetN) {
+            return prioritizePool(fmtPool, true).slice(0, targetN);
+          }
+          // Quota proportional to CFU across UDs (Hamilton largest-remainder method)
+          const uds = Object.keys(SYLLABUS[materia] || {});
+          const totalCfu = uds.reduce((acc, u) => acc + (SYLLABUS[materia][u].cfu || 1), 0);
+          const byUd = {};
+          uds.forEach(u => { byUd[u] = prioritizePool(fmtPool.filter(q => q.ud === u), true); });
+
+          const quotas = uds.map(u => {
+            const exact = targetN * ((SYLLABUS[materia][u].cfu || 1) / totalCfu);
+            const fl = Math.min(byUd[u].length, Math.floor(exact));
+            return { u, quota: fl, rem: exact - Math.floor(exact) };
+          });
+          let allocated = quotas.reduce((s, x) => s + x.quota, 0);
+          quotas.sort((a, b) => b.rem - a.rem);
+          for (const qObj of quotas) {
+            if (allocated >= targetN) break;
+            if (qObj.quota < byUd[qObj.u].length) {
+              qObj.quota += 1;
+              allocated += 1;
+            }
+          }
+          const picked = [];
+          const pickedIds = new Set();
+          // Sort back by UD number order so exam progresses naturally UD1 -> UD7!
+          quotas.sort((a, b) => a.u.localeCompare(b.u));
+          for (const qObj of quotas) {
+            const slice = byUd[qObj.u].slice(0, qObj.quota);
+            slice.forEach(item => { picked.push(item); pickedIds.add(item.id); });
+          }
+          // Top up if any UD ran short
+          if (picked.length < targetN) {
+            for (const cand of prioritizePool(fmtPool, true)) {
+              if (picked.length >= targetN) break;
+              if (!pickedIds.has(cand.id)) {
+                picked.push(cand);
+                pickedIds.add(cand.id);
+              }
+            }
+          }
+          return picked;
+        }
+
+        const mcPicked = pickByFormat("multipla", numMc);
+        const compPicked = pickByFormat("completamento", numComp);
+        let result = [...mcPicked, ...compPicked];
+
+        // If one format had fewer items than requested, top up from the other format
+        const totalTarget = numMc + numComp;
+        if (result.length < totalTarget) {
+          const used = new Set(result.map(q => q.id));
+          for (const cand of prioritizePool(base, true)) {
+            if (result.length >= totalTarget) break;
+            if (!used.has(cand.id)) {
+              result.push(cand);
+              used.add(cand.id);
+            }
+          }
+        }
+        return result;
+      }
+
+      // Preset 1: Official Combined 31 Chimica + 31 Biologia
+      document.getElementById("btnPresetCombined").addEventListener("click", () => {
+        const ch = drawBalancedSubjectQuestions("chimica", 15, 16, "all", true);
+        const bio = drawBalancedSubjectQuestions("biologia", 15, 16, "all", true);
+        startRunner({
+          title: "Simulazione Ufficiale Combinata — Chimica (31) + Biologia (31)",
+          mode: "exam",
+          feedback: "end",
+          scoring: "mur",
+          durationSec: 90 * 60,
+          officialThreshold: true,
+          questions: [...ch, ...bio]
+        });
+      });
+
+      // Preset 2: Official Chimica (31)
+      document.getElementById("btnPresetChem").addEventListener("click", () => {
+        const ch = drawBalancedSubjectQuestions("chimica", 15, 16, "all", true);
+        startRunner({
+          title: "Simulazione Ufficiale Semestre Filtro — Esame di CHIMICA (31 quesiti)",
+          mode: "exam",
+          feedback: "end",
+          scoring: "mur",
+          durationSec: 45 * 60,
+          officialThreshold: true,
+          questions: ch
+        });
+      });
+
+      // Preset 3: Official Biologia (31)
+      document.getElementById("btnPresetBio").addEventListener("click", () => {
+        const bio = drawBalancedSubjectQuestions("biologia", 15, 16, "all", true);
+        startRunner({
+          title: "Simulazione Ufficiale Semestre Filtro — Esame di BIOLOGIA (31 quesiti)",
+          mode: "exam",
+          feedback: "end",
+          scoring: "mur",
+          durationSec: 45 * 60,
+          officialThreshold: true,
+          questions: bio
+        });
+      });
+
+      // Custom Balanced Exam Preview & Launch
+      function computeCustomSpec() {
+        const mix = document.getElementById("customMixSelect").value;
+        const total = parseInt(document.getElementById("customTotalSelect").value, 10) || 20;
+        const fmtRatio = document.getElementById("customFormatRatio").value;
+        const typeMode = document.getElementById("customTypeFilter").value;
+        const timerVal = document.getElementById("customTimerSelect").value;
+        const scoring = document.getElementById("customScoringSelect").value;
+        const stratify = document.getElementById("customStratifyCfu").checked;
+
+        let nChem = 0, nBio = 0;
+        if (mix === "balanced") {
+          nChem = Math.ceil(total / 2);
+          nBio = total - nChem;
+        } else if (mix === "chimica") {
+          nChem = total;
+        } else if (mix === "biologia") {
+          nBio = total;
+        } else if (mix === "chem70") {
+          nChem = Math.round(total * 0.7);
+          nBio = total - nChem;
+        } else if (mix === "bio70") {
+          nBio = Math.round(total * 0.7);
+          nChem = total - nBio;
+        }
+
+        function splitFmt(n) {
+          if (n <= 0) return [0, 0];
+          if (fmtRatio === "only_mc") return [n, 0];
+          if (fmtRatio === "only_comp") return [0, n];
+          if (fmtRatio === "50_50") {
+            const mc = Math.ceil(n / 2);
+            return [mc, n - mc];
+          }
+          // MUR ratio: 15/31 MC, 16/31 Comp
+          const mc = Math.round(n * (15 / 31));
+          return [mc, n - mc];
+        }
+
+        const [chMc, chComp] = splitFmt(nChem);
+        const [bioMc, bioComp] = splitFmt(nBio);
+
+        let durationSec = 0;
+        if (timerVal === "auto") durationSec = total * 90;
+        else if (timerVal === "45") durationSec = 45 * 60;
+        else if (timerVal === "90") durationSec = 90 * 60;
+
+        return { nChem, nBio, chMc, chComp, bioMc, bioComp, total, typeMode, durationSec, scoring, stratify };
+      }
+
+      function updateCustomPreview() {
+        const sp = computeCustomSpec();
+        const parts = [];
+        if (sp.nChem > 0) parts.push(`${sp.nChem} Chimica (${sp.chMc}M + ${sp.chComp}C)`);
+        if (sp.nBio > 0) parts.push(`${sp.nBio} Biologia (${sp.bioMc}M + ${sp.bioComp}C)`);
+        const timeTxt = sp.durationSec > 0 ? `${Math.round(sp.durationSec / 60)} min` : "Senza limiti di tempo";
+        document.getElementById("customExamPreview").innerHTML =
+          `Composizione: <strong>${parts.join(" + ")}</strong> &nbsp;•&nbsp; Durata: <strong>${timeTxt}</strong>`;
+      }
+
+      ["customMixSelect", "customTotalSelect", "customFormatRatio", "customTypeFilter", "customTimerSelect", "customScoringSelect", "customStratifyCfu"].forEach(id => {
+        document.getElementById(id).addEventListener("change", updateCustomPreview);
+      });
+
+      document.getElementById("btnStartCustomExam").addEventListener("click", () => {
+        const sp = computeCustomSpec();
+        const ch = sp.nChem > 0 ? drawBalancedSubjectQuestions("chimica", sp.chMc, sp.chComp, sp.typeMode, sp.stratify) : [];
+        const bio = sp.nBio > 0 ? drawBalancedSubjectQuestions("biologia", sp.bioMc, sp.bioComp, sp.typeMode, sp.stratify) : [];
+        const allQ = [...ch, ...bio];
+        if (!allQ.length) return;
+
+        startRunner({
+          title: `Prova Personalizzata (${allQ.length} quesiti)`,
+          mode: "exam",
+          feedback: "end",
+          scoring: sp.scoring,
+          durationSec: sp.durationSec,
+          officialThreshold: (sp.nChem === 31 && sp.nBio === 0) || (sp.nBio === 31 && sp.nChem === 0) || (sp.nChem === 31 && sp.nBio === 31),
+          questions: allQ
+        });
+      });
+
+      // ==================== ACTIVE RUNNER ENGINE ====================
+      let runnerState = {
+        active: false,
+        config: null,
+        questions: [],
+        answers: {},     // index -> "A".."E" or string
+        flagged: {},     // index -> bool
+        revealed: {},    // index -> bool (for immediate feedback mode)
+        currentIndex: 0,
+        singleView: true,
+        elapsedSec: 0,
+        remainingSec: 0,
+        timerId: null
+      };
+
+      function stopRunnerTimer() {
+        if (runnerState.timerId) {
+          clearInterval(runnerState.timerId);
+          runnerState.timerId = null;
+        }
+      }
+
+      function formatClock(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+      }
+
+      function startRunner(config) {
+        stopRunnerTimer();
+        runnerState = {
+          active: true,
+          config,
+          questions: config.questions,
+          answers: {},
+          flagged: {},
+          revealed: {},
+          currentIndex: 0,
+          singleView: true,
+          elapsedSec: 0,
+          remainingSec: config.durationSec || 0,
+          timerId: null
+        };
+
+        document.getElementById("runnerTitle").textContent = config.title;
+        document.getElementById("btnToggleRunnerLayout").textContent = "📄 Vista Foglio Unico";
+        showPanel("view-runner", null);
+        navTabs.forEach(t => t.classList.remove("active"));
+
+        updateRunnerTimerUI();
+        runnerState.timerId = setInterval(() => {
+          runnerState.elapsedSec += 1;
+          if (runnerState.config.durationSec > 0) {
+            runnerState.remainingSec -= 1;
+            updateRunnerTimerUI();
+            if (runnerState.remainingSec <= 0) {
+              stopRunnerTimer();
+              alert("Tempo scaduto! La prova viene consegnata automaticamente per la correzione.");
+              finishAndGradeRunner();
+            }
+          } else {
+            updateRunnerTimerUI();
+          }
+        }, 1000);
+
+        renderRunner();
+      }
+
+      function updateRunnerTimerUI() {
+        const box = document.getElementById("runnerTimerBox");
+        const txt = document.getElementById("runnerTimerText");
+        if (runnerState.config.durationSec > 0) {
+          txt.textContent = formatClock(runnerState.remainingSec);
+          box.classList.toggle("urgent", runnerState.remainingSec <= 180);
+        } else {
+          txt.textContent = formatClock(runnerState.elapsedSec);
+          box.classList.remove("urgent");
+        }
+      }
+
+      function countAnswered() {
+        let c = 0;
+        runnerState.questions.forEach((_, idx) => {
+          const v = runnerState.answers[idx];
+          if (v !== undefined && v !== null && String(v).trim() !== "") c++;
+        });
+        return c;
+      }
+
+      function renderRunnerPalette() {
+        const pal = document.getElementById("runnerPalette");
+        pal.innerHTML = "";
+        const ansCount = countAnswered();
+        document.getElementById("runnerProgressText").textContent =
+          `Risposte date: ${ansCount} / ${runnerState.questions.length} • Omesse: ${runnerState.questions.length - ansCount}`;
+
+        runnerState.questions.forEach((q, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          let cls = `q-dot ${q.materia === "chimica" ? "chem-dot" : "bio-dot"}`;
+          if (runnerState.singleView && idx === runnerState.currentIndex) cls += " current";
+          const hasAns = runnerState.answers[idx] !== undefined && String(runnerState.answers[idx]).trim() !== "";
+          if (runnerState.revealed[idx]) {
+            const out = gradeQuestion(q, runnerState.answers[idx]);
+            cls += out === "correct" ? " ok" : " ko";
+          } else if (runnerState.flagged[idx]) {
+            cls += " flagged";
+          } else if (hasAns) {
+            cls += " answered";
+          }
+          btn.className = cls;
+          btn.textContent = idx + 1;
+          btn.title = `Quesito ${idx + 1} (${q.materia.toUpperCase()} ${q.ud})`;
+          btn.addEventListener("click", () => {
+            runnerState.currentIndex = idx;
+            if (runnerState.singleView) {
+              renderRunner();
+            } else {
+              const cardEl = document.getElementById(`runner-qcard-${idx}`);
+              if (cardEl) cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+          });
+          pal.appendChild(btn);
+        });
+      }
+
+      function buildRunnerQuestionCard(q, idx) {
+        const card = document.createElement("article");
+        card.className = "q-card";
+        card.id = `runner-qcard-${idx}`;
+
+        const userAns = runnerState.answers[idx] || "";
+        const isRevealed = !!runnerState.revealed[idx];
+        const outcome = isRevealed ? gradeQuestion(q, userAns) : null;
+        const udInfo = (SYLLABUS[q.materia] && SYLLABUS[q.materia][q.ud]) ? SYLLABUS[q.materia][q.ud].titolo : q.ud;
+
+        card.innerHTML = `
+          <div class="q-meta-bar">
+            <div class="q-tags">
+              <span class="q-tag" style="background:#0f172a; color:#fff;">Q.${idx + 1} / ${runnerState.questions.length}</span>
+              <span class="q-tag ${q.materia === "chimica" ? "chem" : "bio"}">${q.materia === "chimica" ? "⚗️ Chimica" : "🧬 Biologia"} • ${q.ud}</span>
+              <span class="q-tag ${q.formato === "multipla" ? "fmt-mc" : "fmt-comp"}">${q.formato === "multipla" ? "Risposta Multipla" : "Completamento"}</span>
+              <span class="q-tag">${TYPE_LABELS[q.tipologia] || q.tipologia}</span>
+              <span class="q-tag" title="${escapeHtml(udInfo)}">${escapeHtml(q.argomento)}</span>
+            </div>
+            <span style="font-size:0.76rem; color:var(--muted-light); font-weight:700;">${q.id}</span>
+          </div>
+          <div class="q-stem">${formatStemHtml(q, q.formato === "completamento" ? userAns : "")}</div>
+          <div class="q-interaction"></div>
+          <div class="q-feedback-area"></div>
+        `;
+
+        const inter = card.querySelector(".q-interaction");
+        if (q.formato === "multipla") {
+          const list = document.createElement("div");
+          list.className = "options-list";
+          for (const letter of ["A", "B", "C", "D", "E"]) {
+            const optText = (q.opzioni && q.opzioni[letter]) || "";
+            const b = document.createElement("button");
+            b.type = "button";
+            let oCls = "opt-btn";
+            if (isRevealed) {
+              b.disabled = true;
+              if (letter === q.risposta) oCls += " correct-opt";
+              else if (userAns === letter && letter !== q.risposta) oCls += " wrong-opt";
+            } else if (userAns === letter) {
+              oCls += " selected";
+            }
+            b.className = oCls;
+            b.innerHTML = `<span class="opt-letter">${letter}</span><span>${escapeHtml(optText)}</span>`;
+            b.addEventListener("click", () => {
+              if (runnerState.revealed[idx]) return;
+              // Clicking already-selected option deselects (omits) it!
+              if (runnerState.answers[idx] === letter) {
+                delete runnerState.answers[idx];
+              } else {
+                runnerState.answers[idx] = letter;
+                if (runnerState.config.feedback === "immediate") {
+                  runnerState.revealed[idx] = true;
+                }
+              }
+              renderRunner();
+            });
+            list.appendChild(b);
+          }
+          inter.appendChild(list);
+
+          if (!isRevealed && userAns) {
+            const clr = document.createElement("button");
+            clr.type = "button";
+            clr.className = "btn btn-outline btn-sm no-print";
+            clr.style.marginTop = "0.6rem";
+            clr.textContent = "✖ Cancella selezione (lascia risposta omessa: 0 pt)";
+            clr.addEventListener("click", () => {
+              delete runnerState.answers[idx];
+              renderRunner();
+            });
+            inter.appendChild(clr);
+          }
+        } else {
+          // Completamento
+          const wrap = document.createElement("div");
+          wrap.className = "comp-input-wrap";
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.className = "comp-input";
+          inp.placeholder = "SCRIVI LA PAROLA O IL VALORE MANCANTE…";
+          inp.value = userAns;
+          inp.disabled = isRevealed;
+          inp.autocomplete = "off";
+          inp.spellcheck = false;
+
+          inp.addEventListener("input", () => {
+            runnerState.answers[idx] = inp.value;
+            // Live update blank preview inside stem
+            const stemEl = card.querySelector(".q-stem");
+            stemEl.innerHTML = formatStemHtml(q, inp.value);
+            renderRunnerPalette();
+          });
+
+          inp.addEventListener("keydown", e => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              if (runnerState.config.feedback === "immediate" && !runnerState.revealed[idx]) {
+                runnerState.revealed[idx] = true;
+                renderRunner();
+              } else if (runnerState.singleView && idx < runnerState.questions.length - 1) {
+                runnerState.currentIndex += 1;
+                renderRunner();
+              }
+            }
+          });
+
+          wrap.appendChild(inp);
+          const hint = document.createElement("div");
+          hint.className = "comp-hint";
+          hint.textContent = "Correzione automatica case-insensitive (accetta virgola o punto per i decimali). Lascia vuoto per omettere (0 pt).";
+          wrap.appendChild(hint);
+
+          if (runnerState.config.feedback === "immediate" && !isRevealed) {
+            const checkBtn = document.createElement("button");
+            checkBtn.type = "button";
+            checkBtn.className = "btn btn-primary btn-sm";
+            checkBtn.style.alignSelf = "flex-start";
+            checkBtn.textContent = "Verifica risposta";
+            checkBtn.addEventListener("click", () => {
+              runnerState.revealed[idx] = true;
+              renderRunner();
+            });
+            wrap.appendChild(checkBtn);
+          }
+          inter.appendChild(wrap);
+        }
+
+        // Immediate explanation rendering
+        if (isRevealed) {
+          const fb = card.querySelector(".q-feedback-area");
+          const statusTitle = outcome === "correct"
+            ? "✅ Risposta Esatta (+1,00 pt)"
+            : (outcome === "omitted" ? "⚪ Quesito Omesso (0,00 pt)" : `❌ Risposta Errata (${runnerState.config.scoring === "mur" ? "−0,10 pt" : "0,00 pt"})`);
+          const simHtml = q.simulatore_link
+            ? `<div><a class="sim-deep-link" href="${escapeHtml(q.simulatore_link.url)}" target="_blank" rel="noopener">🧪 Apri ${escapeHtml(q.simulatore_link.label)} →</a></div>`
+            : "";
+          fb.innerHTML = `
+            <div class="expl-box ${outcome === "correct" ? "ok" : (outcome === "omitted" ? "omitted" : "ko")}">
+              <div style="font-weight:800; margin-bottom:0.35rem;">${statusTitle} — Soluzione ufficiale: <span style="text-decoration:underline;">${escapeHtml(q.risposta)}</span></div>
+              <div>${escapeHtml(q.spiegazione)}</div>
+              ${simHtml}
+            </div>
+          `;
+        }
+
+        return card;
+      }
+
+      function renderRunner() {
+        renderRunnerPalette();
+        const area = document.getElementById("runnerQuestionsArea");
+        area.innerHTML = "";
+
+        const singleBar = document.getElementById("runnerSingleNavBar");
+        if (runnerState.singleView) {
+          singleBar.style.display = "flex";
+          const idx = runnerState.currentIndex;
+          const q = runnerState.questions[idx];
+          area.appendChild(buildRunnerQuestionCard(q, idx));
+
+          document.getElementById("btnPrevQ").disabled = idx === 0;
+          document.getElementById("btnNextQ").textContent = idx === runnerState.questions.length - 1 ? "✅ Consegna Prova" : "Successiva →";
+          const flagBtn = document.getElementById("btnFlagQ");
+          flagBtn.textContent = runnerState.flagged[idx] ? "🚩 Rimuovi contrassegno" : "🚩 Segna da rivedere";
+        } else {
+          singleBar.style.display = "none";
+          runnerState.questions.forEach((q, idx) => {
+            area.appendChild(buildRunnerQuestionCard(q, idx));
+          });
+        }
+      }
+
+      document.getElementById("btnPrevQ").addEventListener("click", () => {
+        if (runnerState.currentIndex > 0) {
+          runnerState.currentIndex -= 1;
+          renderRunner();
+        }
+      });
+
+      document.getElementById("btnNextQ").addEventListener("click", () => {
+        if (runnerState.currentIndex < runnerState.questions.length - 1) {
+          runnerState.currentIndex += 1;
+          renderRunner();
+        } else {
+          requestSubmitExam();
+        }
+      });
+
+      document.getElementById("btnFlagQ").addEventListener("click", () => {
+        const idx = runnerState.currentIndex;
+        runnerState.flagged[idx] = !runnerState.flagged[idx];
+        renderRunnerPalette();
+        document.getElementById("btnFlagQ").textContent = runnerState.flagged[idx] ? "🚩 Rimuovi contrassegno" : "🚩 Segna da rivedere";
+      });
+
+      document.getElementById("btnToggleRunnerLayout").addEventListener("click", () => {
+        runnerState.singleView = !runnerState.singleView;
+        document.getElementById("btnToggleRunnerLayout").textContent = runnerState.singleView ? "📄 Vista Foglio Unico" : "🎯 Vista Singolo Quesito";
+        renderRunner();
+      });
+
+      document.getElementById("btnPrintWorksheet").addEventListener("click", () => {
+        const prevSingle = runnerState.singleView;
+        if (prevSingle) {
+          runnerState.singleView = false;
+          renderRunner();
+        }
+        window.print();
+      });
+
+      document.getElementById("btnExitRunner").addEventListener("click", () => {
+        if (!confirm("Vuoi interrompere la sessione corrente e tornare alla configurazione?")) return;
+        stopRunnerTimer();
+        runnerState.active = false;
+        showPanel("view-" + activeMainTab, activeMainTab);
+      });
+
+      function requestSubmitExam() {
+        const ans = countAnswered();
+        const rem = runnerState.questions.length - ans;
+        const msg = rem > 0
+          ? `Hai risposto a ${ans} quesiti su ${runnerState.questions.length} (${rem} omessi = 0 punti). Confermi la consegna e la correzione automatica?`
+          : `Hai risposto a tutti i ${ans} quesiti. Confermi la consegna e la correzione automatica?`;
+        if (confirm(msg)) {
+          finishAndGradeRunner();
+        }
+      }
+      document.getElementById("btnSubmitExam").addEventListener("click", requestSubmitExam);
+
+      // ==================== GRADING & RESULTS VIEW ====================
+      let lastResultReport = null;
+
+      function computeSubjectStats(gradedItems, penalty) {
+        let correct = 0, wrong = 0, omitted = 0;
+        for (const it of gradedItems) {
+          if (it.outcome === "correct") correct++;
+          else if (it.outcome === "wrong") wrong++;
+          else omitted++;
+        }
+        const rawScore = correct * 1.0 + wrong * penalty;
+        const maxScore = gradedItems.length;
+        // Official MUR conversion: on 31-item test, 30.0+ = 30 e lode, threshold = 18.0
+        const scaled30 = maxScore > 0 ? Math.min(31, (rawScore / maxScore) * 31) : 0;
+        return {
+          total: gradedItems.length,
+          correct,
+          wrong,
+          omitted,
+          rawScore: Math.round(rawScore * 100) / 100,
+          maxScore,
+          scaled30: Math.round(scaled30 * 100) / 100,
+          passed: scaled30 >= 18.0
+        };
+      }
+
+      function finishAndGradeRunner() {
+        stopRunnerTimer();
+        runnerState.active = false;
+
+        const penalty = runnerState.config.scoring === "mur" ? -0.10 : 0.0;
+        const graded = runnerState.questions.map((q, idx) => {
+          const userAns = runnerState.answers[idx] !== undefined ? String(runnerState.answers[idx]).trim() : "";
+          const outcome = gradeQuestion(q, userAns);
+          const pts = outcome === "correct" ? 1.0 : (outcome === "wrong" ? penalty : 0.0);
+
+          // Persist per-question stats if attempted or in exam
+          if (outcome !== "omitted") {
+            const prev = userStats.answeredMap[q.id] || { attempts: 0, correct: 0, lastOutcome: "omitted" };
+            prev.attempts += 1;
+            if (outcome === "correct") prev.correct += 1;
+            prev.lastOutcome = outcome;
+            userStats.answeredMap[q.id] = prev;
+          }
+
+          return { idx, q, userAns, outcome, pts };
+        });
+
+        const overall = computeSubjectStats(graded, penalty);
+        const chemItems = graded.filter(x => x.q.materia === "chimica");
+        const bioItems = graded.filter(x => x.q.materia === "biologia");
+        const chemStats = chemItems.length ? computeSubjectStats(chemItems, penalty) : null;
+        const bioStats = bioItems.length ? computeSubjectStats(bioItems, penalty) : null;
+
+        // Save history record
+        userStats.history.unshift({
+          date: new Date().toLocaleString("it-IT"),
+          title: runnerState.config.title,
+          total: overall.total,
+          correct: overall.correct,
+          wrong: overall.wrong,
+          omitted: overall.omitted,
+          score: overall.rawScore,
+          elapsedSec: runnerState.elapsedSec
+        });
+        userStats.history = userStats.history.slice(0, 25);
+        saveStats(userStats);
+
+        lastResultReport = {
+          config: runnerState.config,
+          penalty,
+          elapsedSec: runnerState.elapsedSec,
+          graded,
+          overall,
+          chemStats,
+          bioStats,
+          filter: "all"
+        };
+
+        renderResultsView();
+        showPanel("view-results", null);
+      }
+
+      function formatVotoMur(st) {
+        if (st.total === 31) {
+          if (st.rawScore > 30.0) return "30 e Lode";
+          return `${st.rawScore.toFixed(2).replace(".", ",")} / 30`;
+        }
+        return `${st.rawScore.toFixed(2).replace(".", ",")} / ${st.maxScore}`;
+      }
+
+      function renderResultsView() {
+        const rep = lastResultReport;
+        if (!rep) return;
+
+        document.getElementById("resHeaderTitle").textContent = rep.config.title;
+        document.getElementById("resHeaderSub").textContent =
+          `Tempo impiegato: ${formatClock(rep.elapsedSec)} • Criterio: ${rep.penalty < 0 ? "Ufficiale MUR (+1 / −0,10 / 0)" : "Senza penalità (+1 / 0 / 0)"}`;
+
+        const cardsDiv = document.getElementById("resScoreCards");
+        cardsDiv.innerHTML = "";
+
+        // Overall Card
+        const ovBox = document.createElement("div");
+        ovBox.className = "score-box";
+        const pct = rep.overall.total > 0 ? Math.round((rep.overall.correct / rep.overall.total) * 100) : 0;
+        ovBox.innerHTML = `
+          <div style="font-size:0.8rem; font-weight:700; text-transform:uppercase; color:var(--muted);">Punteggio Complessivo</div>
+          <div class="score-big" style="color:var(--primary);">${rep.overall.rawScore.toFixed(2).replace(".", ",")} <span style="font-size:1.05rem; color:var(--muted); font-weight:600;">/ ${rep.overall.maxScore}</span></div>
+          <div style="font-size:0.86rem; color:var(--text); margin-top:0.35rem;">
+            ✅ <strong>${rep.overall.correct}</strong> esatte &nbsp;•&nbsp;
+            ❌ <strong>${rep.overall.wrong}</strong> errate &nbsp;•&nbsp;
+            ⚪ <strong>${rep.overall.omitted}</strong> omesse (${pct}%)
+          </div>
+        `;
+        cardsDiv.appendChild(ovBox);
+
+        // Subject-specific cards (especially critical for combined Chimica + Biologia exams!)
+        if (rep.chemStats) {
+          const cBox = document.createElement("div");
+          cBox.className = "score-box";
+          cBox.style.borderLeft = "4px solid var(--chem)";
+          const passBadge = `<span class="pass-badge ${rep.chemStats.passed ? "pass-ok" : "pass-ko"}">${rep.chemStats.passed ? "SUPERATO (≥ 18/30)" : "SOTTO SOGLIA (< 18/30)"}</span>`;
+          cBox.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+              <span style="font-size:0.8rem; font-weight:800; text-transform:uppercase; color:var(--chem-dark);">⚗️ Chimica e Biochimica</span>
+              ${passBadge}
+            </div>
+            <div class="score-big">${formatVotoMur(rep.chemStats)}</div>
+            <div style="font-size:0.84rem; color:var(--muted);">
+              Esatte: ${rep.chemStats.correct}/${rep.chemStats.total} • Errate: ${rep.chemStats.wrong} • Omesse: ${rep.chemStats.omitted}
+              ${rep.chemStats.total !== 31 ? ` (Proiezione MUR: ${rep.chemStats.scaled30.toFixed(1).replace(".", ",")}/31)` : ""}
+            </div>
+          `;
+          cardsDiv.appendChild(cBox);
+        }
+
+        if (rep.bioStats) {
+          const bBox = document.createElement("div");
+          bBox.className = "score-box";
+          bBox.style.borderLeft = "4px solid var(--bio)";
+          const passBadge = `<span class="pass-badge ${rep.bioStats.passed ? "pass-ok" : "pass-ko"}">${rep.bioStats.passed ? "SUPERATO (≥ 18/30)" : "SOTTO SOGLIA (< 18/30)"}</span>`;
+          bBox.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+              <span style="font-size:0.8rem; font-weight:800; text-transform:uppercase; color:var(--bio-dark);">🧬 Biologia e Genetica</span>
+              ${passBadge}
+            </div>
+            <div class="score-big">${formatVotoMur(rep.bioStats)}</div>
+            <div style="font-size:0.84rem; color:var(--muted);">
+              Esatte: ${rep.bioStats.correct}/${rep.bioStats.total} • Errate: ${rep.bioStats.wrong} • Omesse: ${rep.bioStats.omitted}
+              ${rep.bioStats.total !== 31 ? ` (Proiezione MUR: ${rep.bioStats.scaled30.toFixed(1).replace(".", ",")}/31)` : ""}
+            </div>
+          `;
+          cardsDiv.appendChild(bBox);
+        }
+
+        // Breakdown table by UD
+        const byUd = {};
+        for (const it of rep.graded) {
+          const k = `${it.q.materia}:${it.q.ud}`;
+          if (!byUd[k]) byUd[k] = { materia: it.q.materia, ud: it.q.ud, tot: 0, ok: 0, ko: 0, om: 0, pts: 0 };
+          byUd[k].tot++;
+          if (it.outcome === "correct") byUd[k].ok++;
+          else if (it.outcome === "wrong") byUd[k].ko++;
+          else byUd[k].om++;
+          byUd[k].pts += it.pts;
+        }
+
+        const rows = Object.values(byUd).sort((a, b) => (a.materia + a.ud).localeCompare(b.materia + b.ud));
+        let tblHtml = `<table class="stats-table"><thead><tr><th>Disciplina &amp; UD</th><th>Argomento Syllabus</th><th>Esatte</th><th>Errate</th><th>Omesse</th><th>Accuratezza</th></tr></thead><tbody>`;
+        for (const r of rows) {
+          const info = (SYLLABUS[r.materia] && SYLLABUS[r.materia][r.ud]) || { titolo: r.ud };
+          const acc = Math.round((r.ok / r.tot) * 100);
+          const barColor = acc >= 65 ? "var(--success)" : (acc >= 45 ? "var(--warn)" : "var(--danger)");
+          tblHtml += `
+            <tr>
+              <td><span class="q-tag ${r.materia === "chimica" ? "chem" : "bio"}">${r.materia === "chimica" ? "CH" : "BIO"} • ${r.ud}</span></td>
+              <td style="font-weight:600;">${escapeHtml(info.titolo)}</td>
+              <td style="color:var(--success); font-weight:700;">${r.ok} / ${r.tot}</td>
+              <td style="color:var(--danger);">${r.ko}</td>
+              <td style="color:var(--muted);">${r.om}</td>
+              <td style="min-width:140px;">
+                <div style="display:flex; align-items:center; gap:0.5rem;">
+                  <div class="bar-track"><div class="bar-fill" style="width:${acc}%; background:${barColor};"></div></div>
+                  <span style="font-weight:700; font-size:0.8rem;">${acc}%</span>
+                </div>
+              </td>
+            </tr>
+          `;
+        }
+        tblHtml += `</tbody></table>`;
+        document.getElementById("resBreakdownTable").innerHTML = tblHtml;
+
+        const retryCandidates = rep.graded.filter(x => x.outcome !== "correct");
+        const retryBtn = document.getElementById("btnRetryWrong");
+        retryBtn.disabled = retryCandidates.length === 0;
+        retryBtn.textContent = `🔄 Ripeti Errate/Omesse (${retryCandidates.length})`;
+
+        renderResultsReviewList();
+      }
+
+      function renderResultsReviewList() {
+        const rep = lastResultReport;
+        if (!rep) return;
+        const container = document.getElementById("resReviewList");
+        container.innerHTML = "";
+
+        const filtered = rep.graded.filter(it => {
+          if (rep.filter === "wrong") return it.outcome === "wrong";
+          if (rep.filter === "omitted") return it.outcome === "omitted";
+          if (rep.filter === "correct") return it.outcome === "correct";
+          if (rep.filter === "chimica") return it.q.materia === "chimica";
+          if (rep.filter === "biologia") return it.q.materia === "biologia";
+          return true;
+        });
+
+        if (!filtered.length) {
+          container.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">Nessun quesito corrisponde al filtro selezionato.</div>`;
+          return;
+        }
+
+        for (const it of filtered) {
+          const q = it.q;
+          const card = document.createElement("article");
+          card.className = "q-card";
+          const badgeHtml = it.outcome === "correct"
+            ? `<span class="pass-badge pass-ok">✅ Esatta (+1,00)</span>`
+            : (it.outcome === "omitted"
+                ? `<span class="pass-badge" style="background:#fef3c7; color:#92400e;">⚪ Omessa (0,00)</span>`
+                : `<span class="pass-badge pass-ko">❌ Errata (${rep.penalty < 0 ? "−0,10" : "0,00"})</span>`);
+
+          let optionsOrCompHtml = "";
+          if (q.formato === "multipla") {
+            optionsOrCompHtml = `<div class="options-list">` + ["A", "B", "C", "D", "E"].map(letter => {
+              let cls = "opt-btn";
+              if (letter === q.risposta) cls += " correct-opt";
+              else if (it.userAns === letter && letter !== q.risposta) cls += " wrong-opt";
+              return `<div class="${cls}" style="cursor:default;"><span class="opt-letter">${letter}</span><span>${escapeHtml(q.opzioni[letter])}</span></div>`;
+            }).join("") + `</div>`;
+          } else {
+            optionsOrCompHtml = `
+              <div style="display:flex; flex-wrap:wrap; gap:0.8rem; font-size:0.92rem; padding:0.65rem 0.9rem; background:var(--surface-alt); border-radius:9px; border:1px solid var(--border);">
+                <div>La tua risposta: <strong>${it.userAns ? escapeHtml(it.userAns.toUpperCase()) : "<em>(Omessa)</em>"}</strong></div>
+                <div>•</div>
+                <div>Risposta corretta: <strong style="color:var(--success);">${escapeHtml(q.risposta)}</strong></div>
+              </div>
+            `;
+          }
+
+          const simHtml = q.simulatore_link
+            ? `<div><a class="sim-deep-link" href="${escapeHtml(q.simulatore_link.url)}" target="_blank" rel="noopener">🧪 Apri ${escapeHtml(q.simulatore_link.label)} →</a></div>`
+            : "";
+
+          card.innerHTML = `
+            <div class="q-meta-bar">
+              <div class="q-tags">
+                <span class="q-tag" style="background:#0f172a; color:#fff;">Quesito ${it.idx + 1}</span>
+                <span class="q-tag ${q.materia === "chimica" ? "chem" : "bio"}">${q.materia === "chimica" ? "⚗️ Chimica" : "🧬 Biologia"} • ${q.ud}</span>
+                <span class="q-tag">${TYPE_LABELS[q.tipologia] || q.tipologia}</span>
+                <span class="q-tag">${escapeHtml(q.argomento)}</span>
+              </div>
+              ${badgeHtml}
+            </div>
+            <div class="q-stem">${formatStemHtml(q, q.formato === "completamento" ? q.risposta : "")}</div>
+            ${optionsOrCompHtml}
+            <div class="expl-box ${it.outcome === "correct" ? "ok" : (it.outcome === "omitted" ? "omitted" : "ko")}">
+              <div style="font-weight:800; margin-bottom:0.3rem;">Spiegazione commentata (${q.id})</div>
+              <div>${escapeHtml(q.spiegazione)}</div>
+              ${simHtml}
+            </div>
+          `;
+          container.appendChild(card);
+        }
+      }
+
+      document.querySelectorAll("#resFilterPills .choice-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#resFilterPills .choice-pill").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          if (lastResultReport) {
+            lastResultReport.filter = btn.dataset.rfilt;
+            renderResultsReviewList();
+          }
+        });
+      });
+
+      document.getElementById("btnRetryWrong").addEventListener("click", () => {
+        if (!lastResultReport) return;
+        const retryQs = lastResultReport.graded.filter(x => x.outcome !== "correct").map(x => x.q);
+        if (!retryQs.length) return;
+        startRunner({
+          title: `Recupero Errate & Omesse (${retryQs.length} quesiti)`,
+          mode: "practice",
+          feedback: "immediate",
+          scoring: "mur",
+          durationSec: 0,
+          officialThreshold: false,
+          questions: retryQs
+        });
+      });
+
+      document.getElementById("btnNewTestFromRes").addEventListener("click", () => {
+        showPanel("view-exam", "exam");
+      });
+
+      // ==================== VIEW 3: BROWSE QUESTION BANK ====================
+      let browsePage = 1;
+      const BROWSE_PER_PAGE = 20;
+      let browseShowAllAnswers = false;
+
+      function initBrowseDropdown() {
+        const sel = document.getElementById("browseSubj");
+        let html = `<option value="all">Tutte le discipline e Unità Didattiche (${QUESTIONS.length})</option>`;
+        html += `<option value="mat:chimica">⚗️ Tutta Chimica e Propedeutica Biochimica</option>`;
+        for (const [ud, info] of Object.entries(SYLLABUS.chimica || {})) {
+          html += `<option value="chimica:${ud}">&nbsp;&nbsp;↳ CH-${ud}: ${escapeHtml(info.titolo)}</option>`;
+        }
+        html += `<option value="mat:biologia">🧬 Tutta Biologia e Genetica</option>`;
+        for (const [ud, info] of Object.entries(SYLLABUS.biologia || {})) {
+          html += `<option value="biologia:${ud}">&nbsp;&nbsp;↳ BIO-${ud}: ${escapeHtml(info.titolo)}</option>`;
+        }
+        sel.innerHTML = html;
+      }
+
+      function renderBrowse() {
+        const kw = document.getElementById("browseSearch").value.trim().toLowerCase();
+        const subjVal = document.getElementById("browseSubj").value;
+        const fmtVal = document.getElementById("browseFmt").value;
+        const typVal = document.getElementById("browseTyp").value;
+
+        const filtered = QUESTIONS.filter(q => {
+          if (subjVal.startsWith("mat:")) {
+            if (q.materia !== subjVal.slice(4)) return false;
+          } else if (subjVal !== "all") {
+            const [m, u] = subjVal.split(":");
+            if (q.materia !== m || q.ud !== u) return false;
+          }
+          if (fmtVal !== "all" && q.formato !== fmtVal) return false;
+          if (typVal !== "all" && q.tipologia !== typVal) return false;
+          if (kw) {
+            const hay = (q.id + " " + q.testo + " " + q.argomento + " " + q.spiegazione + " " + JSON.stringify(q.opzioni || {})).toLowerCase();
+            if (!hay.includes(kw)) return false;
+          }
+          return true;
+        });
+
+        const totalPages = Math.max(1, Math.ceil(filtered.length / BROWSE_PER_PAGE));
+        if (browsePage > totalPages) browsePage = 1;
+        const slice = filtered.slice((browsePage - 1) * BROWSE_PER_PAGE, browsePage * BROWSE_PER_PAGE);
+
+        document.getElementById("browseCountInfo").textContent =
+          `${filtered.length} quesiti trovati — Pagina ${browsePage} di ${totalPages}`;
+
+        const list = document.getElementById("browseListContainer");
+        list.innerHTML = "";
+        for (const q of slice) {
+          const card = document.createElement("article");
+          card.className = "q-card";
+          const optsHtml = q.formato === "multipla"
+            ? `<div class="options-list" style="margin-bottom:0.75rem;">` + ["A", "B", "C", "D", "E"].map(L =>
+                `<div class="opt-btn ${browseShowAllAnswers && L === q.risposta ? "correct-opt" : ""}" data-letter="${L}" style="cursor:default;"><span class="opt-letter">${L}</span><span>${escapeHtml(q.opzioni[L])}</span></div>`
+              ).join("") + `</div>`
+            : "";
+
+          const simHtml = q.simulatore_link
+            ? `<div><a class="sim-deep-link" href="${escapeHtml(q.simulatore_link.url)}" target="_blank" rel="noopener">🧪 Apri ${escapeHtml(q.simulatore_link.label)} →</a></div>`
+            : "";
+
+          card.innerHTML = `
+            <div class="q-meta-bar">
+              <div class="q-tags">
+                <span class="q-tag" style="background:#0f172a; color:#fff;">${q.id}</span>
+                <span class="q-tag ${q.materia === "chimica" ? "chem" : "bio"}">${q.materia === "chimica" ? "⚗️ Chimica" : "🧬 Biologia"} • ${q.ud}</span>
+                <span class="q-tag ${q.formato === "multipla" ? "fmt-mc" : "fmt-comp"}">${q.formato === "multipla" ? "Risposta Multipla" : "Completamento"}</span>
+                <span class="q-tag">${TYPE_LABELS[q.tipologia] || q.tipologia}</span>
+                <span class="q-tag">${escapeHtml(q.argomento)}</span>
+              </div>
+              <button class="btn btn-outline btn-sm toggle-sol-btn" type="button">${browseShowAllAnswers ? "Nascondi soluzione" : "👁️ Mostra soluzione"}</button>
+            </div>
+            <div class="q-stem">${formatStemHtml(q, browseShowAllAnswers && q.formato === "completamento" ? q.risposta : "")}</div>
+            ${optsHtml}
+            <div class="expl-box ok sol-panel" style="display:${browseShowAllAnswers ? "block" : "none"};">
+              <div style="font-weight:800; margin-bottom:0.3rem;">Risposta corretta: ${escapeHtml(q.risposta)}</div>
+              <div>${escapeHtml(q.spiegazione)}</div>
+              ${simHtml}
+            </div>
+          `;
+
+          const tBtn = card.querySelector(".toggle-sol-btn");
+          const sPanel = card.querySelector(".sol-panel");
+          tBtn.addEventListener("click", () => {
+            const open = sPanel.style.display === "none";
+            sPanel.style.display = open ? "block" : "none";
+            tBtn.textContent = open ? "Nascondi soluzione" : "👁️ Mostra soluzione";
+            if (q.formato === "multipla") {
+              card.querySelectorAll(".opt-btn").forEach(ob => {
+                ob.classList.toggle("correct-opt", open && ob.dataset.letter === q.risposta);
+              });
+            } else {
+              card.querySelector(".q-stem").innerHTML = formatStemHtml(q, open ? q.risposta : "");
+            }
+          });
+          list.appendChild(card);
+        }
+
+        function renderPager(elId) {
+          const el = document.getElementById(elId);
+          el.innerHTML = "";
+          if (totalPages <= 1) return;
+          const prev = document.createElement("button");
+          prev.className = "btn btn-outline btn-sm";
+          prev.textContent = "← Prec";
+          prev.disabled = browsePage <= 1;
+          prev.onclick = () => { browsePage--; renderBrowse(); };
+
+          const next = document.createElement("button");
+          next.className = "btn btn-outline btn-sm";
+          next.textContent = "Succ →";
+          next.disabled = browsePage >= totalPages;
+          next.onclick = () => { browsePage++; renderBrowse(); };
+
+          el.appendChild(prev);
+          el.appendChild(next);
+        }
+        renderPager("browsePaginationTop");
+        renderPager("browsePaginationBottom");
+      }
+
+      ["browseSearch", "browseSubj", "browseFmt", "browseTyp"].forEach(id => {
+        document.getElementById(id).addEventListener("input", () => { browsePage = 1; renderBrowse(); });
+        document.getElementById(id).addEventListener("change", () => { browsePage = 1; renderBrowse(); });
+      });
+
+      document.getElementById("btnToggleAllBrowseAnswers").addEventListener("click", () => {
+        browseShowAllAnswers = !browseShowAllAnswers;
+        document.getElementById("btnToggleAllBrowseAnswers").textContent =
+          browseShowAllAnswers ? "🙈 Nascondi tutte le soluzioni" : "👁️ Mostra tutte le soluzioni";
+        renderBrowse();
+      });
+
+      // ==================== VIEW 4: PERSONAL STATS & MISTAKE REVIEW ====================
+      function renderStatsView() {
+        const map = userStats.answeredMap || {};
+        const seenIds = Object.keys(map);
+        let totAttempts = 0, totCorrect = 0;
+        const wrongIds = [];
+        for (const [qid, rec] of Object.entries(map)) {
+          totAttempts += rec.attempts || 0;
+          totCorrect += rec.correct || 0;
+          if (rec.lastOutcome === "wrong") wrongIds.push(qid);
+        }
+        const acc = totAttempts > 0 ? Math.round((totCorrect / totAttempts) * 100) : 0;
+
+        document.getElementById("statsKpiGrid").innerHTML = `
+          <div class="score-box">
+            <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; color:var(--muted);">Quesiti Unici Affrontati</div>
+            <div class="score-big" style="color:var(--primary);">${seenIds.length} <span style="font-size:1rem; color:var(--muted);">/ ${QUESTIONS.length}</span></div>
+            <div style="font-size:0.84rem; color:var(--muted);">Copertura banca dati: ${Math.round((seenIds.length / Math.max(1, QUESTIONS.length)) * 100)}%</div>
+          </div>
+          <div class="score-box">
+            <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; color:var(--muted);">Accuratezza Globale</div>
+            <div class="score-big" style="color:var(--success);">${acc}%</div>
+            <div style="font-size:0.84rem; color:var(--muted);">${totCorrect} risposte esatte su ${totAttempts} tentativi totali</div>
+          </div>
+          <div class="score-box">
+            <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; color:var(--muted);">Quesiti da Recuperare</div>
+            <div class="score-big" style="color:var(--danger);">${wrongIds.length}</div>
+            <div style="font-size:0.84rem; color:var(--muted);">Quesiti con ultimo esito errato pronti per il ripasso</div>
+          </div>
+        `;
+
+        const btnMistakes = document.getElementById("btnPracticeMistakes");
+        btnMistakes.textContent = `🔄 Ripassa quesiti errati (${wrongIds.length})`;
+        btnMistakes.disabled = wrongIds.length === 0;
+        btnMistakes.onclick = () => {
+          const qs = QUESTIONS.filter(q => wrongIds.includes(q.id));
+          if (!qs.length) return;
+          startRunner({
+            title: `Sessione di Recupero Errori (${qs.length} quesiti)`,
+            mode: "practice",
+            feedback: "immediate",
+            scoring: "mur",
+            durationSec: 0,
+            officialThreshold: false,
+            questions: shuffleArray(qs)
+          });
+        };
+
+        // Per-UD progress table
+        let html = `<table class="stats-table"><thead><tr><th>UD</th><th>Argomento</th><th>Svolti / Totale</th><th>Accuratezza</th></tr></thead><tbody>`;
+        for (const mat of ["chimica", "biologia"]) {
+          for (const [ud, info] of Object.entries(SYLLABUS[mat] || {})) {
+            const udQs = QUESTIONS.filter(q => q.materia === mat && q.ud === ud);
+            let done = 0, att = 0, ok = 0;
+            for (const q of udQs) {
+              const r = map[q.id];
+              if (r) { done++; att += r.attempts; ok += r.correct; }
+            }
+            const uAcc = att > 0 ? Math.round((ok / att) * 100) : 0;
+            html += `
+              <tr>
+                <td><span class="q-tag ${mat === "chimica" ? "chem" : "bio"}">${mat === "chimica" ? "CH" : "BIO"} • ${ud}</span></td>
+                <td style="font-weight:600;">${escapeHtml(info.titolo)}</td>
+                <td>${done} / ${udQs.length}</td>
+                <td style="min-width:140px;">
+                  <div style="display:flex; align-items:center; gap:0.5rem;">
+                    <div class="bar-track"><div class="bar-fill" style="width:${uAcc}%; background:${att === 0 ? "#cbd5e1" : (uAcc >= 65 ? "var(--success)" : "var(--warn)")};"></div></div>
+                    <span style="font-size:0.8rem; font-weight:700;">${att > 0 ? uAcc + "%" : "—"}</span>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }
+        }
+        html += `</tbody></table>`;
+        document.getElementById("statsUdTableWrap").innerHTML = html;
+
+        // History table
+        const hist = userStats.history || [];
+        if (!hist.length) {
+          document.getElementById("statsHistoryWrap").innerHTML = `<p style="color:var(--muted); font-size:0.9rem; margin:0;">Nessuna prova completata finora.</p>`;
+        } else {
+          let hHtml = `<table class="stats-table"><thead><tr><th>Data</th><th>Prova</th><th>Punteggio</th><th>Esatte / Errate / Omesse</th><th>Tempo</th></tr></thead><tbody>`;
+          for (const h of hist) {
+            hHtml += `
+              <tr>
+                <td style="white-space:nowrap; color:var(--muted);">${escapeHtml(h.date)}</td>
+                <td style="font-weight:650;">${escapeHtml(h.title)}</td>
+                <td style="font-weight:800; color:var(--primary);">${Number(h.score).toFixed(2).replace(".", ",")} / ${h.total}</td>
+                <td>✅ ${h.correct} • ❌ ${h.wrong} • ⚪ ${h.omitted}</td>
+                <td>${formatClock(h.elapsedSec)}</td>
+              </tr>
+            `;
+          }
+          hHtml += `</tbody></table>`;
+          document.getElementById("statsHistoryWrap").innerHTML = hHtml;
+        }
+      }
+
+      document.getElementById("btnResetStats").addEventListener("click", () => {
+        if (!confirm("Vuoi davvero azzerare tutte le statistiche e lo storico salvati in questo browser?")) return;
+        userStats = { answeredMap: {}, history: [] };
+        saveStats(userStats);
+        renderStatsView();
+      });
+
+      // ==================== INITIALIZE APP ====================
+      renderPracticeUdGrid();
+      populateSubtopicDropdown();
+      updatePracticeMatchCount();
+      updateCustomPreview();
+      initBrowseDropdown();
+    })();
+  </script>
+</body>
+</html>
