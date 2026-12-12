@@ -860,7 +860,7 @@
         <button class="nav-tab" data-tab="exam" type="button">🏆 Componi Prova &amp; Simulazione</button>
         <button class="nav-tab" data-tab="browse" type="button">📖 Esplora Banca Dati</button>
         <button class="nav-tab" data-tab="stats" type="button">📊 Statistiche &amp; Ripasso</button>
-        <button class="nav-tab" data-tab="sources" type="button">➕ Fonti &amp; Rigenera</button>
+        <button class="nav-tab" data-tab="sources" id="navTabSources" type="button" style="display:none;">➕ Fonti &amp; Rigenera</button>
       </nav>
     </div>
   </header>
@@ -1186,11 +1186,12 @@
         <div class="card-header">
           <div>
             <h2 class="card-title">➕ Aggiungi Ulteriori Fonti &amp; Rigenera Banca Dati</h2>
-            <p class="card-desc">Importa nuovi file (<strong>.csv</strong>, <strong>.json</strong>, <strong>.txt</strong>) o incolla testo di nuovi quesiti per rigenerare istantaneamente la banca dati nel browser ed esportare il file aggiornato <code>banca_dati_semestre_filtro.js</code> pronto per GitHub Pages.</p>
+            <p class="card-desc">Importa nuovi file (<strong>.pdf</strong>, <strong>.csv</strong>, <strong>.json</strong>, <strong>.txt</strong>) o incolla testo di nuovi quesiti. Ogni fonte viene sottoposta a <strong>analisi preliminare e anteprima a schermo</strong> prima dell'importazione.</p>
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:0.45rem;">
             <button class="btn btn-outline btn-sm" id="btnDownloadCsvTemplate" type="button">📥 Modello CSV</button>
             <button class="btn btn-success btn-sm" id="btnExportMergedJs" type="button">⬇️ Esporta banca_dati_semestre_filtro.js</button>
+            <button class="btn btn-outline btn-sm" id="btnLockTeacherMode" type="button" title="Nascondi il pannello docente">🔒 Esci Modalità Docente</button>
           </div>
         </div>
 
@@ -1218,10 +1219,10 @@
         </div>
 
         <div style="margin-top:1rem; padding:1rem; border:2px dashed #93c5fd; border-radius:12px; background:#f8fbff;">
-          <label class="field-label" for="srcFileInput">1. Carica uno o più file (.csv, .json, .txt)</label>
-          <input type="file" id="srcFileInput" accept=".csv,.json,.txt" multiple style="margin-bottom:0.65rem;" />
+          <label class="field-label" for="srcFileInput">1. Carica uno o più file (.pdf, .csv, .json, .txt) — con analisi preliminare</label>
+          <input type="file" id="srcFileInput" accept=".pdf,.csv,.json,.txt" multiple style="margin-bottom:0.65rem;" />
           <div style="font-size:0.82rem; color:var(--muted);">
-            Supporta: <strong>CSV</strong> (separatore <code>;</code> o <code>,</code> con colonne <code>materia;ud;argomento;formato;tipologia;testo;A;B;C;D;E;risposta;spiegazione</code>), <strong>JSON</strong> (array di quesiti), oppure <strong>TXT</strong> con quesiti numerati (<code>1. Domanda... A)... E)... Risposta: B Spiegazione: ...</code>). Per importare intere cartelle con <strong>PDF</strong> (anche scansionati con OCR), usa lo script locale <code>RIGENERA_BANCA_DATI.bat</code>.
+            Supporta: <strong>PDF testuali</strong> (estrazione automatica pagina per pagina + diagnosi PDF scansionati/blocchi non riconosciuti), <strong>CSV</strong> (separatore <code>;</code> o <code>,</code>), <strong>JSON</strong> (array di quesiti), oppure <strong>TXT</strong> con quesiti numerati (<code>1. Domanda... A)... E)... Risposta: B Spiegazione: ...</code>). Nessun quesito viene salvato finché non confermi dal report di anteprima.
           </div>
         </div>
 
@@ -1229,10 +1230,13 @@
           <label class="field-label" for="srcPasteArea">2. Oppure incolla direttamente testo di nuovi quesiti (Multipla o Completamento)</label>
           <textarea id="srcPasteArea" rows="6" style="width:100%; font-family:inherit; font-size:0.9rem; padding:0.75rem; border:1.5px solid var(--border-strong); border-radius:9px;" placeholder="Esempio:&#10;1. Qual è la formula chimica dell'acido solforico?&#10;A) H2SO3&#10;B) H2SO4&#10;C) H2S&#10;D) HSO4&#10;E) SO3&#10;Risposta: B&#10;Spiegazione: L'acido solforico deriva da SO3 + H2O (zolfo con n.o. +6).&#10;&#10;2. L'unità fondamentale della cromatina eucariotica è il __________.&#10;Risposta: NUCLEOSOMA&#10;Spiegazione: Il DNA si avvolge attorno all'ottamero istonico formando il nucleosoma."></textarea>
           <div style="margin-top:0.65rem; display:flex; flex-wrap:wrap; gap:0.6rem; align-items:center;">
-            <button class="btn btn-primary" id="btnParseAndAddText" type="button">⚡ Estrai e Aggiungi alla Banca Dati</button>
+            <button class="btn btn-primary" id="btnParseAndAddText" type="button">🔍 Analizza e Mostra Anteprima</button>
             <span id="srcImportFeedback" style="font-size:0.88rem; font-weight:650; color:var(--primary);"></span>
           </div>
         </div>
+
+        <!-- Preliminary Analysis & Interactive Preview Report -->
+        <div id="srcPreviewPanel" style="display:none; margin-top:1.15rem; padding:1.1rem; border:2px solid #0284c7; border-radius:12px; background:#f0f9ff;"></div>
       </div>
 
       <!-- Manual Single Question Adder -->
@@ -1383,6 +1387,26 @@
       <div id="resReviewList"></div>
     </section>
   </main>
+
+  <footer class="no-print" style="max-width:1180px; margin:1.5rem auto 2rem; padding:0.75rem 1.25rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem; font-size:0.82rem; color:var(--muted); border-top:1px solid var(--border);">
+    <span>Eserciziario Semestre Filtro — Chimica e Propedeutica Biochimica • Biologia e Genetica</span>
+    <button id="btnTeacherAccess" type="button" style="background:none; border:1px solid var(--border-strong); border-radius:8px; padding:0.32rem 0.7rem; font-size:0.78rem; color:var(--muted); cursor:pointer; font-weight:600;">🔒 Area Docente</button>
+  </footer>
+
+  <!-- Teacher Access Modal -->
+  <div id="teacherAuthModal" class="no-print" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(15,23,42,0.55); align-items:center; justify-content:center; padding:1rem;">
+    <div style="background:#fff; border-radius:14px; max-width:410px; width:100%; padding:1.4rem; box-shadow:0 20px 50px rgba(15,23,42,0.28); border:1px solid var(--border);">
+      <h3 style="margin:0 0 0.35rem; font-size:1.1rem; color:#0f172a;">🔒 Accesso Area Docente</h3>
+      <p style="margin:0 0 0.9rem; font-size:0.86rem; color:var(--muted);">Inserisci il codice docente per sbloccare la gestione fonti, l'analisi preliminare PDF e l'esportazione della banca dati.</p>
+      <label class="field-label" for="teacherCodeInput">Codice Docente</label>
+      <input type="password" id="teacherCodeInput" placeholder="Inserisci codice..." autocomplete="off" style="width:100%; margin-bottom:0.55rem;" />
+      <div id="teacherAuthError" style="display:none; color:#b91c1c; font-size:0.83rem; font-weight:650; margin-bottom:0.65rem;"></div>
+      <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:0.5rem;">
+        <button class="btn btn-outline btn-sm" id="btnCancelTeacherAuth" type="button">Annulla</button>
+        <button class="btn btn-primary btn-sm" id="btnSubmitTeacherAuth" type="button">Sblocca</button>
+      </div>
+    </div>
+  </div>
 
   <script src="banca_dati_semestre_filtro.js"></script>
   <script>
@@ -2882,16 +2906,22 @@
         return { mat, ud };
       }
 
-      function parseClientFreeText(rawText, sourceName, defSubj, defUd) {
+      function parseClientFreeTextDetailed(rawText, sourceName, defSubj, defUd) {
         const blocks = rawText.replace(/\r/g, "").split(/(?=^\d{1,3}[.)]\s+)/m);
-        const out = [];
+        const items = [];
+        const skipped = [];
+        let totalNumbered = 0;
         for (const rawBlk of blocks) {
           const blk = rawBlk.trim();
           const mNum = blk.match(/^\d{1,3}[.)]\s+/);
           if (!mNum) continue;
+          totalNumbered++;
           const body = blk.slice(mNum[0].length).trim();
           const mAns = body.match(/^Risposta(?:\s+corretta)?\s*[:\-–—]\s*([^\n]+)/mi);
-          if (!mAns) continue;
+          if (!mAns) {
+            skipped.push({ reason: "Manca la riga 'Risposta: ...'", snippet: blk.slice(0, 180) });
+            continue;
+          }
           const ansRaw = mAns[1].trim();
           const qPart = body.slice(0, mAns.index).trim();
           const rest = body.slice(mAns.index + mAns[0].length).trim();
@@ -2906,8 +2936,8 @@
               const end = i + 1 < 5 ? optMatches[i + 1].index : qPart.length;
               opts[om[1]] = qPart.slice(om.index + om[0].length, end).replace(/\s+/g, " ").trim();
             });
-            out.push({
-              id: `EXT-${Date.now().toString(36).slice(-4).toUpperCase()}-${out.length + 1}`,
+            items.push({
+              id: `EXT-${Date.now().toString(36).slice(-4).toUpperCase()}-${items.length + 1}`,
               materia: mat, ud, sub_ud: "", argomento: (SYLLABUS[mat][ud] && SYLLABUS[mat][ud].titolo) || ud,
               formato: "multipla", tipologia: "concettuale", difficolta: "intermedio",
               testo: stem, opzioni: opts, risposta: ansRaw[0].toUpperCase(), spiegazione: expl, fonte: sourceName
@@ -2915,16 +2945,22 @@
           } else if (optMatches.length === 0) {
             let stem = qPart.replace(/\s+/g, " ").replace(/_{3,}/g, "__________").trim();
             if (!stem.includes("__________")) stem = stem.replace(/\.$/, "") + " __________.";
-            out.push({
-              id: `EXT-${Date.now().toString(36).slice(-4).toUpperCase()}-${out.length + 1}`,
+            items.push({
+              id: `EXT-${Date.now().toString(36).slice(-4).toUpperCase()}-${items.length + 1}`,
               materia: mat, ud, sub_ud: "", argomento: (SYLLABUS[mat][ud] && SYLLABUS[mat][ud].titolo) || ud,
               formato: "completamento", tipologia: "concettuale", difficolta: "intermedio",
               testo: stem, risposta: ansRaw.toUpperCase(), risposte_accettate: [ansRaw.toUpperCase()],
               spiegazione: expl, fonte: sourceName
             });
+          } else {
+            skipped.push({ reason: `Trovate ${optMatches.length} opzioni (servono 5 opzioni A–E) oppure risposta non A–E`, snippet: blk.slice(0, 180) });
           }
         }
-        return out;
+        return { items, skipped, totalNumbered };
+      }
+
+      function parseClientFreeText(rawText, sourceName, defSubj, defUd) {
+        return parseClientFreeTextDetailed(rawText, sourceName, defSubj, defUd).items;
       }
 
       function parseClientCsv(rawText, sourceName, defSubj, defUd) {
@@ -3003,33 +3039,371 @@
         });
       }
 
+      // ==================== PDF.JS LOADER & PRELIMINARY PREVIEW REPORT ====================
+      let pdfJsLoadPromise = null;
+      function ensurePdfJs() {
+        if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+        if (pdfJsLoadPromise) return pdfJsLoadPromise;
+        pdfJsLoadPromise = new Promise((resolve, reject) => {
+          const s = document.createElement("script");
+          s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+          s.onload = () => {
+            if (window.pdfjsLib) {
+              window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+              resolve(window.pdfjsLib);
+            } else {
+              reject(new Error("Impossibile inizializzare PDF.js"));
+            }
+          };
+          s.onerror = () => reject(new Error("Impossibile scaricare PDF.js (verifica la connessione internet)."));
+          document.head.appendChild(s);
+        });
+        return pdfJsLoadPromise;
+      }
+
+      async function extractTextFromPdf(file) {
+        const pdfjsLib = await ensurePdfJs();
+        const buf = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+        const pageTexts = [];
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          let lines = [];
+          let curY = null;
+          let curLine = "";
+          for (const item of content.items) {
+            const str = item.str || "";
+            const y = item.transform ? Math.round(item.transform[5]) : curY;
+            if (curY !== null && Math.abs(y - curY) > 4) {
+              if (curLine.trim()) lines.push(curLine.trim());
+              curLine = str;
+            } else {
+              curLine += (curLine && str && !curLine.endsWith(" ") && !str.startsWith(" ") ? " " : "") + str;
+            }
+            curY = y;
+          }
+          if (curLine.trim()) lines.push(curLine.trim());
+          pageTexts.push(lines.join("\n"));
+        }
+        const fullText = pageTexts.join("\n\n");
+        return { numPages: pdf.numPages, charCount: fullText.length, fullText };
+      }
+
+      function normalizeStemForDup(s) {
+        return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+      }
+
+      let pendingImportState = null;
+
+      function showImportPreviewReport(analysis) {
+        const panel = document.getElementById("srcPreviewPanel");
+        const existingSet = new Set(QUESTIONS.map(q => normalizeStemForDup(q.testo)));
+        const seenBatch = new Set();
+
+        const candidates = analysis.items.map((item, idx) => {
+          const norm = normalizeStemForDup(item.testo);
+          const isDup = existingSet.has(norm) || seenBatch.has(norm);
+          seenBatch.add(norm);
+          return { item, idx, isDup, selected: !isDup };
+        });
+
+        pendingImportState = { sourceName: analysis.sourceName, candidates, rawText: analysis.rawText || "" };
+
+        const nValid = candidates.length;
+        const nDups = candidates.filter(c => c.isDup).length;
+        const nNew = nValid - nDups;
+        const nCh = candidates.filter(c => !c.isDup && c.item.materia === "chimica").length;
+        const nBio = candidates.filter(c => !c.isDup && c.item.materia === "biologia").length;
+        const nMc = candidates.filter(c => !c.isDup && c.item.formato === "multipla").length;
+        const nComp = candidates.filter(c => !c.isDup && c.item.formato === "completamento").length;
+
+        const warningsHtml = (analysis.warnings || []).map(w =>
+          `<div style="padding:0.55rem 0.75rem; border-radius:8px; background:#fef3c7; border:1px solid #f59e0b; color:#92400e; font-size:0.84rem; margin-bottom:0.45rem;">⚠️ ${escapeHtml(w)}</div>`
+        ).join("");
+
+        let skippedHtml = "";
+        if (analysis.skipped && analysis.skipped.length) {
+          skippedHtml = `
+            <details style="margin-top:0.65rem; background:#fff; border:1px solid #fca5a5; border-radius:8px; padding:0.6rem 0.8rem;">
+              <summary style="cursor:pointer; font-weight:700; color:#b91c1c; font-size:0.85rem;">⚠️ ${analysis.skipped.length} blocchi numerati non riconosciuti (clicca per ispezionare)</summary>
+              <div style="margin-top:0.5rem; max-height:220px; overflow:auto; font-size:0.8rem;">
+                ${analysis.skipped.map((sk, i) => `<div style="padding:0.4rem 0; border-bottom:1px solid #fee2e2;"><strong>#${i + 1} — ${escapeHtml(sk.reason)}:</strong><br/><code style="color:#475569;">${escapeHtml(sk.snippet)}…</code></div>`).join("")}
+              </div>
+            </details>
+          `;
+        }
+
+        let rawTextHtml = "";
+        if (analysis.rawText) {
+          rawTextHtml = `
+            <details style="margin-top:0.55rem; background:#fff; border:1px solid var(--border); border-radius:8px; padding:0.6rem 0.8rem;">
+              <summary style="cursor:pointer; font-weight:650; color:#334155; font-size:0.84rem;">📄 Ispeziona testo grezzo estratto (${analysis.rawText.length.toLocaleString("it-IT")} caratteri)</summary>
+              <div style="margin-top:0.5rem;">
+                <button class="btn btn-outline btn-sm" id="btnCopyExtractedToPaste" type="button" style="margin-bottom:0.45rem;">📋 Copia testo nell'area "Incolla" per modificarlo a mano</button>
+                <pre style="max-height:220px; overflow:auto; white-space:pre-wrap; font-size:0.78rem; background:#f8fafc; padding:0.6rem; border-radius:6px; border:1px solid var(--border); margin:0;">${escapeHtml(analysis.rawText.slice(0, 15000))}${analysis.rawText.length > 15000 ? "\n\n... [troncato in anteprima]" : ""}</pre>
+              </div>
+            </details>
+          `;
+        }
+
+        let tableHtml = "";
+        if (nValid > 0) {
+          const udOpts = ["UD1","UD2","UD3","UD4","UD5","UD6","UD7"];
+          tableHtml = `
+            <div style="margin-top:0.85rem; display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center; justify-content:space-between;">
+              <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+                <button class="btn btn-outline btn-sm" id="btnPrevSelectNew" type="button">✅ Seleziona tutti i nuovi</button>
+                <button class="btn btn-outline btn-sm" id="btnPrevSelectNone" type="button">Deseleziona tutti</button>
+              </div>
+              <span id="prevImpactLabel" style="font-size:0.86rem; font-weight:700; color:#0369a1;"></span>
+            </div>
+            <div class="table-wrap" style="margin-top:0.6rem; max-height:380px; overflow:auto; background:#fff; border-radius:10px; border:1px solid var(--border);">
+              <table class="stats-table" style="font-size:0.83rem;">
+                <thead>
+                  <tr>
+                    <th style="width:36px;">Sel</th>
+                    <th>Stato</th>
+                    <th>Materia</th>
+                    <th>UD</th>
+                    <th>Formato</th>
+                    <th>Quesito &amp; Risposta</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${candidates.map((c, i) => `
+                    <tr style="${c.isDup ? "background:#fffbeb;" : ""}">
+                      <td><input type="checkbox" class="prev-q-chk" data-pidx="${i}" ${c.selected ? "checked" : ""} /></td>
+                      <td style="white-space:nowrap;">${c.isDup ? `<span style="color:#b45309; font-weight:700;">⚠️ Duplicato</span>` : `<span style="color:#047857; font-weight:700;">✅ Nuovo</span>`}</td>
+                      <td>
+                        <select class="prev-q-mat" data-pidx="${i}" style="padding:0.2rem 0.35rem; font-size:0.8rem;">
+                          <option value="chimica" ${c.item.materia === "chimica" ? "selected" : ""}>Chimica</option>
+                          <option value="biologia" ${c.item.materia === "biologia" ? "selected" : ""}>Biologia</option>
+                        </select>
+                      </td>
+                      <td>
+                        <select class="prev-q-ud" data-pidx="${i}" style="padding:0.2rem 0.35rem; font-size:0.8rem;">
+                          ${udOpts.map(u => `<option value="${u}" ${c.item.ud === u ? "selected" : ""}>${u}</option>`).join("")}
+                        </select>
+                      </td>
+                      <td style="white-space:nowrap;">${c.item.formato === "multipla" ? "Multipla" : "Complet."}</td>
+                      <td>
+                        <div style="font-weight:650; color:#0f172a;">${escapeHtml(c.item.testo.slice(0, 180))}${c.item.testo.length > 180 ? "…" : ""}</div>
+                        <div style="color:#0369a1; font-size:0.79rem; margin-top:0.2rem;"><strong>Risposta:</strong> ${escapeHtml(c.item.risposta)}${c.item.opzioni && c.item.opzioni[c.item.risposta] ? " — " + escapeHtml(c.item.opzioni[c.item.risposta].slice(0, 90)) : ""}</div>
+                      </td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          `;
+        } else {
+          tableHtml = `<div style="margin-top:0.75rem; padding:0.85rem; background:#fff; border:1px solid #fca5a5; border-radius:9px; color:#991b1b; font-size:0.88rem;"><strong>Nessun quesito pronto per l'importazione.</strong> Ispeziona i blocchi non riconosciuti o copia il testo estratto nell'area di modifica qui sopra per sistemare il formato.</div>`;
+        }
+
+        panel.innerHTML = `
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.6rem; margin-bottom:0.75rem;">
+            <div>
+              <h3 style="margin:0; font-size:1.05rem; color:#0c4a6e;">🔎 Report di Analisi Preliminare &amp; Anteprima Importazione</h3>
+              <div style="font-size:0.83rem; color:#475569; margin-top:0.15rem;">Fonte: <strong>${escapeHtml(analysis.sourceName)}</strong> ${analysis.metaSummary ? " • " + escapeHtml(analysis.metaSummary) : ""}</div>
+            </div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" id="btnCancelImport" type="button">❌ Annulla</button>
+              <button class="btn btn-success btn-sm" id="btnConfirmImport" type="button" ${nNew === 0 ? "disabled" : ""}>✅ Conferma e Importa (${nNew})</button>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:0.55rem; margin-bottom:0.75rem;">
+            <div style="background:#fff; border:1px solid var(--border); border-radius:9px; padding:0.55rem 0.75rem;">
+              <div style="font-size:0.74rem; color:var(--muted); text-transform:uppercase; font-weight:700;">Riconosciuti</div>
+              <div style="font-size:1.25rem; font-weight:800; color:#0f172a;">${nValid}</div>
+            </div>
+            <div style="background:#fff; border:1px solid var(--border); border-radius:9px; padding:0.55rem 0.75rem;">
+              <div style="font-size:0.74rem; color:var(--muted); text-transform:uppercase; font-weight:700;">Nuovi / Duplicati</div>
+              <div style="font-size:1.25rem; font-weight:800;"><span style="color:#047857;">${nNew}</span> / <span style="color:#b45309;">${nDups}</span></div>
+            </div>
+            <div style="background:#fff; border:1px solid var(--border); border-radius:9px; padding:0.55rem 0.75rem;">
+              <div style="font-size:0.74rem; color:var(--muted); text-transform:uppercase; font-weight:700;">Discipline (nuovi)</div>
+              <div style="font-size:0.95rem; font-weight:750; color:#0f172a; margin-top:0.2rem;">⚗️ ${nCh} • 🧬 ${nBio}</div>
+            </div>
+            <div style="background:#fff; border:1px solid var(--border); border-radius:9px; padding:0.55rem 0.75rem;">
+              <div style="font-size:0.74rem; color:var(--muted); text-transform:uppercase; font-weight:700;">Formati (nuovi)</div>
+              <div style="font-size:0.95rem; font-weight:750; color:#0f172a; margin-top:0.2rem;">Multipla ${nMc} • Compl. ${nComp}</div>
+            </div>
+          </div>
+
+          ${warningsHtml}
+          ${skippedHtml}
+          ${rawTextHtml}
+          ${tableHtml}
+        `;
+        panel.style.display = "block";
+        panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+        function syncPreviewSelectionState() {
+          const selCount = pendingImportState ? pendingImportState.candidates.filter(c => c.selected).length : 0;
+          const btnOk = document.getElementById("btnConfirmImport");
+          if (btnOk) {
+            btnOk.disabled = selCount === 0;
+            btnOk.textContent = `✅ Conferma e Importa (${selCount})`;
+          }
+          const lbl = document.getElementById("prevImpactLabel");
+          if (lbl) {
+            lbl.textContent = `Impatto banca dati: ${QUESTIONS.length} → ${QUESTIONS.length + selCount} quesiti (+${selCount})`;
+          }
+        }
+        syncPreviewSelectionState();
+
+        panel.querySelectorAll(".prev-q-chk").forEach(chk => {
+          chk.addEventListener("change", () => {
+            const idx = parseInt(chk.dataset.pidx, 10);
+            if (pendingImportState && pendingImportState.candidates[idx]) {
+              pendingImportState.candidates[idx].selected = chk.checked;
+              syncPreviewSelectionState();
+            }
+          });
+        });
+        panel.querySelectorAll(".prev-q-mat").forEach(sel => {
+          sel.addEventListener("change", () => {
+            const idx = parseInt(sel.dataset.pidx, 10);
+            if (pendingImportState && pendingImportState.candidates[idx]) {
+              const it = pendingImportState.candidates[idx].item;
+              it.materia = sel.value;
+              it.argomento = (SYLLABUS[it.materia] && SYLLABUS[it.materia][it.ud] && SYLLABUS[it.materia][it.ud].titolo) || it.ud;
+            }
+          });
+        });
+        panel.querySelectorAll(".prev-q-ud").forEach(sel => {
+          sel.addEventListener("change", () => {
+            const idx = parseInt(sel.dataset.pidx, 10);
+            if (pendingImportState && pendingImportState.candidates[idx]) {
+              const it = pendingImportState.candidates[idx].item;
+              it.ud = sel.value;
+              it.argomento = (SYLLABUS[it.materia] && SYLLABUS[it.materia][it.ud] && SYLLABUS[it.materia][it.ud].titolo) || it.ud;
+            }
+          });
+        });
+
+        const btnSelNew = document.getElementById("btnPrevSelectNew");
+        if (btnSelNew) {
+          btnSelNew.addEventListener("click", () => {
+            pendingImportState.candidates.forEach((c, i) => {
+              c.selected = !c.isDup;
+              const el = panel.querySelector(`.prev-q-chk[data-pidx="${i}"]`);
+              if (el) el.checked = c.selected;
+            });
+            syncPreviewSelectionState();
+          });
+        }
+        const btnSelNone = document.getElementById("btnPrevSelectNone");
+        if (btnSelNone) {
+          btnSelNone.addEventListener("click", () => {
+            pendingImportState.candidates.forEach((c, i) => {
+              c.selected = false;
+              const el = panel.querySelector(`.prev-q-chk[data-pidx="${i}"]`);
+              if (el) el.checked = false;
+            });
+            syncPreviewSelectionState();
+          });
+        }
+
+        const btnCopy = document.getElementById("btnCopyExtractedToPaste");
+        if (btnCopy) {
+          btnCopy.addEventListener("click", () => {
+            document.getElementById("srcPasteArea").value = pendingImportState.rawText || "";
+            document.getElementById("srcPasteArea").scrollIntoView({ behavior: "smooth", block: "center" });
+            document.getElementById("srcImportFeedback").textContent = "📋 Testo estratto copiato nell'area di modifica.";
+          });
+        }
+
+        document.getElementById("btnCancelImport").addEventListener("click", () => {
+          pendingImportState = null;
+          panel.style.display = "none";
+          panel.innerHTML = "";
+          document.getElementById("srcImportFeedback").textContent = "Anteprima annullata: nessuna modifica applicata alla banca dati.";
+        });
+
+        document.getElementById("btnConfirmImport").addEventListener("click", () => {
+          if (!pendingImportState) return;
+          const chosen = pendingImportState.candidates.filter(c => c.selected).map(c => c.item);
+          if (!chosen.length) return;
+          const added = addCustomSourceBatch(pendingImportState.sourceName, chosen);
+          document.getElementById("srcImportFeedback").textContent = `✅ Confermati e importati ${added} quesiti da "${pendingImportState.sourceName}"! Banca dati aggiornata a ${QUESTIONS.length} quesiti.`;
+          document.getElementById("srcPasteArea").value = "";
+          pendingImportState = null;
+          panel.style.display = "none";
+          panel.innerHTML = "";
+        });
+      }
+
       document.getElementById("srcFileInput").addEventListener("change", async (e) => {
         const files = Array.from(e.target.files || []);
+        if (!files.length) return;
         const defSubj = document.getElementById("srcDefaultSubject").value;
         const defUd = document.getElementById("srcDefaultUd").value;
-        let totalAdded = 0;
+        const customLabel = document.getElementById("srcNameInput").value.trim();
+        const fb = document.getElementById("srcImportFeedback");
+        fb.textContent = "⏳ Analisi preliminare dei file in corso...";
+
+        let allItems = [];
+        let allSkipped = [];
+        let warnings = [];
+        let metaParts = [];
+        let combinedRawText = "";
+
         for (const file of files) {
-          const text = await file.text();
           const ext = file.name.split(".").pop().toLowerCase();
-          let parsed = [];
           try {
-            if (ext === "json") {
+            if (ext === "pdf") {
+              fb.textContent = `⏳ Estrazione testo dal PDF "${file.name}"...`;
+              const pdfRes = await extractTextFromPdf(file);
+              metaParts.push(`${file.name} (${pdfRes.numPages} pag., ${pdfRes.charCount.toLocaleString("it-IT")} car.)`);
+              combinedRawText += (combinedRawText ? "\n\n" : "") + pdfRes.fullText;
+              const avgPerPage = pdfRes.numPages > 0 ? pdfRes.charCount / pdfRes.numPages : 0;
+              if (avgPerPage < 80) {
+                warnings.push(`Il PDF "${file.name}" contiene pochissimo testo selezionabile (${Math.round(avgPerPage)} car./pagina): potrebbe essere un PDF scansionato (solo immagini). In tal caso usa la pipeline locale con OCR.`);
+              }
+              const parsed = parseClientFreeTextDetailed(pdfRes.fullText, customLabel || file.name, defSubj, defUd);
+              allItems.push(...parsed.items);
+              allSkipped.push(...parsed.skipped);
+              if (parsed.totalNumbered === 0 && avgPerPage >= 80) {
+                warnings.push(`In "${file.name}" non sono stati rilevati quesiti numerati (es. "1. Domanda... A)... Risposta: B"). Potrebbe essere una dispensa teorica: puoi ispezionare il testo estratto qui sotto.`);
+              }
+            } else if (ext === "json") {
+              const text = await file.text();
               const obj = JSON.parse(text);
               const arr = Array.isArray(obj) ? obj : (obj.questions || []);
-              parsed = arr.filter(q => q && q.testo && q.risposta);
+              const valid = arr.filter(q => q && q.testo && q.risposta);
+              metaParts.push(`${file.name} (JSON, ${valid.length} voci)`);
+              allItems.push(...valid);
             } else if (ext === "csv") {
-              parsed = parseClientCsv(text, file.name, defSubj, defUd);
+              const text = await file.text();
+              const valid = parseClientCsv(text, customLabel || file.name, defSubj, defUd);
+              metaParts.push(`${file.name} (CSV, ${valid.length} righe valide)`);
+              allItems.push(...valid);
             } else {
-              parsed = parseClientFreeText(text, file.name, defSubj, defUd);
+              const text = await file.text();
+              combinedRawText += (combinedRawText ? "\n\n" : "") + text;
+              const parsed = parseClientFreeTextDetailed(text, customLabel || file.name, defSubj, defUd);
+              metaParts.push(`${file.name} (TXT, ${parsed.items.length} quesiti)`);
+              allItems.push(...parsed.items);
+              allSkipped.push(...parsed.skipped);
             }
           } catch (err) {
-            alert("Errore lettura file " + file.name + ": " + err.message);
+            warnings.push(`Errore lettura "${file.name}": ${err.message}`);
           }
-          if (parsed.length) totalAdded += addCustomSourceBatch(file.name, parsed);
         }
-        document.getElementById("srcImportFeedback").textContent = totalAdded > 0
-          ? `✅ Importati ${totalAdded} nuovi quesiti! Banca dati aggiornata a ${QUESTIONS.length} quesiti.`
-          : "⚠️ Nessun quesito riconosciuto nel file (verifica il formato CSV/JSON/TXT).";
+
+        const sourceName = customLabel || (files.length === 1 ? files[0].name : `${files.length} file (${files.map(f => f.name).join(", ").slice(0, 45)})`);
+        fb.textContent = "🔎 Analisi preliminare completata: controlla il report di anteprima qui sotto prima di confermare.";
+        showImportPreviewReport({
+          sourceName,
+          metaSummary: metaParts.join(" • "),
+          items: allItems,
+          skipped: allSkipped,
+          warnings,
+          rawText: combinedRawText
+        });
         e.target.value = "";
       });
 
@@ -3039,14 +3413,20 @@
         const name = document.getElementById("srcNameInput").value.trim() || "Fonte incollata manualmente";
         const defSubj = document.getElementById("srcDefaultSubject").value;
         const defUd = document.getElementById("srcDefaultUd").value;
-        const items = parseClientFreeText(raw, name, defSubj, defUd);
-        if (!items.length) {
-          document.getElementById("srcImportFeedback").textContent = "⚠️ Formato non riconosciuto: assicurati che ogni quesito inizi con '1. ...' e contenga 'Risposta: ...'.";
-          return;
+        const parsed = parseClientFreeTextDetailed(raw, name, defSubj, defUd);
+        const warnings = [];
+        if (parsed.totalNumbered === 0) {
+          warnings.push("Nessun blocco numerato rilevato: assicurati che ogni quesito inizi con '1. ...' (o '1) ...') e contenga una riga 'Risposta: ...'.");
         }
-        addCustomSourceBatch(name, items);
-        document.getElementById("srcPasteArea").value = "";
-        document.getElementById("srcImportFeedback").textContent = `✅ Aggiunti ${items.length} quesiti da "${name}"! Totale banca dati: ${QUESTIONS.length}.`;
+        document.getElementById("srcImportFeedback").textContent = "🔎 Anteprima pronta qui sotto: verifica i quesiti e clicca 'Conferma e Importa'.";
+        showImportPreviewReport({
+          sourceName: name,
+          metaSummary: `Testo incollato (${raw.length.toLocaleString("it-IT")} caratteri)`,
+          items: parsed.items,
+          skipped: parsed.skipped,
+          warnings,
+          rawText: ""
+        });
       });
 
       document.getElementById("manFmt").addEventListener("change", () => {
@@ -3135,6 +3515,146 @@
         a.download = "banca_dati_semestre_filtro.js";
         a.click();
       });
+
+      // ==================== TEACHER MODE (HIDDEN SOURCES TAB + ACCESS CODE) ====================
+      const TEACHER_SESSION_KEY = "semestre_filtro_teacher_unlocked_v1";
+      // SHA-256 hash del codice docente predefinito (DOCENTE2026)
+      const TEACHER_CODE_HASH = "7e1d67c1260f8592ee80e0eac8535a2b2aee7c80a92f9be791b7d4acbda7b699";
+
+      function sha256Hex(ascii) {
+        const rightRotate = (value, amount) => (value >>> amount) | (value << (32 - amount));
+        const mathPow = Math.pow;
+        const maxWord = mathPow(2, 32);
+        let result = "";
+        const words = [];
+        const asciiBitLength = ascii.length * 8;
+        let hash = sha256Hex.h || [];
+        let k = sha256Hex.k || [];
+        let primeCounter = k.length;
+        const isComposite = {};
+        for (let candidate = 2; primeCounter < 64; candidate++) {
+          if (!isComposite[candidate]) {
+            for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+            hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+            k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+          }
+        }
+        sha256Hex.h = hash.slice(0, 8);
+        sha256Hex.k = k.slice(0, 64);
+        hash = sha256Hex.h.slice();
+        ascii += "\x80";
+        while (ascii.length % 64 - 56) ascii += "\x00";
+        for (let i = 0; i < ascii.length; i++) {
+          const j = ascii.charCodeAt(i);
+          words[i >> 2] |= j << ((3 - i) % 4) * 8;
+        }
+        words[words.length] = (asciiBitLength / maxWord) | 0;
+        words[words.length] = asciiBitLength;
+        for (let j = 0; j < words.length;) {
+          const w = words.slice(j, j += 16);
+          const oldHash = hash.slice();
+          for (let i = 0; i < 64; i++) {
+            const w15 = w[i - 15], w2 = w[i - 2];
+            const a = hash[0], e = hash[4];
+            const temp1 = hash[7]
+              + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+              + ((e & hash[5]) ^ ((~e) & hash[6]))
+              + k[i]
+              + (w[i] = (i < 16) ? w[i] : (
+                w[i - 16]
+                + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+                + w[i - 7]
+                + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+              ) | 0);
+            const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+              + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+            hash = [(temp1 + temp2) | 0].concat(hash);
+            hash[4] = (hash[4] + temp1) | 0;
+          }
+          for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+        }
+        for (let i = 0; i < 8; i++) {
+          for (let j = 3; j + 1; j--) {
+            const b = (hash[i] >> (j * 8)) & 255;
+            result += ((b < 16) ? "0" : "") + b.toString(16);
+          }
+        }
+        return result;
+      }
+
+      function setTeacherModeUnlocked(unlocked, switchToSources) {
+        const navBtn = document.getElementById("navTabSources");
+        const footerBtn = document.getElementById("btnTeacherAccess");
+        if (unlocked) {
+          try { sessionStorage.setItem(TEACHER_SESSION_KEY, "1"); } catch (e) {}
+          if (navBtn) navBtn.style.display = "";
+          if (footerBtn) footerBtn.textContent = "🔓 Modalità Docente attiva (Blocca)";
+          if (switchToSources && navBtn) navBtn.click();
+        } else {
+          try { sessionStorage.removeItem(TEACHER_SESSION_KEY); } catch (e) {}
+          if (navBtn) navBtn.style.display = "none";
+          if (footerBtn) footerBtn.textContent = "🔒 Area Docente";
+          const srcView = document.getElementById("view-sources");
+          if (srcView && srcView.classList.contains("active")) {
+            const firstTab = document.querySelector('.nav-tab[data-tab="practice"]');
+            if (firstTab) firstTab.click();
+          }
+        }
+      }
+
+      function openTeacherAuthModal() {
+        const modal = document.getElementById("teacherAuthModal");
+        const inp = document.getElementById("teacherCodeInput");
+        const err = document.getElementById("teacherAuthError");
+        if (err) { err.style.display = "none"; err.textContent = ""; }
+        if (inp) inp.value = "";
+        if (modal) modal.style.display = "flex";
+        setTimeout(() => { if (inp) inp.focus(); }, 30);
+      }
+
+      function closeTeacherAuthModal() {
+        const modal = document.getElementById("teacherAuthModal");
+        if (modal) modal.style.display = "none";
+      }
+
+      document.getElementById("btnTeacherAccess").addEventListener("click", () => {
+        const isUnlocked = sessionStorage.getItem(TEACHER_SESSION_KEY) === "1";
+        if (isUnlocked) setTeacherModeUnlocked(false, false);
+        else openTeacherAuthModal();
+      });
+      document.getElementById("btnLockTeacherMode").addEventListener("click", () => setTeacherModeUnlocked(false, false));
+      document.getElementById("btnCancelTeacherAuth").addEventListener("click", closeTeacherAuthModal);
+      document.getElementById("teacherAuthModal").addEventListener("click", (e) => {
+        if (e.target.id === "teacherAuthModal") closeTeacherAuthModal();
+      });
+
+      function attemptTeacherUnlock() {
+        const raw = (document.getElementById("teacherCodeInput").value || "").trim();
+        const err = document.getElementById("teacherAuthError");
+        if (!raw) {
+          err.textContent = "Inserisci il codice docente.";
+          err.style.display = "block";
+          return;
+        }
+        if (sha256Hex(raw) === TEACHER_CODE_HASH) {
+          closeTeacherAuthModal();
+          setTeacherModeUnlocked(true, true);
+        } else {
+          err.textContent = "❌ Codice non valido. Accesso negato.";
+          err.style.display = "block";
+        }
+      }
+      document.getElementById("btnSubmitTeacherAuth").addEventListener("click", attemptTeacherUnlock);
+      document.getElementById("teacherCodeInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") attemptTeacherUnlock();
+        if (e.key === "Escape") closeTeacherAuthModal();
+      });
+
+      if (sessionStorage.getItem(TEACHER_SESSION_KEY) === "1") {
+        setTeacherModeUnlocked(true, false);
+      } else if (window.location.hash === "#docente") {
+        openTeacherAuthModal();
+      }
 
       // ==================== INITIALIZE APP ====================
       renderPracticeUdGrid();
