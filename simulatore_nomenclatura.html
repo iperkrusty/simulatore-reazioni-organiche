@@ -384,7 +384,7 @@
             • N.O. intermedio basso (<code>+3</code>): <code>...-oso</code> → Anidride clorosa, Acido cloroso, <strong>Clorito</strong> (<code>ClO₂⁻</code>)<br/>
             • N.O. intermedio alto (<code>+5</code>): <code>...-ico</code> → Anidride clorica, Acido clorico, <strong>Clorato</strong> (<code>ClO₃⁻</code>)<br/>
             • N.O. più alto (<code>+7</code>): <code>per-...-ico</code> → Anidride perclorica, Acido perclorico, <strong>Perclorato</strong> (<code>ClO₄⁻</code>)<br/>
-            • <strong>Metalli anfoteri</strong>: <code>Cr</code> (+2/+3 basico, +6 acido) e <code>Mn</code> (+2/+3 basico, +4/+6/+7 acido).
+            • <strong>Metalli anfoteri</strong>: <code>Cr</code> (+2/+3 basico, +6 acido), <code>Mn</code> (+2/+3 basico, +6/+7 acido) e <code>V</code> (+2/+3/+4 basico, +5 anfotero/acido).
           </div>
         </div>
       </div>
@@ -478,7 +478,20 @@
         { sym: "Au", chg: 3, name: "oro", tradAdj: "aurico", single: false, stock: "di oro(III)" },
         { sym: "Co", chg: 2, name: "cobalto", tradAdj: "cobaltoso", single: false, stock: "di cobalto(II)" },
         { sym: "Co", chg: 3, name: "cobalto", tradAdj: "cobaltico", single: false, stock: "di cobalto(III)" },
-        { sym: "Ni", chg: 2, name: "nichel", tradAdj: "nicheloso", single: false, stock: "di nichel(II)" },
+        { sym: "Ni", chg: 2, name: "nichel", tradAdj: "nicheloso", single: false },
+        { sym: "Mn", chg: 3, name: "manganese", tradAdj: "manganico", single: false },
+        { sym: "Ti", chg: 2, name: "titanio", tradAdj: "ipotitanioso", single: false },
+        { sym: "Ti", chg: 3, name: "titanio", tradAdj: "titanioso", single: false },
+        { sym: "Ti", chg: 4, name: "titanio", tradAdj: "titanico", single: false },
+        { sym: "Pd", chg: 2, name: "palladio", tradAdj: "palladioso", single: false },
+        { sym: "Pd", chg: 4, name: "palladio", tradAdj: "palladico", single: false },
+        { sym: "Os", chg: 2, name: "osmio", tradAdj: "ipoosmioso", single: false },
+        { sym: "Os", chg: 3, name: "osmio", tradAdj: "osmioso", single: false },
+        { sym: "Os", chg: 4, name: "osmio", tradAdj: "osmico", single: false },
+        { sym: "V", chg: 2, name: "vanadio", tradAdj: "ipovanadioso", single: false },
+        { sym: "V", chg: 3, name: "vanadio", tradAdj: "vanadioso", single: false },
+        { sym: "V", chg: 4, name: "vanadio", tradAdj: "vanadico", single: false },
+        { sym: "V", chg: 5, name: "vanadio", tradAdj: "pervanadico", single: false },
       ];
 
       const MONO_ANIONS = [
@@ -498,7 +511,7 @@
         { sym: "HSO4", chg: 1, trad: "Bisolfato (Solfato acido)", iupac: "idrogenotetraossosolfato(VI)", acid: "H₂SO₄ (1° dissoc.)", central: "S", no: "+6", isAcidSalt: true },
         { sym: "NO2", chg: 1, trad: "Nitrito", iupac: "diossonitrato(III)", acid: "HNO₂ (acido nitroso)", central: "N", no: "+3" },
         { sym: "NO3", chg: 1, trad: "Nitrato", iupac: "triossonitrato(V)", acid: "HNO₃ (acido nitrico)", central: "N", no: "+5" },
-        { sym: "PO4", chg: 3, trad: "Fosfato", iupac: "tetraossofosfato(V)", acid: "H₃PO₄ (acido ortofosforico)", central: "P", no: "+5" },
+        { sym: "PO4", chg: 3, trad: "(Orto)fosfato", iupac: "tetraossofosfato(V)", acid: "H₃PO₄ (acido ortofosforico)", central: "P", no: "+5" },
         { sym: "HPO4", chg: 2, trad: "Fosfato monoacido (Idrogenofosfato)", iupac: "monoidrogenotetraossofosfato(V)", acid: "H₃PO₄ (2° dissoc.)", central: "P", no: "+5", isAcidSalt: true },
         { sym: "H2PO4", chg: 1, trad: "Fosfato biacido (Diidrogenofosfato)", iupac: "diidrogenotetraossofosfato(V)", acid: "H₃PO₄ (1° dissoc.)", central: "P", no: "+5", isAcidSalt: true },
         { sym: "ClO", chg: 1, trad: "Ipoclorito", iupac: "monossoclorato(I)", acid: "HClO (acido ipocloroso)", central: "Cl", no: "+1" },
@@ -509,8 +522,21 @@
         { sym: "Cr2O7", chg: 2, trad: "Dicromato (Bicromato)", iupac: "eptaossodicromato(VI)", acid: "H₂Cr₂O₇ (acido dicromico)", central: "Cr", no: "+6" },
         { sym: "MnO4", chg: 1, trad: "Permanganato", iupac: "tetraossomanganato(VII)", acid: "HMnO₄ (acido permanganico)", central: "Mn", no: "+7" },
         { sym: "BO3", chg: 3, trad: "Borato", iupac: "triossoborato(III)", acid: "H₃BO₃ (acido borico)", central: "B", no: "+3" },
-        { sym: "S2O3", chg: 2, trad: "Tiosolfato", iupac: "triossotiosolfato(VI)", acid: "H2S2O3 (acido tiosolforico)", central: "S", no: "+2" },
-        { sym: "C2O4", chg: 2, trad: "Ossalato", iupac: "etandioato", acid: "H2C2O4 (acido ossalico)", central: "C", no: "+3" },
+        { sym: "S2O3", chg: 2, trad: "Tiosolfato", iupac: "triossotiosolfato(VI)", acid: "H₂S₂O₃ (acido tiosolforico)", central: "S", no: "+2" },
+        { sym: "C2O4", chg: 2, trad: "Ossalato", iupac: "etandioato", acid: "H₂C₂O₄ (acido ossalico)", central: "C", no: "+3" },
+        { sym: "BrO", chg: 1, trad: "Ipobromito", iupac: "monossobromato(I)", acid: "HBrO (acido ipobromoso)", central: "Br", no: "+1" },
+        { sym: "BrO2", chg: 1, trad: "Bromito", iupac: "diossobromato(III)", acid: "HBrO₂ (acido bromoso)", central: "Br", no: "+3" },
+        { sym: "BrO3", chg: 1, trad: "Bromato", iupac: "triossobromato(V)", acid: "HBrO₃ (acido bromico)", central: "Br", no: "+5" },
+        { sym: "BrO4", chg: 1, trad: "Perbromato", iupac: "tetraossobromato(VII)", acid: "HBrO₄ (acido perbromico)", central: "Br", no: "+7" },
+        { sym: "IO", chg: 1, trad: "Ipoiodito", iupac: "monossoiodato(I)", acid: "HIO (acido ipoiodoso)", central: "I", no: "+1" },
+        { sym: "IO2", chg: 1, trad: "Iodito", iupac: "diossoiodato(III)", acid: "HIO₂ (acido iodoso)", central: "I", no: "+3" },
+        { sym: "IO3", chg: 1, trad: "Iodato", iupac: "triossoiodato(V)", acid: "HIO₃ (acido iodico)", central: "I", no: "+5" },
+        { sym: "IO4", chg: 1, trad: "Periodato", iupac: "tetraossoiodato(VII)", acid: "HIO₄ (acido periodico)", central: "I", no: "+7" },
+        { sym: "PO2", chg: 1, trad: "Metafosfito", iupac: "diossofosfato(III)", acid: "HPO₂ (acido metafosforoso)", central: "P", no: "+3" },
+        { sym: "PO3", chg: 3, trad: "(Orto)fosfito", iupac: "triossofosfato(III)", acid: "H₃PO₃ (acido fosforoso)", central: "P", no: "+3" },
+        { sym: "P2O5", chg: 4, trad: "Pirofosfito", iupac: "pentaossodifosfato(III)", acid: "H₄P₂O₅ (acido pirofosforoso)", central: "P", no: "+3" },
+        { sym: "PO3", chg: 1, trad: "Metafosfato", iupac: "triossofosfato(V)", acid: "HPO₃ (acido metafosforico)", central: "P", no: "+5" },
+        { sym: "P2O7", chg: 4, trad: "Pirofosfato", iupac: "eptaossodifosfato(V)", acid: "H₄P₂O₇ (acido pirofosforico)", central: "P", no: "+5" },
       ];
 
       // ==================== ENCYCLOPEDIA OF 100+ CURATED COMPOUNDS ====================
@@ -641,7 +667,31 @@
         { f:"Na2HPO4", cls:"Sale acido", el:"P", no:"+5", trad:"Fosfato monoacido di sodio", iupac:"Monoidrogenotetraossofosfato(V) di disodio", stock:"Fosfato disodico", alt:["idrogenofosfato di sodio","fosfato acido di sodio"], biomed:"Componente basico (HPO₄²⁻) del tampone fosfato ematico e urinario.", rxn:"2 NaOH + H3PO4 → Na2HPO4 + 2 H2O" },
         { f:"KMnO4", cls:"Sale ternario", el:"Mn", no:"+7", trad:"Permanganato di potassio", iupac:"Tetraossomanganato(VII) di potassio", stock:"Permanganato di potassio", biomed:"Forte agente ossidante impiegato in dermatologia come disinfettante di ulcere e ferite.", rxn:"KOH + HMnO4 → KMnO4 + H2O" },
         { f:"K2Cr2O7", cls:"Sale ternario", el:"Cr", no:"+6", trad:"Dicromato di potassio", iupac:"Eptaossodicromato(VI) di dipotassio", stock:"Dicromato di potassio", alt:["bicromato di potassio"], rxn:"2 KOH + H2Cr2O7 → K2Cr2O7 + 2 H2O (forte ossidante arancione)" },
-        { f:"(NH4)2SO4", cls:"Sale ternario", el:"S", no:"+6", trad:"Solfato di ammonio", iupac:"Tetraossosolfato(VI) di diammonio", stock:"Solfato di ammonio", biomed:"Utilizzato in biochimica per la purificazione delle proteine mediante salting-out.", rxn:"2 NH3 + H2SO4 → (NH4)2SO4" },
+        { f:"(NH4)2SO4", cls:"Sale ternario", el:"S", no:"+6", trad:"Solfato di ammonio", iupac:"Tetraossosolfato(VI) di diammonio", biomed:"Utilizzato in biochimica per la purificazione delle proteine mediante salting-out.", rxn:"2 NH3 + H2SO4 → (NH4)2SO4" },
+        // Additional compounds from extended cations, anions & anhydrides (Br, I, Ti, Mn, Pd, Os, V, meta/piro/orto P, CN)
+        { f:"TiO2", cls:"Ossido basico", el:"Ti", no:"+4", trad:"Ossido titanico", iupac:"Diossido di titanio", biomed:"Pigmento bianco biocompatibile usato in impianti biomedici e schermi solari.", rxn:"Ti + O2 → TiO2" },
+        { f:"Mn2O3", cls:"Ossido basico", el:"Mn", no:"+3", trad:"Ossido manganico", iupac:"Triossido di dimanganese", rxn:"4 Mn + 3 O2 → 2 Mn2O3" },
+        { f:"PdO", cls:"Ossido basico", el:"Pd", no:"+2", trad:"Ossido palladioso", iupac:"Monossido di palladio", rxn:"2 Pd + O2 → 2 PdO" },
+        { f:"OsO2", cls:"Ossido basico", el:"Os", no:"+4", trad:"Ossido osmico", iupac:"Diossido di osmio", rxn:"Os + O2 → OsO2" },
+        { f:"V2O5", cls:"Anidride / Ossido acido", el:"V", no:"+5", trad:"Anidride pervanadica", iupac:"Pentossido di divanadio", alt:["anidride vanadica","ossido pervanadico"], rxn:"4 V + 5 O2 → 2 V2O5 (catalizzatore nel processo di contatto)" },
+        { f:"Br2O5", cls:"Anidride / Ossido acido", el:"Br", no:"+5", trad:"Anidride bromica", iupac:"Pentossido di dibromo", rxn:"Br2O5 + H2O → 2 HBrO3" },
+        { f:"I2O5", cls:"Anidride / Ossido acido", el:"I", no:"+5", trad:"Anidride iodica", iupac:"Pentossido di diiodio", rxn:"I2O5 + H2O → 2 HIO3" },
+        { f:"MnO3", cls:"Anidride / Ossido acido", el:"Mn", no:"+6", trad:"Anidride manganica", iupac:"Triossido di manganese", rxn:"MnO3 + H2O → H2MnO4 (Mn con n.o. +6 si comporta da non metallo)" },
+        { f:"HBrO", cls:"Ossiacido", el:"Br", no:"+1", trad:"Acido ipobromoso", iupac:"Acido monossobromico(I)", rxn:"Br2O + H2O → 2 HBrO" },
+        { f:"HBrO3", cls:"Ossiacido", el:"Br", no:"+5", trad:"Acido bromico", iupac:"Acido triossobromico(V)", rxn:"Br2O5 + H2O → 2 HBrO3" },
+        { f:"HIO3", cls:"Ossiacido", el:"I", no:"+5", trad:"Acido iodico", iupac:"Acido triossoiodico(V)", rxn:"I2O5 + H2O → 2 HIO3" },
+        { f:"HIO4", cls:"Ossiacido", el:"I", no:"+7", trad:"Acido periodico", iupac:"Acido tetraossoiodico(VII)", rxn:"I2O7 + H2O → 2 HIO4" },
+        { f:"H2MnO4", cls:"Ossiacido", el:"Mn", no:"+6", trad:"Acido manganico", iupac:"Acido tetraossomanganico(VI)", rxn:"MnO3 + H2O → H2MnO4" },
+        { f:"TiCl4", cls:"Sale binario", el:"Ti", no:"+4", trad:"Cloruro titanico", iupac:"Tetracloruro di titanio", rxn:"Ti + 2 Cl2 → TiCl4" },
+        { f:"PdCl2", cls:"Sale binario", el:"Pd", no:"+2", trad:"Cloruro palladioso", iupac:"Dicloruro di palladio", rxn:"Pd + Cl2 → PdCl2" },
+        { f:"KCN", cls:"Sale binario", el:"C", no:"+2", trad:"Cianuro di potassio", iupac:"Cianuro di potassio", biomed:"Potente veleno metabolico: lo ione CN⁻ inibisce la citocromo c ossidasi (Complesso IV mitocondriale).", rxn:"KOH + HCN → KCN + H2O" },
+        { f:"NaBrO", cls:"Sale ternario", el:"Br", no:"+1", trad:"Ipobromito di sodio", iupac:"Monossobromato(I) di sodio", rxn:"NaOH + HBrO → NaBrO + H2O" },
+        { f:"KBrO3", cls:"Sale ternario", el:"Br", no:"+5", trad:"Bromato di potassio", iupac:"Triossobromato(V) di potassio", rxn:"KOH + HBrO3 → KBrO3 + H2O" },
+        { f:"KIO3", cls:"Sale ternario", el:"I", no:"+5", trad:"Iodato di potassio", iupac:"Triossoiodato(V) di potassio", biomed:"Additivo del sale da cucina iodato per la profilassi del gozzo e dell'ipotiroidismo da carenza iodica.", rxn:"KOH + HIO3 → KIO3 + H2O" },
+        { f:"KIO4", cls:"Sale ternario", el:"I", no:"+7", trad:"Periodato di potassio", iupac:"Tetraossoiodato(VII) di potassio", rxn:"KOH + HIO4 → KIO4 + H2O" },
+        { f:"Na4P2O7", cls:"Sale ternario", el:"P", no:"+5", trad:"Pirofosfato di sodio", iupac:"Eptaossodifosfato(V) di tetrasodio", biomed:"Lo ione pirofosfato (PPi, P₂O₇⁴⁻) è liberato nella sintesi di DNA/RNA e nell'attivazione metabolica con ATP.", rxn:"4 NaOH + H4P2O7 → Na4P2O7 + 4 H2O" },
+        { f:"NaPO3", cls:"Sale ternario", el:"P", no:"+5", trad:"Metafosfato di sodio", iupac:"Triossofosfato(V) di sodio", rxn:"NaOH + HPO3 → NaPO3 + H2O" },
+        { f:"Na3PO3", cls:"Sale ternario", el:"P", no:"+3", trad:"Fosfito di sodio", iupac:"Triossofosfato(III) di trisodio", alt:["ortofosfito di sodio"], rxn:"3 NaOH + H3PO3 → Na3PO3 + 3 H2O" },
       ];
 
       // ==================== TAB NAVIGATION ====================
@@ -672,9 +722,19 @@
         { sym:"Cl", no:3, trad:"Anidride clorosa", f:"Cl2O3", iupac:"Triossido di dicloro", acid:"HClO2", acidTrad:"Acido cloroso", acidIupac:"Acido diossoclorico(III)" },
         { sym:"Cl", no:5, trad:"Anidride clorica", f:"Cl2O5", iupac:"Pentossido di dicloro", acid:"HClO3", acidTrad:"Acido clorico", acidIupac:"Acido triossoclorico(V)" },
         { sym:"Cl", no:7, trad:"Anidride perclorica", f:"Cl2O7", iupac:"Eptossido di dicloro", acid:"HClO4", acidTrad:"Acido perclorico", acidIupac:"Acido tetraossoclorico(VII)" },
+        { sym:"Br", no:1, trad:"Anidride ipobromosa", f:"Br2O", iupac:"Monossido di dibromo", acid:"HBrO", acidTrad:"Acido ipobromoso", acidIupac:"Acido monossobromico(I)" },
+        { sym:"Br", no:3, trad:"Anidride bromosa", f:"Br2O3", iupac:"Triossido di dibromo", acid:"HBrO2", acidTrad:"Acido bromoso", acidIupac:"Acido diossobromico(III)" },
+        { sym:"Br", no:5, trad:"Anidride bromica", f:"Br2O5", iupac:"Pentossido di dibromo", acid:"HBrO3", acidTrad:"Acido bromico", acidIupac:"Acido triossobromico(V)" },
+        { sym:"Br", no:7, trad:"Anidride perbromica", f:"Br2O7", iupac:"Eptossido di dibromo", acid:"HBrO4", acidTrad:"Acido perbromico", acidIupac:"Acido tetraossobromico(VII)" },
+        { sym:"I", no:1, trad:"Anidride ipoiodosa", f:"I2O", iupac:"Monossido di diiodio", acid:"HIO", acidTrad:"Acido ipoiodoso", acidIupac:"Acido monossoiodico(I)" },
+        { sym:"I", no:3, trad:"Anidride iodosa", f:"I2O3", iupac:"Triossido di diiodio", acid:"HIO2", acidTrad:"Acido iodoso", acidIupac:"Acido diossoiodico(III)" },
+        { sym:"I", no:5, trad:"Anidride iodica", f:"I2O5", iupac:"Pentossido di diiodio", acid:"HIO3", acidTrad:"Acido iodico", acidIupac:"Acido triossoiodico(V)" },
+        { sym:"I", no:7, trad:"Anidride periodica", f:"I2O7", iupac:"Eptossido di diiodio", acid:"HIO4", acidTrad:"Acido periodico", acidIupac:"Acido tetraossoiodico(VII)" },
         { sym:"B", no:3, trad:"Anidride borica", f:"B2O3", iupac:"Triossido di diboro", acid:"H3BO3", acidTrad:"Acido borico", acidIupac:"Acido triossoborico(III)" },
         { sym:"Cr", no:6, trad:"Anidride cromica", f:"CrO3", iupac:"Triossido di cromo", acid:"H2CrO4", acidTrad:"Acido cromico", acidIupac:"Acido tetraossocromico(VI)" },
+        { sym:"Mn", no:6, trad:"Anidride manganica", f:"MnO3", iupac:"Triossido di manganese", acid:"H2MnO4", acidTrad:"Acido manganico", acidIupac:"Acido tetraossomanganico(VI)" },
         { sym:"Mn", no:7, trad:"Anidride permanganica", f:"Mn2O7", iupac:"Eptossido di dimanganese", acid:"HMnO4", acidTrad:"Acido permanganico", acidIupac:"Acido tetraossomanganico(VII)" },
+        { sym:"V", no:5, trad:"Anidride pervanadica (vanadica)", f:"V2O5", iupac:"Pentossido di divanadio", acid:"HVO3", acidTrad:"Acido metavanadico", acidIupac:"Acido triossovanadico(V)" },
       ];
 
       function populateLabSelectors() {
@@ -808,9 +868,10 @@
           const built = buildFormulaFromIons(cat, an);
           formula = built.formula;
           trad = `${an.trad} ${cat.tradAdj}`;
-          iupac = `${built.nAn > 1 ? `Bis/Tris(${an.iupac})` : an.iupac.charAt(0).toUpperCase() + an.iupac.slice(1)} di ${GREEK[built.nCat] || ""}${cat.name}`;
-          if (built.nAn === 2) iupac = `Bis(${an.iupac}) di ${GREEK[built.nCat] || ""}${cat.name}`;
-          if (built.nAn === 3) iupac = `Tris(${an.iupac}) di ${GREEK[built.nCat] || ""}${cat.name}`;
+          const multPrefix = { 2: "Bis", 3: "Tris", 4: "Tetrakis", 5: "Pentakis" };
+          iupac = built.nAn > 1
+            ? `${multPrefix[built.nAn] || (GREEK[built.nAn] || "")}(${an.iupac}) di ${GREEK[built.nCat] || ""}${cat.name}`
+            : `${an.iupac.charAt(0).toUpperCase() + an.iupac.slice(1)} di ${GREEK[built.nCat] || ""}${cat.name}`;
           classLabel = an.isAcidSalt ? "Sale acido / Idrogenosale (Quaternario)" : "Sale ternario / Ossisale";
           steps = `Bilanciamento ionico: ${built.nCat} × ${formatIonHtml(cat.sym, cat.chg, "+")} e ${built.nAn} × ${formatIonHtml(an.sym, an.chg, "−")} → ${formatFormulaHtml(formula)}. Elemento centrale ${an.central} ha n.o. ${an.no}; anione derivato da ${an.acid}.`;
           rxn = `Neutralizzazione: Idrossido (${cat.name}) + ${an.acid} → ${formatFormulaHtml(formula)} + H₂O.`;
