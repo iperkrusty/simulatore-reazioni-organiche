@@ -4,7 +4,8 @@ Portale didattico interattivo in HTML5 standalone per lo studio dei meccanismi d
 
 👉 **Portale principale:** https://iperkrusty.github.io/simulatore-reazioni-organiche/  
 👉 **Eserciziario & Simulatore Semestre Filtro:** https://iperkrusty.github.io/simulatore-reazioni-organiche/eserciziario_semestre_filtro.html  
-👉 **Simulatore di Nomenclatura Chimica:** https://iperkrusty.github.io/simulatore-reazioni-organiche/simulatore_nomenclatura.html
+👉 **Simulatore di Nomenclatura Chimica:** https://iperkrusty.github.io/simulatore-reazioni-organiche/simulatore_nomenclatura.html  
+👉 **Simulatore Acidi, Basi, Idrolisi & Tamponi:** https://iperkrusty.github.io/simulatore-reazioni-organiche/simulatore_acidi_basi_tamponi.html
 
 ---
 
@@ -29,6 +30,14 @@ Banca dati strutturata di **688 quesiti commentati** (**474 di Chimica e Propede
 - **Espansione & Rigenerazione da Ulteriori Fonti (`➕ Fonti & Rigenera`):**
   - Importazione diretta nel browser di file **`.csv`**, **`.json`** e **`.txt`**, incollaggio di nuovi quesiti o inserimento manuale, con esportazione 1-clic del file `banca_dati_semestre_filtro.js` aggiornato.
   - Pipeline locale (`RIGENERA_BANCA_DATI.bat` + `scripts/rigenera_banca_dati.py` + `fonti_config.json`) per aggiungere intere cartelle di nuove fonti (inclusi PDF) e rigenerare automaticamente la banca dati.
+
+---
+
+## 🧪 Simulatore Acidi, Basi, Idrolisi Salina & Soluzioni Tampone (`simulatore_acidi_basi_tamponi.html`)
+- **Parte 1 — pH e pOH di Acidi e Basi (Forti e Deboli):** calcolo di pH, pOH, `[H₃O⁺]`, `[OH⁻]`, grado di dissociazione `α`, controllo automatico della regola del 5% (equazione quadratica esatta) e gestione delle soluzioni molto diluite (`10⁻⁸ M`).
+- **Parte 2 — Idrolisi Salina:** classificazione e calcolo passo-passo del pH per **sali con idrolisi acida**, **idrolisi basica** e **idrolisi neutra** (`Kᵢ = K_w / K_b` e `Kᵢ = K_w / K_a`).
+- **Parte 3 — Soluzioni Tampone & Tampone del Sangue:** equazione di Henderson-Hasselbalch per tamponi acidi, basici e fisiologici (`H₂CO₃/HCO₃⁻`, `H₂PO₄⁻/HPO₄²⁻`), simulazione dell'aggiunta di `HCl` o `NaOH` con confronto rispetto all'acqua pura, e approfondimento su acidosi/alcalosi respiratoria.
+- **Palestra parametrica, Verifica automatica (in `/10` e `/30`) e Tavole `Kₐ` / `K_b` a 25 °C.**
 
 ---
 

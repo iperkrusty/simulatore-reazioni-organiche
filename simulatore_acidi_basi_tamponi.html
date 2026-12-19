@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulatore Acidi, Basi, Idrolisi Salina e Soluzioni Tampone — Semestre Filtro</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #f0fdfa;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --acid: #dc2626;
+      --acid-soft: #fef2f2;
+      --base: #2563eb;
+      --base-soft: #eff6ff;
+      --neutral: #059669;
+      --neutral-soft: #ecfdf5;
+      --purple: #6d28d9;
+      --purple-soft: #f5f3ff;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, #0c4a6e 0%, #0f766e 55%, #115e59 100%);
+      color: #fff;
+      padding: 1.35rem 1.25rem 0;
+      box-shadow: 0 6px 24px rgba(12, 74, 110, 0.24);
+    }
+    .header-inner { max-width: 1180px; margin: 0 auto; }
+    .header-top {
+      display: flex; flex-wrap: wrap; align-items: flex-start;
+      justify-content: space-between; gap: 1rem; padding-bottom: 1.1rem;
+    }
+    .brand-badges { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.45rem; }
+    .pill-badge {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+      padding: 0.22rem 0.65rem; border-radius: 999px;
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.24); color: #fff;
+    }
+    h1 { margin: 0; font-size: clamp(1.32rem, 2.5vw, 1.82rem); font-weight: 800; letter-spacing: -0.02em; }
+    .hero-sub { margin: 0.25rem 0 0; font-size: 0.92rem; color: rgba(255,255,255,0.9); max-width: 780px; }
+    .portal-links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .portal-link {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      background: rgba(255,255,255,0.14); color: #fff; text-decoration: none;
+      padding: 0.48rem 0.85rem; border-radius: 10px; font-size: 0.84rem; font-weight: 650;
+      border: 1px solid rgba(255,255,255,0.24); transition: background 0.18s;
+    }
+    .portal-link:hover { background: rgba(255,255,255,0.24); }
+
+    .nav-tabs { display: flex; gap: 0.35rem; overflow-x: auto; padding-top: 0.2rem; }
+    .nav-tab {
+      border: none; background: transparent; color: rgba(255,255,255,0.82);
+      font-weight: 700; font-size: 0.87rem; padding: 0.72rem 1rem;
+      border-radius: 11px 11px 0 0; cursor: pointer; white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-tab:hover { background: rgba(255,255,255,0.12); color: #fff; }
+    .nav-tab.active { background: var(--bg); color: #0c4a6e; }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 1.4rem 1.25rem 3rem; }
+    .view-panel { display: none; }
+    .view-panel.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.35rem; box-shadow: var(--shadow); margin-bottom: 1.2rem;
+    }
+    .card-title { margin: 0 0 0.25rem; font-size: 1.12rem; font-weight: 800; color: #0f172a; }
+    .card-desc { margin: 0 0 1rem; font-size: 0.88rem; color: var(--muted); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.9rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.75rem; }
+
+    label.field-label {
+      display: block; font-size: 0.76rem; font-weight: 750; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--muted); margin-bottom: 0.32rem;
+    }
+    select, input[type="text"], input[type="number"], input[type="search"] {
+      width: 100%; padding: 0.58rem 0.75rem; border: 1.5px solid var(--border-strong);
+      border-radius: 9px; font-size: 0.92rem; background: #fff; color: var(--text); font-family: inherit;
+    }
+    select:focus, input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+      border: none; border-radius: 10px; padding: 0.62rem 1.1rem;
+      font-size: 0.9rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: #0369a1; }
+    .btn-outline { background: #fff; color: var(--text); border: 1.5px solid var(--border-strong); }
+    .btn-outline:hover { background: var(--surface-alt); border-color: #94a3b8; }
+    .btn-sm { padding: 0.4rem 0.75rem; font-size: 0.82rem; border-radius: 8px; }
+
+    .stage-box {
+      background: linear-gradient(180deg, #f8fafc 0%, #f0fdfa 100%);
+      border: 1.5px solid #99f6e4; border-radius: 14px; padding: 1.25rem; margin-top: 1.05rem;
+    }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.7rem; margin-top: 0.75rem;
+    }
+    .kpi-box {
+      background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 0.7rem 0.9rem;
+    }
+    .kpi-lbl { font-size: 0.72rem; font-weight: 750; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; }
+    .kpi-val { font-size: 1.25rem; font-weight: 850; color: #0f172a; margin-top: 0.15rem; }
+
+    /* pH Scale Bar */
+    .ph-scale-wrap { margin-top: 0.95rem; }
+    .ph-bar {
+      position: relative; height: 22px; border-radius: 999px;
+      background: linear-gradient(90deg,
+        #dc2626 0%, #ef4444 14%, #f97316 28%, #f59e0b 40%,
+        #84cc16 46%, #10b981 50%, #14b8a6 57%, #06b6d4 66%,
+        #3b82f6 78%, #4f46e5 90%, #7c3aed 100%);
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .ph-pin {
+      position: absolute; top: -6px; width: 14px; height: 34px;
+      background: #0f172a; border: 2.5px solid #fff; border-radius: 6px;
+      transform: translateX(-50%); box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+      transition: left 0.25s ease;
+    }
+    .ph-ticks {
+      display: flex; justify-content: space-between; font-size: 0.72rem;
+      font-weight: 700; color: var(--muted); margin-top: 0.3rem; padding: 0 2px;
+    }
+
+    .step-box {
+      background: #fff; border-left: 4px solid var(--primary); border-radius: 0 10px 10px 0;
+      padding: 0.85rem 1.05rem; margin-top: 0.9rem; font-size: 0.9rem; border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    }
+    .alert-box {
+      border-radius: 10px; padding: 0.8rem 1rem; margin-top: 0.85rem; font-size: 0.88rem;
+    }
+    .alert-amber { background: var(--amber-soft); border: 1px solid #f59e0b; color: #92400e; }
+    .alert-green { background: var(--neutral-soft); border: 1px solid #6ee7b7; color: #065f46; }
+    .alert-red { background: var(--acid-soft); border: 1px solid #fca5a5; color: #991b1b; }
+    .alert-blue { background: var(--base-soft); border: 1px solid #93c5fd; color: #1e40af; }
+
+    .tag {
+      display: inline-flex; align-items: center; gap: 0.25rem;
+      padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.76rem; font-weight: 750;
+    }
+    .tag-acid { background: var(--acid-soft); color: var(--acid); }
+    .tag-base { background: var(--base-soft); color: var(--base); }
+    .tag-neutral { background: var(--neutral-soft); color: var(--neutral); }
+    .tag-purple { background: var(--purple-soft); color: var(--purple); }
+    .tag-amber { background: var(--amber-soft); color: #b45309; }
+
+    .preset-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.9rem; }
+    .preset-chip {
+      border: 1.5px solid var(--border-strong); background: #fff; color: #0f172a;
+      border-radius: 999px; padding: 0.34rem 0.78rem; font-size: 0.81rem; font-weight: 650;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .preset-chip:hover { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-hover); }
+
+    .opt-btn {
+      display: flex; align-items: center; gap: 0.65rem; width: 100%; text-align: left;
+      padding: 0.7rem 0.9rem; border: 1.5px solid var(--border-strong); border-radius: 10px;
+      background: #fff; cursor: pointer; font-size: 0.95rem; font-family: inherit;
+      margin-bottom: 0.5rem; transition: all 0.15s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+    .opt-btn.ok { border-color: #059669; background: #ecfdf5; color: #065f46; font-weight: 700; }
+    .opt-btn.ko { border-color: #dc2626; background: #fef2f2; color: #991b1b; }
+
+    .feedback-banner {
+      border-radius: 10px; padding: 0.9rem 1rem; margin-top: 0.85rem; font-size: 0.9rem;
+    }
+    .feedback-banner.ok { background: #ecfdf5; border: 1.5px solid #10b981; color: #065f46; }
+    .feedback-banner.ko { background: #fef2f2; border: 1.5px solid #ef4444; color: #991b1b; }
+
+    .table-wrap { overflow-x: auto; }
+    table.ref-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    table.ref-table th, table.ref-table td {
+      padding: 0.52rem 0.72rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle;
+    }
+    table.ref-table th {
+      background: var(--surface-alt); font-size: 0.75rem; text-transform: uppercase;
+      color: var(--muted); letter-spacing: 0.04em;
+    }
+    table.ref-table tr:hover td { background: #f8fafc; }
+
+    .score-pill {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: #0f172a; color: #fff; border-radius: 999px;
+      padding: 0.42rem 0.95rem; font-weight: 750; font-size: 0.85rem;
+    }
+
+    .chem-eq {
+      font-family: "Cambria Math", "Segoe UI", serif; font-size: 1.02rem;
+      background: #fff; border: 1px solid var(--border); border-radius: 8px;
+      padding: 0.55rem 0.85rem; display: inline-block; margin: 0.35rem 0; font-weight: 650;
+    }
+
+    @media print {
+      .app-header, .no-print { display: none !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div>
+          <div class="brand-badges">
+            <span class="pill-badge">⚗️ Chimica UD4 • Semestre Filtro</span>
+            <span class="pill-badge">pH • Idrolisi Salina • Tamponi</span>
+          </div>
+          <h1>Simulatore Acidi, Basi, Idrolisi Salina &amp; Soluzioni Tampone</h1>
+          <p class="hero-sub">Tre laboratori guidati (pH/pOH acidi e basi forti/deboli, idrolisi acida/basica/neutra, tamponi e tampone ematico), palestra parametrica, verifica automatica e tavole K<sub>a</sub> / K<sub>b</sub>.</p>
+        </div>
+        <div class="portal-links">
+          <a class="portal-link" href="eserciziario_semestre_filtro.html">🎯 Eserciziario Semestre Filtro</a>
+          <a class="portal-link" href="index.html">← Portale</a>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="part1" type="button">1️⃣ pH &amp; pOH (Acidi e Basi)</button>
+        <button class="nav-tab" data-tab="part2" type="button">2️⃣ Idrolisi Salina</button>
+        <button class="nav-tab" data-tab="part3" type="button">3️⃣ Soluzioni Tampone</button>
+        <button class="nav-tab" data-tab="trainer" type="button">🎯 Palestra Interattiva</button>
+        <button class="nav-tab" data-tab="exam" type="button">📝 Verifica Automatica</button>
+        <button class="nav-tab" data-tab="tables" type="button">📋 Tavole K<sub>a</sub>/K<sub>b</sub> &amp; Formulario</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== TAB 1: PARTE 1 — pH E pOH ACIDI E BASI ==================== -->
+    <section id="view-part1" class="view-panel active">
+      <div class="card">
+        <h2 class="card-title">1️⃣ Calcolo di pH e pOH — Acidi e Basi Forti e Deboli</h2>
+        <p class="card-desc">Seleziona la categoria, la specie chimica e la concentrazione molare iniziale C (M): il simulatore calcola pH, pOH, [H₃O⁺], [OH⁻], grado di dissociazione α e verifica automaticamente sia la regola del 5% (equazione quadratica esatta) sia il contributo dell'acqua per soluzioni molto diluite (es. 10⁻⁸ M).</p>
+
+        <div class="preset-row">
+          <button class="preset-chip" data-p1="acido_forte|HCl|0.01" type="button">HCl 0,01 M</button>
+          <button class="preset-chip" data-p1="acido_forte|HCl|0.00000001" type="button">⚡ Trappola: HCl 10⁻⁸ M</button>
+          <button class="preset-chip" data-p1="base_forte|NaOH|0.00000001" type="button">⚡ Trappola: NaOH 10⁻⁸ M</button>
+          <button class="preset-chip" data-p1="acido_debole|CH3COOH|0.1" type="button">CH₃COOH 0,10 M</button>
+          <button class="preset-chip" data-p1="acido_debole|HF|0.05" type="button">HF 0,05 M (α &gt; 5%)</button>
+          <button class="preset-chip" data-p1="base_debole|NH3|0.1" type="button">NH₃ 0,10 M</button>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label class="field-label" for="p1Category">Categoria</label>
+            <select id="p1Category">
+              <option value="acido_forte">Acido Forte (dissociazione completa)</option>
+              <option value="base_forte">Base Forte (dissociazione completa)</option>
+              <option value="acido_debole" selected>Acido Debole (equilibrio Kₐ)</option>
+              <option value="base_debole">Base Debole (equilibrio K_b)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="p1Species">Specie Chimica</label>
+            <select id="p1Species"></select>
+          </div>
+          <div>
+            <label class="field-label" for="p1Conc">Concentrazione Molare C (mol/L)</label>
+            <input type="number" id="p1Conc" value="0.1" step="any" min="1e-12" max="10" />
+          </div>
+        </div>
+
+        <div class="stage-box" id="p1Stage"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PARTE 2 — IDROLISI SALINA ==================== -->
+    <section id="view-part2" class="view-panel">
+      <div class="card">
+        <h2 class="card-title">2️⃣ Idrolisi Salina — Acida, Basica e Neutra</h2>
+        <p class="card-desc">Analizza il comportamento in acqua dei sali: il simulatore dissocia il sale nei suoi ioni, identifica gli ioni spettatori e quelli attivi, scrive l'equilibrio di idrolisi, calcola K<sub>i</sub> (K<sub>w</sub>/K<sub>b</sub> o K<sub>w</sub>/K<sub>a</sub>) e determina il pH finale.</p>
+
+        <div class="preset-row">
+          <button class="preset-chip" data-p2="acida|NH4Cl|0.1" type="button">🔴 NH₄Cl 0,10 M (Idrolisi Acida)</button>
+          <button class="preset-chip" data-p2="basica|CH3COONa|0.1" type="button">🔵 CH₃COONa 0,10 M (Idrolisi Basica)</button>
+          <button class="preset-chip" data-p2="basica|KCN|0.05" type="button">🔵 KCN 0,05 M (Idrolisi Basica forte)</button>
+          <button class="preset-chip" data-p2="neutra|NaCl|0.1" type="button">🟢 NaCl 0,10 M (Idrolisi Neutra)</button>
+          <button class="preset-chip" data-p2="neutra|KNO3|0.2" type="button">🟢 KNO₃ 0,20 M (Idrolisi Neutra)</button>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label class="field-label" for="p2Type">Tipo di Idrolisi Salina</label>
+            <select id="p2Type">
+              <option value="acida">🔴 Sale con Idrolisi Acida (Acido forte + Base debole → pH &lt; 7)</option>
+              <option value="basica" selected>🔵 Sale con Idrolisi Basica (Acido debole + Base forte → pH &gt; 7)</option>
+              <option value="neutra">🟢 Sale con Idrolisi Neutra (Acido forte + Base forte → pH = 7)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="p2Salt">Sale in Soluzione Acquosa</label>
+            <select id="p2Salt"></select>
+          </div>
+          <div>
+            <label class="field-label" for="p2Conc">Concentrazione Sale C<sub>s</sub> (mol/L)</label>
+            <input type="number" id="p2Conc" value="0.1" step="any" min="1e-6" max="5" />
+          </div>
+        </div>
+
+        <div class="stage-box" id="p2Stage"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">🧭 Schema Rapido di Classificazione dell'Idrolisi Salina</h3>
+        <div class="grid-3" style="margin-top:0.75rem;">
+          <div class="step-box" style="margin:0; border-left-color:var(--acid);">
+            <strong style="color:var(--acid);">🔴 Idrolisi Acida (pH &lt; 7)</strong><br/>
+            Sale da <strong>Acido Forte + Base Debole</strong> (es. NH₄Cl, NH₄NO₃).<br/>
+            Il catione BH⁺ cede H⁺ all'acqua:<br/>
+            <code>BH⁺ + H₂O ⇌ B + H₃O⁺</code><br/>
+            <code>K_i = K_w / K_b</code>
+          </div>
+          <div class="step-box" style="margin:0; border-left-color:var(--base);">
+            <strong style="color:var(--base);">🔵 Idrolisi Basica (pH &gt; 7)</strong><br/>
+            Sale da <strong>Acido Debole + Base Forte</strong> (es. CH₃COONa, NaF, KCN, NaClO).<br/>
+            L'anione A⁻ accetta H⁺ dall'acqua:<br/>
+            <code>A⁻ + H₂O ⇌ HA + OH⁻</code><br/>
+            <code>K_i = K_w / K_a</code>
+          </div>
+          <div class="step-box" style="margin:0; border-left-color:var(--neutral);">
+            <strong style="color:var(--neutral);">🟢 Idrolisi Neutra (pH = 7,00)</strong><br/>
+            Sale da <strong>Acido Forte + Base Forte</strong> (es. NaCl, KNO₃, KCl, NaBr, CaCl₂).<br/>
+            Entrambi gli ioni sono spettatori e non reagiscono con H₂O.<br/>
+            <em>Nota:</em> per sali da acido debole + base debole (es. CH₃COONH₄) si confrontano K<sub>a</sub> e K<sub>b</sub>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PARTE 3 — SOLUZIONI TAMPONE ==================== -->
+    <section id="view-part3" class="view-panel">
+      <div class="card">
+        <h2 class="card-title">3️⃣ Soluzioni Tampone &amp; Equazione di Henderson-Hasselbalch</h2>
+        <p class="card-desc">Configura un tampone acido, basico o fisiologico e simula l'aggiunta di acido forte (HCl) o base forte (NaOH) per osservare la variazione ΔpH a confronto con la stessa aggiunta in acqua pura.</p>
+
+        <div class="preset-row">
+          <button class="preset-chip" data-p3="ac_acetico|0.10|0.20|1.0|none|0" type="button">CH₃COOH 0,10 M + CH₃COONa 0,20 M</button>
+          <button class="preset-chip" data-p3="nh3_nh4|0.20|0.10|1.0|none|0" type="button">NH₃ 0,20 M + NH₄Cl 0,10 M</button>
+          <button class="preset-chip" data-p3="sangue|0.0012|0.024|1.0|HCl|2" type="button">🩺 Tampone Sangue (1:20) + 2 mmol HCl</button>
+          <button class="preset-chip" data-p3="fosfato|0.05|0.05|1.0|NaOH|5" type="button">🩺 Tampone Fosfato + 5 mmol NaOH</button>
+          <button class="preset-chip" data-p3="ac_acetico|0.04|0.06|0.05|none|0" type="button">⚗️ Aula di Scienze (pH 4,88)</button>
+        </div>
+
+        <div class="grid-4">
+          <div style="grid-column: span 2;">
+            <label class="field-label" for="p3System">Sistema Tampone (Coppia Coniugata)</label>
+            <select id="p3System"></select>
+          </div>
+          <div>
+            <label class="field-label" for="p3C1" id="p3C1Label">Concentrazione Acido [HA] (M)</label>
+            <input type="number" id="p3C1" value="0.10" step="0.01" min="0.0001" max="5" />
+          </div>
+          <div>
+            <label class="field-label" for="p3C2" id="p3C2Label">Concentrazione Base/Sale [A⁻] (M)</label>
+            <input type="number" id="p3C2" value="0.10" step="0.01" min="0.0001" max="5" />
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:0.85rem; padding-top:0.85rem; border-top:1px dashed var(--border-strong);">
+          <div>
+            <label class="field-label" for="p3Vol">Volume Tampone (Litri)</label>
+            <input type="number" id="p3Vol" value="1.0" step="0.05" min="0.01" max="10" />
+          </div>
+          <div>
+            <label class="field-label" for="p3AddType">Perturbazione (Aggiunta Esterna)</label>
+            <select id="p3AddType">
+              <option value="none">Nessuna aggiunta (pH iniziale)</option>
+              <option value="HCl">+ Acido forte (HCl / H₃O⁺)</option>
+              <option value="NaOH">+ Base forte (NaOH / OH⁻)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="p3AddMmol">Quantità Aggiunta (mmol)</label>
+            <input type="number" id="p3AddMmol" value="10" step="1" min="0" max="500" />
+          </div>
+        </div>
+
+        <div class="stage-box" id="p3Stage"></div>
+      </div>
+
+      <!-- Biomedical Blood Buffer Card -->
+      <div class="card">
+        <h3 class="card-title">🩺 Approfondimento Biomedico: Il Sistema Tampone del Sangue (Semestre Filtro)</h3>
+        <div class="grid-2" style="margin-top:0.7rem;">
+          <div class="step-box" style="margin:0; border-left-color:#059669;">
+            <strong>Equilibrio bicarbonato (pH fisiologico 7,35 – 7,45):</strong><br/>
+            <code>2 H₂O + CO₂ ⇌ H₂CO₃ + H₂O ⇌ H₃O⁺ + HCO₃⁻</code><br/>
+            Con <code>pKₐ₁(37 °C) = 6,10</code> e rapporto <code>[HCO₃⁻]/[H₂CO₃] = 20 : 1</code>:<br/>
+            <code>pH = 6,10 + log(20) = 6,10 + 1,30 = 7,40</code>.<br/>
+            L'eccesso di bicarbonato (20×) garantisce un'elevata capacità di neutralizzare gli <strong>acidi metabolici</strong> (es. acido lattico durante lo sforzo fisico).
+          </div>
+          <div class="step-box" style="margin:0; border-left-color:#0284c7;">
+            <strong>Acidosi e Alcalosi Respiratoria (Regolazione polmonare e renale):</strong><br/>
+            • <strong>Acidosi respiratoria (pH &lt; 7,35):</strong> accumulo di CO₂ → equilibrio verso destra → ↑[H₃O⁺]. Compenso immediato: aumento della frequenza respiratoria ("fiatone").<br/>
+            • <strong>Alcalosi respiratoria (pH &gt; 7,45):</strong> iperventilazione → perdita eccessiva di CO₂ → equilibrio verso sinistra → ↓[H₃O⁺].<br/>
+            • Altri sistemi fisiologici: <strong>tampone fosfato</strong> (<code>H₂PO₄⁻/HPO₄²⁻</code>, pK<sub>a2</sub> = 7,21, intracellulare e urinario) e <strong>proteine / emoglobina</strong>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: PALESTRA INTERATTIVA ==================== -->
+    <section id="view-trainer" class="view-panel">
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem; margin-bottom:0.85rem;">
+          <div>
+            <h2 class="card-title" style="margin:0;">🎯 Palestra Interattiva (Esercizi Parametrici &amp; Concettuali)</h2>
+            <p class="card-desc" style="margin:0.15rem 0 0;">Esercizi sempre nuovi con svolgimento passo-passo su tutte e 3 le parti del programma.</p>
+          </div>
+          <div class="score-pill" id="trainerScorePill">✅ 0 &nbsp;|&nbsp; ❌ 0 &nbsp;|&nbsp; 🔥 Serie: 0</div>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label class="field-label" for="trPart">Parte del Programma</label>
+            <select id="trPart">
+              <option value="all" selected>🔀 Mix completo (Parti 1 + 2 + 3)</option>
+              <option value="part1">1️⃣ Solo pH &amp; pOH (Acidi e Basi)</option>
+              <option value="part2">2️⃣ Solo Idrolisi Salina (Acida/Basica/Neutra)</option>
+              <option value="part3">3️⃣ Solo Soluzioni Tampone &amp; Sangue</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="trAnswerMode">Modalità Risposta</label>
+            <select id="trAnswerMode">
+              <option value="mc" selected>Scelta Multipla (4 opzioni)</option>
+              <option value="free">Risposta Numerica / Libera (tolleranza ±0,05 pH)</option>
+            </select>
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button class="btn btn-primary" id="btnNextTrainerQ" type="button" style="width:100%;">Nuovo Esercizio →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="trainerQuestionCard"></div>
+    </section>
+
+    <!-- ==================== TAB 5: VERIFICA AUTOMATICA ==================== -->
+    <section id="view-exam" class="view-panel">
+      <div class="card no-print">
+        <h2 class="card-title">📝 Genera Verifica Automatica (Acidi, Basi, Idrolisi &amp; Tamponi)</h2>
+        <p class="card-desc">Componi una prova bilanciata sulle 3 parti o focalizzata su una singola sezione, con voto automatico in decimi e trentesimi e svolgimento commentato.</p>
+        <div class="grid-3">
+          <div>
+            <label class="field-label" for="exPreset">Modello di Verifica</label>
+            <select id="exPreset">
+              <option value="full18" selected>Verifica Completa Bilanciata (18 quesiti: 6 Parte 1 + 6 Parte 2 + 6 Parte 3)</option>
+              <option value="part1_12">Verifica Parte 1 — pH &amp; pOH Acidi/Basi (12 quesiti)</option>
+              <option value="part2_12">Verifica Parte 2 — Idrolisi Salina (12 quesiti)</option>
+              <option value="part3_12">Verifica Parte 3 — Soluzioni Tampone (12 quesiti)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="exAnsMode">Modalità Risposta</label>
+            <select id="exAnsMode">
+              <option value="mc" selected>Scelta Multipla (4 opzioni)</option>
+              <option value="free">Scrittura Libera / Numerica</option>
+            </select>
+          </div>
+          <div style="display:flex; align-items:flex-end; gap:0.5rem;">
+            <button class="btn btn-primary" id="btnStartExam" type="button" style="flex:1;">Genera Verifica →</button>
+            <button class="btn btn-outline" onclick="window.print()" type="button" title="Stampa scheda">🖨️</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="examArea"></div>
+    </section>
+
+    <!-- ==================== TAB 6: TAVOLE Ka/Kb & FORMULARIO ==================== -->
+    <section id="view-tables" class="view-panel">
+      <div class="card">
+        <h2 class="card-title">📐 Formulario Essenziale (a 25 °C, K<sub>w</sub> = 1,0 × 10⁻¹⁴)</h2>
+        <div class="grid-3" style="margin-top:0.75rem;">
+          <div class="step-box" style="margin:0;">
+            <strong>Parte 1 — pH e pOH</strong><br/>
+            • <code>pH = −log[H₃O⁺]</code> &nbsp;|&nbsp; <code>pOH = −log[OH⁻]</code><br/>
+            • <code>pH + pOH = 14,00</code> &nbsp;|&nbsp; <code>[H₃O⁺]·[OH⁻] = 10⁻¹⁴</code><br/>
+            • Acido forte: <code>[H₃O⁺] = n·Cₐ</code> (se C ≤ 10⁻⁶ M usa K<sub>w</sub>)<br/>
+            • Acido debole: <code>[H₃O⁺] ≈ √(Kₐ·Cₐ)</code> (se α &gt; 5% usa quadratica)<br/>
+            • Base debole: <code>[OH⁻] ≈ √(K_b·C_b)</code>
+          </div>
+          <div class="step-box" style="margin:0; border-left-color:var(--accent);">
+            <strong>Parte 2 — Idrolisi Salina</strong><br/>
+            • <code>Kₐ · K_b = K_w = 1,0 × 10⁻¹⁴</code><br/>
+            • Idrolisi acida (BH⁺): <code>K_i = K_w / K_b</code><br/>
+            &nbsp;&nbsp;<code>[H₃O⁺] ≈ √(K_i · C_s)</code> → <strong>pH &lt; 7</strong><br/>
+            • Idrolisi basica (A⁻): <code>K_i = K_w / Kₐ</code><br/>
+            &nbsp;&nbsp;<code>[OH⁻] ≈ √(K_i · C_s)</code> → <strong>pH &gt; 7</strong><br/>
+            • Idrolisi neutra: <strong>pH = 7,00</strong>
+          </div>
+          <div class="step-box" style="margin:0; border-left-color:#059669;">
+            <strong>Parte 3 — Soluzioni Tampone</strong><br/>
+            • Tampone acido (HA / A⁻):<br/>
+            &nbsp;&nbsp;<code>pH = pKₐ + log([A⁻] / [HA])</code><br/>
+            • Tampone basico (B / BH⁺):<br/>
+            &nbsp;&nbsp;<code>pOH = pK_b + log([BH⁺] / [B])</code><br/>
+            • Intervallo di efficacia: <code>pKₐ − 1 ≤ pH ≤ pKₐ + 1</code><br/>
+            • Aggiunta H⁺: <code>n(A⁻) − n(H⁺)</code>, <code>n(HA) + n(H⁺)</code><br/>
+            • Aggiunta OH⁻: <code>n(HA) − n(OH⁻)</code>, <code>n(A⁻) + n(OH⁻)</code>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">📋 Costanti di Ionizzazione a 25 °C (K<sub>a</sub> e K<sub>b</sub>)</h2>
+        <div class="grid-2" style="margin-top:0.75rem;">
+          <div class="table-wrap" id="refAcidsTable"></div>
+          <div class="table-wrap" id="refBasesTable"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const KW = 1.0e-14;
+
+      // ==================== FORMAT HELPERS ====================
+      function fmtNum(v, dec = 2) {
+        if (!isFinite(v)) return "—";
+        return v.toFixed(dec).replace(".", ",");
+      }
+      function fmtSci(v) {
+        if (!isFinite(v) || v === 0) return "0";
+        const exp = Math.floor(Math.log10(Math.abs(v)));
+        const mant = v / Math.pow(10, exp);
+        return `${mant.toFixed(2).replace(".", ",")} × 10<sup>${exp}</sup>`;
+      }
+      function fmtSciText(v) {
+        if (!isFinite(v) || v === 0) return "0";
+        const exp = Math.floor(Math.log10(Math.abs(v)));
+        const mant = v / Math.pow(10, exp);
+        const supMap = { "-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹" };
+        const sup = String(exp).replace(/[-0-9]/g, c => supMap[c] || c);
+        return `${mant.toFixed(1).replace(".", ",")}·10${sup}`;
+      }
+      function phColorClass(ph) {
+        if (ph < 6.95) return { cls: "tag-acid", lbl: "Soluzione Acida (pH < 7)" };
+        if (ph > 7.05) return { cls: "tag-base", lbl: "Soluzione Basica (pH > 7)" };
+        return { cls: "tag-neutral", lbl: "Soluzione Neutra (pH ≈ 7)" };
+      }
+      function renderPhScale(ph) {
+        const clamped = Math.max(0, Math.min(14, ph));
+        const pct = (clamped / 14) * 100;
+        return `
+          <div class="ph-scale-wrap">
+            <div class="ph-bar"><div class="ph-pin" style="left:${pct.toFixed(1)}%;" title="pH ${fmtNum(ph)}"></div></div>
+            <div class="ph-ticks">
+              <span>0 (Acido)</span><span>2</span><span>4</span><span>6</span>
+              <span style="color:#059669;">7 (Neutro)</span>
+              <span>8</span><span>10</span><span>12</span><span>14 (Basico)</span>
+            </div>
+          </div>
+        `;
+      }
+
+      // ==================== CHEMICAL DATASETS (from Tabella_Acidi_KA.pdf & Semestre Filtro) ====================
+      const STRONG_ACIDS = [
+        { id: "HCl", formula: "HCl", html: "HCl", name: "Acido cloridrico", nH: 1, conj: "Cl⁻" },
+        { id: "HBr", formula: "HBr", html: "HBr", name: "Acido bromidrico", nH: 1, conj: "Br⁻" },
+        { id: "HI", formula: "HI", html: "HI", name: "Acido iodidrico", nH: 1, conj: "I⁻" },
+        { id: "HNO3", formula: "HNO₃", html: "HNO<sub>3</sub>", name: "Acido nitrico", nH: 1, conj: "NO₃⁻" },
+        { id: "HClO4", formula: "HClO₄", html: "HClO<sub>4</sub>", name: "Acido perclorico", nH: 1, conj: "ClO₄⁻" },
+        { id: "H2SO4", formula: "H₂SO₄", html: "H<sub>2</sub>SO<sub>4</sub>", name: "Acido solforico (diprotico, 2° Kₐ₂=1,2·10⁻²)", nH: 2, ka2: 1.2e-2, conj: "SO₄²⁻" },
+      ];
+
+      const STRONG_BASES = [
+        { id: "NaOH", formula: "NaOH", html: "NaOH", name: "Idrossido di sodio", nOH: 1 },
+        { id: "KOH", formula: "KOH", html: "KOH", name: "Idrossido di potassio", nOH: 1 },
+        { id: "LiOH", formula: "LiOH", html: "LiOH", name: "Idrossido di litio", nOH: 1 },
+        { id: "Ca(OH)2", formula: "Ca(OH)₂", html: "Ca(OH)<sub>2</sub>", name: "Idrossido di calcio (2 OH⁻)", nOH: 2 },
+        { id: "Ba(OH)2", formula: "Ba(OH)₂", html: "Ba(OH)<sub>2</sub>", name: "Idrossido di bario (2 OH⁻)", nOH: 2 },
+      ];
+
+      const WEAK_ACIDS = [
+        { id: "CH3COOH", formula: "CH₃COOH", html: "CH<sub>3</sub>COOH", name: "Acido acetico", ka: 1.8e-5, conj: "CH₃COO⁻" },
+        { id: "HCOOH", formula: "HCOOH", html: "HCOOH", name: "Acido formico", ka: 1.8e-4, conj: "HCOO⁻" },
+        { id: "HF", formula: "HF", html: "HF", name: "Acido fluoridrico", ka: 7.2e-4, conj: "F⁻" },
+        { id: "HNO2", formula: "HNO₂", html: "HNO<sub>2</sub>", name: "Acido nitroso", ka: 4.5e-4, conj: "NO₂⁻" },
+        { id: "C6H5COOH", formula: "C₆H₅COOH", html: "C<sub>6</sub>H<sub>5</sub>COOH", name: "Acido benzoico", ka: 6.3e-5, conj: "C₆H₅COO⁻" },
+        { id: "H2CO3", formula: "H₂CO₃", html: "H<sub>2</sub>CO<sub>3</sub>", name: "Acido carbonico (Kₐ₁)", ka: 4.2e-7, conj: "HCO₃⁻" },
+        { id: "HClO", formula: "HClO", html: "HClO", name: "Acido ipocloroso", ka: 3.5e-8, conj: "ClO⁻" },
+        { id: "HBrO", formula: "HBrO", html: "HBrO", name: "Acido ipobromoso", ka: 2.5e-9, conj: "BrO⁻" },
+        { id: "HCN", formula: "HCN", html: "HCN", name: "Acido cianidrico", ka: 6.2e-10, conj: "CN⁻" },
+        { id: "C6H5OH", formula: "C₆H₅OH", html: "C<sub>6</sub>H<sub>5</sub>OH", name: "Fenolo", ka: 1.3e-10, conj: "C₆H₅O⁻" },
+        { id: "H3PO4", formula: "H₃PO₄", html: "H<sub>3</sub>PO<sub>4</sub>", name: "Acido fosforico (Kₐ₁)", ka: 7.5e-3, conj: "H₂PO₄⁻" },
+        { id: "H2PO4-", formula: "H₂PO₄⁻", html: "H<sub>2</sub>PO<sub>4</sub><sup>−</sup>", name: "Ione diidrogenofosfato (Kₐ₂)", ka: 6.2e-8, conj: "HPO₄²⁻" },
+        { id: "CH2ClCOOH", formula: "CH₂ClCOOH", html: "CH<sub>2</sub>ClCOOH", name: "Acido cloroacetico", ka: 1.4e-3, conj: "CH₂ClCOO⁻" },
+        { id: "HClO2", formula: "HClO₂", html: "HClO<sub>2</sub>", name: "Acido cloroso", ka: 1.1e-2, conj: "ClO₂⁻" },
+        { id: "Lattico", formula: "CH₃CH(OH)COOH", html: "CH<sub>3</sub>CH(OH)COOH", name: "Acido lattico", ka: 1.4e-4, conj: "Lattato⁻" },
+      ];
+
+      const WEAK_BASES = [
+        { id: "NH3", formula: "NH₃", html: "NH<sub>3</sub>", name: "Ammoniaca", kb: 1.8e-5, conj: "NH₄⁺" },
+        { id: "CH3NH2", formula: "CH₃NH₂", html: "CH<sub>3</sub>NH<sub>2</sub>", name: "Metilammina", kb: 4.4e-4, conj: "CH₃NH₃⁺" },
+        { id: "C2H5NH2", formula: "C₂H₅NH₂", html: "C<sub>2</sub>H<sub>5</sub>NH<sub>2</sub>", name: "Etilammina", kb: 4.3e-4, conj: "C₂H₅NH₃⁺" },
+        { id: "(CH3)2NH", formula: "(CH₃)₂NH", html: "(CH<sub>3</sub>)<sub>2</sub>NH", name: "Dimetilammina", kb: 7.4e-4, conj: "(CH₃)₂NH₂⁺" },
+        { id: "C6H5NH2", formula: "C₆H₅NH₂", html: "C<sub>6</sub>H<sub>5</sub>NH<sub>2</sub>", name: "Anilina", kb: 4.0e-10, conj: "C₆H₅NH₃⁺" },
+      ];
+
+      const SALTS = {
+        acida: [
+          { id: "NH4Cl", formula: "NH₄Cl", html: "NH<sub>4</sub>Cl", name: "Cloruro di ammonio", cation: "NH₄⁺", anion: "Cl⁻", spectator: "Cl⁻ (da HCl forte)", active: "NH₄⁺", parentName: "NH₃", kb: 1.8e-5, mult: 1, eq: "NH₄⁺ + H₂O ⇌ NH₃ + H₃O⁺" },
+          { id: "NH4NO3", formula: "NH₄NO₃", html: "NH<sub>4</sub>NO<sub>3</sub>", name: "Nitrato di ammonio", cation: "NH₄⁺", anion: "NO₃⁻", spectator: "NO₃⁻ (da HNO₃ forte)", active: "NH₄⁺", parentName: "NH₃", kb: 1.8e-5, mult: 1, eq: "NH₄⁺ + H₂O ⇌ NH₃ + H₃O⁺" },
+          { id: "(NH4)2SO4", formula: "(NH₄)₂SO₄", html: "(NH<sub>4</sub>)<sub>2</sub>SO<sub>4</sub>", name: "Solfato di ammonio (2 NH₄⁺)", cation: "2 NH₄⁺", anion: "SO₄²⁻", spectator: "SO₄²⁻ (base debolissima)", active: "NH₄⁺", parentName: "NH₃", kb: 1.8e-5, mult: 2, eq: "NH₄⁺ + H₂O ⇌ NH₃ + H₃O⁺" },
+          { id: "CH3NH3Cl", formula: "CH₃NH₃Cl", html: "CH<sub>3</sub>NH<sub>3</sub>Cl", name: "Cloruro di metilammonio", cation: "CH₃NH₃⁺", anion: "Cl⁻", spectator: "Cl⁻ (da HCl forte)", active: "CH₃NH₃⁺", parentName: "CH₃NH₂", kb: 4.4e-4, mult: 1, eq: "CH₃NH₃⁺ + H₂O ⇌ CH₃NH₂ + H₃O⁺" },
+          { id: "C2H5NH3Cl", formula: "C₂H₅NH₃Cl", html: "C<sub>2</sub>H<sub>5</sub>NH<sub>3</sub>Cl", name: "Cloruro di etilammonio", cation: "C₂H₅NH₃⁺", anion: "Cl⁻", spectator: "Cl⁻ (da HCl forte)", active: "C₂H₅NH₃⁺", parentName: "C₂H₅NH₂", kb: 4.3e-4, mult: 1, eq: "C₂H₅NH₃⁺ + H₂O ⇌ C₂H₅NH₂ + H₃O⁺" },
+          { id: "C6H5NH3Cl", formula: "C₆H₅NH₃Cl", html: "C<sub>6</sub>H<sub>5</sub>NH<sub>3</sub>Cl", name: "Cloruro di anilinio", cation: "C₆H₅NH₃⁺", anion: "Cl⁻", spectator: "Cl⁻ (da HCl forte)", active: "C₆H₅NH₃⁺", parentName: "C₆H₅NH₂", kb: 4.0e-10, mult: 1, eq: "C₆H₅NH₃⁺ + H₂O ⇌ C₆H₅NH₂ + H₃O⁺" },
+        ],
+        basica: [
+          { id: "CH3COONa", formula: "CH₃COONa", html: "CH<sub>3</sub>COONa", name: "Acetato di sodio", cation: "Na⁺", anion: "CH₃COO⁻", spectator: "Na⁺ (da NaOH forte)", active: "CH₃COO⁻", parentName: "CH₃COOH", ka: 1.8e-5, mult: 1, eq: "CH₃COO⁻ + H₂O ⇌ CH₃COOH + OH⁻" },
+          { id: "HCOONa", formula: "HCOONa", html: "HCOONa", name: "Formiato di sodio", cation: "Na⁺", anion: "HCOO⁻", spectator: "Na⁺ (da NaOH forte)", active: "HCOO⁻", parentName: "HCOOH", ka: 1.8e-4, mult: 1, eq: "HCOO⁻ + H₂O ⇌ HCOOH + OH⁻" },
+          { id: "NaF", formula: "NaF", html: "NaF", name: "Fluoruro di sodio", cation: "Na⁺", anion: "F⁻", spectator: "Na⁺ (da NaOH forte)", active: "F⁻", parentName: "HF", ka: 7.2e-4, mult: 1, eq: "F⁻ + H₂O ⇌ HF + OH⁻" },
+          { id: "KCN", formula: "KCN", html: "KCN", name: "Cianuro di potassio", cation: "K⁺", anion: "CN⁻", spectator: "K⁺ (da KOH forte)", active: "CN⁻", parentName: "HCN", ka: 6.2e-10, mult: 1, eq: "CN⁻ + H₂O ⇌ HCN + OH⁻" },
+          { id: "NaClO", formula: "NaClO", html: "NaClO", name: "Ipoclorito di sodio (candeggina)", cation: "Na⁺", anion: "ClO⁻", spectator: "Na⁺ (da NaOH forte)", active: "ClO⁻", parentName: "HClO", ka: 3.5e-8, mult: 1, eq: "ClO⁻ + H₂O ⇌ HClO + OH⁻" },
+          { id: "NaNO2", formula: "NaNO₂", html: "NaNO<sub>2</sub>", name: "Nitrito di sodio", cation: "Na⁺", anion: "NO₂⁻", spectator: "Na⁺ (da NaOH forte)", active: "NO₂⁻", parentName: "HNO₂", ka: 4.5e-4, mult: 1, eq: "NO₂⁻ + H₂O ⇌ HNO₂ + OH⁻" },
+          { id: "C6H5COONa", formula: "C₆H₅COONa", html: "C<sub>6</sub>H<sub>5</sub>COONa", name: "Benzoato di sodio", cation: "Na⁺", anion: "C₆H₅COO⁻", spectator: "Na⁺ (da NaOH forte)", active: "C₆H₅COO⁻", parentName: "C₆H₅COOH", ka: 6.3e-5, mult: 1, eq: "C₆H₅COO⁻ + H₂O ⇌ C₆H₅COOH + OH⁻" },
+          { id: "Na2CO3", formula: "Na₂CO₃", html: "Na<sub>2</sub>CO<sub>3</sub>", name: "Carbonato di sodio (1° idrolisi, Kₐ₂)", cation: "2 Na⁺", anion: "CO₃²⁻", spectator: "Na⁺ (da NaOH forte)", active: "CO₃²⁻", parentName: "HCO₃⁻ (Kₐ₂)", ka: 4.8e-11, mult: 1, eq: "CO₃²⁻ + H₂O ⇌ HCO₃⁻ + OH⁻" },
+        ],
+        neutra: [
+          { id: "NaCl", formula: "NaCl", html: "NaCl", name: "Cloruro di sodio", cation: "Na⁺", anion: "Cl⁻", origin: "NaOH (base forte) + HCl (acido forte)" },
+          { id: "KCl", formula: "KCl", html: "KCl", name: "Cloruro di potassio", cation: "K⁺", anion: "Cl⁻", origin: "KOH (base forte) + HCl (acido forte)" },
+          { id: "KNO3", formula: "KNO₃", html: "KNO<sub>3</sub>", name: "Nitrato di potassio", cation: "K⁺", anion: "NO₃⁻", origin: "KOH (base forte) + HNO₃ (acido forte)" },
+          { id: "NaBr", formula: "NaBr", html: "NaBr", name: "Bromuro di sodio", cation: "Na⁺", anion: "Br⁻", origin: "NaOH (base forte) + HBr (acido forte)" },
+          { id: "NaClO4", formula: "NaClO₄", html: "NaClO<sub>4</sub>", name: "Perclorato di sodio", cation: "Na⁺", anion: "ClO₄⁻", origin: "NaOH (base forte) + HClO₄ (acido forte)" },
+          { id: "CaCl2", formula: "CaCl₂", html: "CaCl<sub>2</sub>", name: "Cloruro di calcio", cation: "Ca²⁺", anion: "2 Cl⁻", origin: "Ca(OH)₂ (base forte) + HCl (acido forte)" },
+          { id: "Ba(NO3)2", formula: "Ba(NO₃)₂", html: "Ba(NO<sub>3</sub>)<sub>2</sub>", name: "Nitrato di bario", cation: "Ba²⁺", anion: "2 NO₃⁻", origin: "Ba(OH)₂ (base forte) + HNO₃ (acido forte)" },
+        ]
+      };
+
+      const BUFFERS = [
+        { id: "ac_acetico", type: "acid", name: "Acido acetico / Acetato di sodio (CH₃COOH / CH₃COONa)", sp1: "CH₃COOH", sp2: "CH₃COO⁻", ka: 1.8e-5, pka: 4.7447, note: "Tampone acido classico di laboratorio." },
+        { id: "ac_formico", type: "acid", name: "Acido formico / Formiato di sodio (HCOOH / HCOONa)", sp1: "HCOOH", sp2: "HCOO⁻", ka: 1.8e-4, pka: 3.7447, note: "Tampone acido intorno a pH 3,7." },
+        { id: "hf_naf", type: "acid", name: "Acido fluoridrico / Fluoruro di sodio (HF / NaF)", sp1: "HF", sp2: "F⁻", ka: 7.2e-4, pka: 3.1427, note: "Tampone acido intorno a pH 3,1." },
+        { id: "hclo_naclo", type: "acid", name: "Acido ipocloroso / Ipoclorito di sodio (HClO / NaClO)", sp1: "HClO", sp2: "ClO⁻", ka: 3.5e-8, pka: 7.4559, note: "Tampone neutro/debolmente basico (pKₐ ≈ 7,46)." },
+        { id: "sangue", type: "acid", name: "🩺 Tampone Sangue: Acido carbonico / Bicarbonato (H₂CO₃ / HCO₃⁻ a 37 °C)", sp1: "H₂CO₃ (CO₂ disciolta)", sp2: "HCO₃⁻", ka: 7.943e-7, pka: 6.10, note: "Tampone principale del plasma ematico: con [HCO₃⁻]/[H₂CO₃] = 20:1 mantiene pH = 7,40." },
+        { id: "fosfato", type: "acid", name: "🩺 Tampone Fosfato: Diidrogenofosfato / Idrogenofosfato (H₂PO₄⁻ / HPO₄²⁻)", sp1: "H₂PO₄⁻", sp2: "HPO₄²⁻", ka: 6.2e-8, pka: 7.2076, note: "Principale tampone intracellulare e urinario (pKₐ₂ = 7,21)." },
+        { id: "nh3_nh4", type: "base", name: "Ammoniaca / Cloruro di ammonio (NH₃ / NH₄Cl)", sp1: "NH₃", sp2: "NH₄⁺", kb: 1.8e-5, pkb: 4.7447, pka: 9.2553, note: "Tampone basico classico intorno a pH 9,26." },
+        { id: "etilammina", type: "base", name: "Etilammina / Cloruro di etilammonio (C₂H₅NH₂ / C₂H₅NH₃Cl)", sp1: "C₂H₅NH₂", sp2: "C₂H₅NH₃⁺", kb: 4.3e-4, pkb: 3.3665, pka: 10.6335, note: "Tampone basico intorno a pH 10,63." },
+      ];
+
+      // ==================== MATH SOLVERS ====================
+      function solveWeakQuadratic(K, C) {
+        // x^2 + K*x - K*C = 0
+        const xExact = (-K + Math.sqrt(K * K + 4 * K * C)) / 2;
+        const xApprox = Math.sqrt(K * C);
+        const alphaPct = (xExact / C) * 100;
+        return { xExact, xApprox, alphaPct, approxValid: alphaPct <= 5.0 };
+      }
+
+      function solveStrongDilute(C) {
+        // (x + C) * x = KW  => x^2 + C*x - KW = 0 => total = C + x = (C + sqrt(C^2 + 4*KW))/2
+        const total = (C + Math.sqrt(C * C + 4 * KW)) / 2;
+        const xWater = total - C;
+        return { total, xWater };
+      }
+
+      // ==================== TAB NAVIGATION ====================
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+          document.getElementById("view-" + btn.dataset.tab).classList.add("active");
+        });
+      });
+
+      // ==================== TAB 1: PARTE 1 ====================
+      function populateP1Species() {
+        const cat = document.getElementById("p1Category").value;
+        const sel = document.getElementById("p1Species");
+        let list = [];
+        if (cat === "acido_forte") list = STRONG_ACIDS;
+        else if (cat === "base_forte") list = STRONG_BASES;
+        else if (cat === "acido_debole") list = WEAK_ACIDS;
+        else list = WEAK_BASES;
+
+        sel.innerHTML = list.map((sp, i) => {
+          const extra = sp.ka ? ` (Kₐ = ${fmtSciText(sp.ka)})` : (sp.kb ? ` (K_b = ${fmtSciText(sp.kb)})` : "");
+          return `<option value="${sp.id}">${sp.formula} — ${sp.name}${extra}</option>`;
+        }).join("");
+        renderPart1();
+      }
+
+      function renderPart1() {
+        const cat = document.getElementById("p1Category").value;
+        const spId = document.getElementById("p1Species").value;
+        const C = parseFloat(document.getElementById("p1Conc").value);
+        const stage = document.getElementById("p1Stage");
+        if (!isFinite(C) || C <= 0) {
+          stage.innerHTML = `<div class="alert-box alert-red">Inserisci una concentrazione molare C &gt; 0.</div>`;
+          return;
+        }
+
+        let h3o = 1e-7, oh = 1e-7, ph = 7, poh = 7, alphaStr = "100%", stepsHtml = "", noteHtml = "", eqHtml = "";
+
+        if (cat === "acido_forte") {
+          const sp = STRONG_ACIDS.find(x => x.id === spId) || STRONG_ACIDS[0];
+          if (sp.id === "H2SO4") {
+            // 1st dissociation complete (C), 2nd dissociation Ka2 = 1.2e-2: (C + y)*y / (C - y) = Ka2
+            // y^2 + (C + Ka2)*y - Ka2*C = 0
+            const b = C + sp.ka2;
+            const y = (-b + Math.sqrt(b * b + 4 * sp.ka2 * C)) / 2;
+            const hFromAcid = C + y;
+            h3o = hFromAcid <= 1e-6 ? solveStrongDilute(hFromAcid).total : hFromAcid;
+            oh = KW / h3o;
+            ph = -Math.log10(h3o); poh = 14 - ph;
+            eqHtml = `H<sub>2</sub>SO<sub>4</sub> → H<sup>+</sup> + HSO<sub>4</sub><sup>−</sup> (completa) &nbsp;•&nbsp; HSO<sub>4</sub><sup>−</sup> ⇌ H<sup>+</sup> + SO<sub>4</sub><sup>2−</sup> (K<sub>a2</sub> = 1,2×10<sup>−2</sup>)`;
+            stepsHtml = `1° protone dissociato al 100% (${fmtSci(C)} M) + 2° protone dall'equilibrio di HSO<sub>4</sub><sup>−</sup> (y = ${fmtSci(y)} M) → [H<sub>3</sub>O<sup>+</sup>] = ${fmtSci(h3o)} M → <strong>pH = ${fmtNum(ph)}</strong>, <strong>pOH = ${fmtNum(poh)}</strong>.`;
+          } else {
+            const isDilute = C <= 1e-6;
+            if (isDilute) {
+              const dil = solveStrongDilute(C);
+              h3o = dil.total;
+              oh = KW / h3o;
+              ph = -Math.log10(h3o); poh = 14 - ph;
+              eqHtml = `${sp.html} + H<sub>2</sub>O → H<sub>3</sub>O<sup>+</sup> + ${sp.conj} &nbsp;+&nbsp; 2 H<sub>2</sub>O ⇌ H<sub>3</sub>O<sup>+</sup> + OH<sup>−</sup>`;
+              stepsHtml = `<strong>Soluzione molto diluita (C ≤ 10<sup>−6</sup> M):</strong> non si può trascurare l'autoionizzazione dell'acqua! Risolviamo K<sub>w</sub> = (x + C)·x → x = ${fmtSci(dil.xWater)} M.<br/>[H<sub>3</sub>O<sup>+</sup>] = C + x = ${fmtSci(h3o)} M → <strong>pH = ${fmtNum(ph)}</strong> (non ${fmtNum(-Math.log10(C))}!).`;
+              noteHtml = `<div class="alert-box alert-amber">⚡ <strong>Attenzione alla trappola d'esame:</strong> applicando ingenuamente pH = −log(${fmtSci(C)}) si otterrebbe ${fmtNum(-Math.log10(C))} (basico!), impossibile per un acido in acqua. Includendo il contributo dell'acqua il pH resta &lt; 7 (<strong>${fmtNum(ph)}</strong>).</div>`;
+            } else {
+              h3o = C;
+              oh = KW / h3o;
+              ph = -Math.log10(h3o); poh = 14 - ph;
+              eqHtml = `${sp.html} + H<sub>2</sub>O → H<sub>3</sub>O<sup>+</sup> + ${sp.conj}`;
+              stepsHtml = `Essendo <strong>${sp.name}</strong> un acido forte monoprotico, si dissocia completamente:<br/>[H<sub>3</sub>O<sup>+</sup>] = C<sub>a</sub> = ${fmtSci(h3o)} M → <strong>pH = −log(${fmtSci(h3o)}) = ${fmtNum(ph)}</strong> → <strong>pOH = 14,00 − ${fmtNum(ph)} = ${fmtNum(poh)}</strong>.`;
+            }
+          }
+        } else if (cat === "base_forte") {
+          const sp = STRONG_BASES.find(x => x.id === spId) || STRONG_BASES[0];
+          const cOh = sp.nOH * C;
+          const isDilute = cOh <= 1e-6;
+          if (isDilute) {
+            const dil = solveStrongDilute(cOh);
+            oh = dil.total;
+            h3o = KW / oh;
+            poh = -Math.log10(oh); ph = 14 - poh;
+            eqHtml = `${sp.html} → Catione + ${sp.nOH > 1 ? sp.nOH + " " : ""}OH<sup>−</sup> &nbsp;+&nbsp; 2 H<sub>2</sub>O ⇌ H<sub>3</sub>O<sup>+</sup> + OH<sup>−</sup>`;
+            stepsHtml = `<strong>Base forte molto diluita:</strong> includendo l'autoionizzazione dell'acqua K<sub>w</sub> = (x + C<sub>OH</sub>)·x si ottiene [OH<sup>−</sup>] = ${fmtSci(oh)} M → pOH = ${fmtNum(poh)} → <strong>pH = ${fmtNum(ph)}</strong>.`;
+            noteHtml = `<div class="alert-box alert-amber">⚡ <strong>Attenzione alla trappola d'esame:</strong> una base forte diluita a ${fmtSci(cOh)} M non può dare pH &lt; 7! Con il contributo di H<sub>2</sub>O il pH è <strong>${fmtNum(ph)}</strong> (leggermente basico).</div>`;
+          } else {
+            oh = cOh;
+            h3o = KW / oh;
+            poh = -Math.log10(oh); ph = 14 - poh;
+            eqHtml = `${sp.html} → Catione + ${sp.nOH > 1 ? sp.nOH + " " : ""}OH<sup>−</sup>`;
+            stepsHtml = `Base forte con ${sp.nOH} ioni OH<sup>−</sup> per unità formula: [OH<sup>−</sup>] = ${sp.nOH} × ${fmtSci(C)} = ${fmtSci(oh)} M.<br/><strong>pOH = −log(${fmtSci(oh)}) = ${fmtNum(poh)}</strong> → <strong>pH = 14,00 − ${fmtNum(poh)} = ${fmtNum(ph)}</strong>.`;
+          }
+        } else if (cat === "acido_debole") {
+          const sp = WEAK_ACIDS.find(x => x.id === spId) || WEAK_ACIDS[0];
+          const res = solveWeakQuadratic(sp.ka, C);
+          h3o = res.xExact < 1e-6 ? Math.max(res.xExact, solveStrongDilute(res.xExact).total) : res.xExact;
+          oh = KW / h3o;
+          ph = -Math.log10(h3o); poh = 14 - ph;
+          const phApprox = -Math.log10(res.xApprox);
+          alphaStr = fmtNum(res.alphaPct, 2) + "%";
+          eqHtml = `${sp.html} + H<sub>2</sub>O ⇌ H<sub>3</sub>O<sup>+</sup> + ${sp.conj} &nbsp;&nbsp;(K<sub>a</sub> = ${fmtSci(sp.ka)}, pK<sub>a</sub> = ${fmtNum(-Math.log10(sp.ka))})`;
+          stepsHtml = `
+            <strong>1. Formula approssimata:</strong> [H<sub>3</sub>O<sup>+</sup>] ≈ √(K<sub>a</sub>·C<sub>a</sub>) = √(${fmtSci(sp.ka)} × ${fmtNum(C, 4)}) = ${fmtSci(res.xApprox)} M → pH<sub>approx</sub> = <strong>${fmtNum(phApprox)}</strong>.<br/>
+            <strong>2. Verifica regola del 5% (grado di dissociazione α):</strong> α = [H<sub>3</sub>O<sup>+</sup>]/C<sub>a</sub> = <strong>${alphaStr}</strong> ${res.approxValid ? "(≤ 5%: approssimazione valida!)" : "(<strong>&gt; 5%: occorre l'equazione quadratica esatta!</strong>)"}.<br/>
+            <strong>3. Soluzione esatta:</strong> x² + K<sub>a</sub>x − K<sub>a</sub>C<sub>a</sub> = 0 → [H<sub>3</sub>O<sup>+</sup>] = ${fmtSci(h3o)} M → <strong>pH = ${fmtNum(ph)}</strong>, <strong>pOH = ${fmtNum(poh)}</strong>.
+          `;
+          if (!res.approxValid) {
+            noteHtml = `<div class="alert-box alert-amber">📐 Poiché α = ${alphaStr} supera il 5%, il calcolo approssimato darebbe pH = ${fmtNum(phApprox)} anziché il valore esatto <strong>pH = ${fmtNum(ph)}</strong>.</div>`;
+          }
+        } else {
+          const sp = WEAK_BASES.find(x => x.id === spId) || WEAK_BASES[0];
+          const res = solveWeakQuadratic(sp.kb, C);
+          oh = res.xExact < 1e-6 ? Math.max(res.xExact, solveStrongDilute(res.xExact).total) : res.xExact;
+          h3o = KW / oh;
+          poh = -Math.log10(oh); ph = 14 - poh;
+          const pohApprox = -Math.log10(res.xApprox);
+          alphaStr = fmtNum(res.alphaPct, 2) + "%";
+          eqHtml = `${sp.html} + H<sub>2</sub>O ⇌ ${sp.conj} + OH<sup>−</sup> &nbsp;&nbsp;(K<sub>b</sub> = ${fmtSci(sp.kb)}, pK<sub>b</sub> = ${fmtNum(-Math.log10(sp.kb))})`;
+          stepsHtml = `
+            <strong>1. Formula approssimata:</strong> [OH<sup>−</sup>] ≈ √(K<sub>b</sub>·C<sub>b</sub>) = √(${fmtSci(sp.kb)} × ${fmtNum(C, 4)}) = ${fmtSci(res.xApprox)} M → pOH<sub>approx</sub> = ${fmtNum(pohApprox)} (pH<sub>approx</sub> = ${fmtNum(14 - pohApprox)}).<br/>
+            <strong>2. Verifica regola del 5%:</strong> α = <strong>${alphaStr}</strong> ${res.approxValid ? "(≤ 5%: approssimazione valida!)" : "(<strong>&gt; 5%: usata equazione quadratica esatta</strong>)"}.<br/>
+            <strong>3. Risultato finale:</strong> [OH<sup>−</sup>] = ${fmtSci(oh)} M → <strong>pOH = ${fmtNum(poh)}</strong> → <strong>pH = 14,00 − ${fmtNum(poh)} = ${fmtNum(ph)}</strong>.
+          `;
+        }
+
+        const badge = phColorClass(ph);
+        stage.innerHTML = `
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem;">
+            <div class="chem-eq">${eqHtml}</div>
+            <span class="tag ${badge.cls}">${badge.lbl}</span>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-box"><div class="kpi-lbl">pH</div><div class="kpi-val" style="color:${ph < 6.95 ? "var(--acid)" : (ph > 7.05 ? "var(--base)" : "var(--neutral)")};">${fmtNum(ph)}</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">pOH</div><div class="kpi-val">${fmtNum(poh)}</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">[H₃O⁺] (M)</div><div class="kpi-val" style="font-size:1.05rem;">${fmtSci(h3o)}</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">[OH⁻] (M)</div><div class="kpi-val" style="font-size:1.05rem;">${fmtSci(oh)}</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">Dissociazione α</div><div class="kpi-val" style="font-size:1.08rem;">${alphaStr}</div></div>
+          </div>
+          ${renderPhScale(ph)}
+          <div class="step-box"><strong>Svolgimento passo-passo:</strong><br/>${stepsHtml}</div>
+          ${noteHtml}
+        `;
+      }
+
+      document.getElementById("p1Category").addEventListener("change", populateP1Species);
+      document.getElementById("p1Species").addEventListener("change", renderPart1);
+      document.getElementById("p1Conc").addEventListener("input", renderPart1);
+      document.querySelectorAll("[data-p1]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const [cat, spId, conc] = btn.dataset.p1.split("|");
+          document.getElementById("p1Category").value = cat;
+          populateP1Species();
+          document.getElementById("p1Species").value = spId;
+          document.getElementById("p1Conc").value = conc;
+          renderPart1();
+        });
+      });
+
+      // ==================== TAB 2: PARTE 2 — IDROLISI SALINA ====================
+      function populateP2Salts() {
+        const type = document.getElementById("p2Type").value;
+        const sel = document.getElementById("p2Salt");
+        sel.innerHTML = SALTS[type].map(s => `<option value="${s.id}">${s.formula} — ${s.name}</option>`).join("");
+        renderPart2();
+      }
+
+      function renderPart2() {
+        const type = document.getElementById("p2Type").value;
+        const saltId = document.getElementById("p2Salt").value;
+        const Cs = parseFloat(document.getElementById("p2Conc").value);
+        const stage = document.getElementById("p2Stage");
+        if (!isFinite(Cs) || Cs <= 0) {
+          stage.innerHTML = `<div class="alert-box alert-red">Inserisci una concentrazione molare C<sub>s</sub> &gt; 0.</div>`;
+          return;
+        }
+
+        const salt = SALTS[type].find(s => s.id === saltId) || SALTS[type][0];
+        let ph = 7.0, poh = 7.0, h3o = 1e-7, oh = 1e-7, kiStr = "Nessuna", alphaStr = "0%", stepsHtml = "", eqHtml = "";
+
+        if (type === "neutra") {
+          eqHtml = `${salt.html} → ${salt.cation} + ${salt.anion} &nbsp;(nessuna reazione con H<sub>2</sub>O)`;
+          stepsHtml = `
+            <strong>Origine del sale:</strong> ${salt.origin}.<br/>
+            Sia il catione (<strong>${salt.cation}</strong>) sia l'anione (<strong>${salt.anion}</strong>) sono coniugati di elettroliti forti, quindi sono <em>ioni spettatori</em> con tendenza nulla a reagire con l'acqua.<br/>
+            L'unico equilibrio presente è l'autoionizzazione dell'acqua: [H<sub>3</sub>O<sup>+</sup>] = [OH<sup>−</sup>] = 1,00 × 10<sup>−7</sup> M → <strong>pH = 7,00</strong> (soluzione neutra).
+          `;
+        } else if (type === "acida") {
+          const cIon = Cs * (salt.mult || 1);
+          const Ki = KW / salt.kb;
+          const res = solveWeakQuadratic(Ki, cIon);
+          h3o = res.xExact;
+          oh = KW / h3o;
+          ph = -Math.log10(h3o); poh = 14 - ph;
+          kiStr = fmtSci(Ki);
+          alphaStr = fmtNum(res.alphaPct, 3) + "%";
+          eqHtml = `${salt.html} → ${salt.cation} + ${salt.anion} &nbsp;⇒&nbsp; ${salt.eq}`;
+          stepsHtml = `
+            <strong>1. Dissociazione completa del sale:</strong> [${salt.active}] = ${salt.mult > 1 ? salt.mult + " × " : ""}${fmtNum(Cs, 4)} = <strong>${fmtNum(cIon, 4)} M</strong>. Lo ione ${salt.spectator} è spettatore.<br/>
+            <strong>2. Costante di idrolisi acida K<sub>i</sub> (= K<sub>a</sub> di ${salt.active}):</strong> K<sub>i</sub> = K<sub>w</sub> / K<sub>b</sub>(${salt.parentName}) = 10<sup>−14</sup> / ${fmtSci(salt.kb)} = <strong>${kiStr}</strong>.<br/>
+            <strong>3. Calcolo [H<sub>3</sub>O<sup>+</sup>] e pH:</strong> [H<sub>3</sub>O<sup>+</sup>] = √(K<sub>i</sub> · [${salt.active}]) = ${fmtSci(h3o)} M → <strong>pH = ${fmtNum(ph)}</strong> (&lt; 7, soluzione acida), pOH = ${fmtNum(poh)}.
+          `;
+        } else {
+          const cIon = Cs * (salt.mult || 1);
+          const Ki = KW / salt.ka;
+          const res = solveWeakQuadratic(Ki, cIon);
+          oh = res.xExact;
+          h3o = KW / oh;
+          poh = -Math.log10(oh); ph = 14 - poh;
+          kiStr = fmtSci(Ki);
+          alphaStr = fmtNum(res.alphaPct, 3) + "%";
+          eqHtml = `${salt.html} → ${salt.cation} + ${salt.anion} &nbsp;⇒&nbsp; ${salt.eq}`;
+          stepsHtml = `
+            <strong>1. Dissociazione completa del sale:</strong> [${salt.active}] = <strong>${fmtNum(cIon, 4)} M</strong>. Lo ione ${salt.spectator} è spettatore.<br/>
+            <strong>2. Costante di idrolisi basica K<sub>i</sub> (= K<sub>b</sub> di ${salt.active}):</strong> K<sub>i</sub> = K<sub>w</sub> / K<sub>a</sub>(${salt.parentName}) = 10<sup>−14</sup> / ${fmtSci(salt.ka)} = <strong>${kiStr}</strong>.<br/>
+            <strong>3. Calcolo [OH<sup>−</sup>] e pH:</strong> [OH<sup>−</sup>] = √(K<sub>i</sub> · [${salt.active}]) = ${fmtSci(oh)} M → pOH = ${fmtNum(poh)} → <strong>pH = 14,00 − ${fmtNum(poh)} = ${fmtNum(ph)}</strong> (&gt; 7, soluzione basica).
+          `;
+        }
+
+        const badge = phColorClass(ph);
+        stage.innerHTML = `
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem;">
+            <div class="chem-eq">${eqHtml}</div>
+            <span class="tag ${badge.cls}">Idrolisi ${type.charAt(0).toUpperCase() + type.slice(1)} — ${badge.lbl}</span>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-box"><div class="kpi-lbl">pH Finale</div><div class="kpi-val" style="color:${ph < 6.95 ? "var(--acid)" : (ph > 7.05 ? "var(--base)" : "var(--neutral)")};">${fmtNum(ph)}</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">pOH</div><div class="kpi-val">${fmtNum(poh)}</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">Costante Kᵢ</div><div class="kpi-val" style="font-size:1.05rem;">${kiStr}</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">${type === "basica" ? "[OH⁻] (M)" : "[H₃O⁺] (M)"}</div><div class="kpi-val" style="font-size:1.05rem;">${fmtSci(type === "basica" ? oh : h3o)}</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">Grado idrolisi αᵢ</div><div class="kpi-val" style="font-size:1.05rem;">${alphaStr}</div></div>
+          </div>
+          ${renderPhScale(ph)}
+          <div class="step-box"><strong>Svolgimento passo-passo:</strong><br/>${stepsHtml}</div>
+        `;
+      }
+
+      document.getElementById("p2Type").addEventListener("change", populateP2Salts);
+      document.getElementById("p2Salt").addEventListener("change", renderPart2);
+      document.getElementById("p2Conc").addEventListener("input", renderPart2);
+      document.querySelectorAll("[data-p2]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const [type, saltId, conc] = btn.dataset.p2.split("|");
+          document.getElementById("p2Type").value = type;
+          populateP2Salts();
+          document.getElementById("p2Salt").value = saltId;
+          document.getElementById("p2Conc").value = conc;
+          renderPart2();
+        });
+      });
+
+      // ==================== TAB 3: PARTE 3 — SOLUZIONI TAMPONE ====================
+      function populateP3Systems() {
+        const sel = document.getElementById("p3System");
+        sel.innerHTML = BUFFERS.map(b => `<option value="${b.id}">${b.name}</option>`).join("");
+        renderPart3();
+      }
+
+      function renderPart3() {
+        const sysId = document.getElementById("p3System").value;
+        const buf = BUFFERS.find(b => b.id === sysId) || BUFFERS[0];
+        const c1Lbl = document.getElementById("p3C1Label");
+        const c2Lbl = document.getElementById("p3C2Label");
+        if (buf.type === "acid") {
+          c1Lbl.textContent = `Conc. Acido [${buf.sp1}] (M)`;
+          c2Lbl.textContent = `Conc. Base coniugata [${buf.sp2}] (M)`;
+        } else {
+          c1Lbl.textContent = `Conc. Base [${buf.sp1}] (M)`;
+          c2Lbl.textContent = `Conc. Acido coniugato [${buf.sp2}] (M)`;
+        }
+
+        const c1 = parseFloat(document.getElementById("p3C1").value);
+        const c2 = parseFloat(document.getElementById("p3C2").value);
+        const vol = parseFloat(document.getElementById("p3Vol").value);
+        const addType = document.getElementById("p3AddType").value;
+        const addMmol = parseFloat(document.getElementById("p3AddMmol").value) || 0;
+        const stage = document.getElementById("p3Stage");
+
+        if (!isFinite(c1) || c1 <= 0 || !isFinite(c2) || c2 <= 0 || !isFinite(vol) || vol <= 0) {
+          stage.innerHTML = `<div class="alert-box alert-red">Inserisci concentrazioni e volume positivi (&gt; 0).</div>`;
+          return;
+        }
+
+        // Initial pH via Henderson-Hasselbalch
+        const n1Init = c1 * vol * 1000; // mmol
+        const n2Init = c2 * vol * 1000; // mmol
+        let phInit = 7;
+        if (buf.type === "acid") {
+          phInit = buf.pka + Math.log10(c2 / c1);
+        } else {
+          const pohInit = buf.pkb + Math.log10(c2 / c1);
+          phInit = 14 - pohInit;
+        }
+
+        let phFinal = phInit;
+        let n1Fin = n1Init, n2Fin = n2Init;
+        let brokenMsg = "";
+        let waterCompareHtml = "";
+        let perturbSteps = "";
+
+        if (addType !== "none" && addMmol > 0) {
+          if (buf.type === "acid") {
+            if (addType === "HCl") {
+              n1Fin = n1Init + addMmol;
+              n2Fin = n2Init - addMmol;
+              if (n2Fin <= 0) {
+                const excessH = (-n2Fin / 1000) / vol;
+                phFinal = excessH > 1e-6 ? -Math.log10(excessH) : 4.0;
+                brokenMsg = `⚠️ <strong>Potere tamponante superato!</strong> Tutta la base coniugata (${fmtNum(n2Init, 1)} mmol di ${buf.sp2}) è stata consumata dall'acido forte aggiunto (${fmtNum(addMmol, 1)} mmol).`;
+              } else {
+                phFinal = buf.pka + Math.log10(n2Fin / n1Fin);
+              }
+              perturbSteps = `Aggiunta di <strong>${fmtNum(addMmol, 1)} mmol di HCl</strong>: ${buf.sp2} + H⁺ → ${buf.sp1}.<br/>Moli finali: n(${buf.sp1}) = ${fmtNum(n1Init, 1)} + ${fmtNum(addMmol, 1)} = <strong>${fmtNum(n1Fin, 1)} mmol</strong>; n(${buf.sp2}) = ${fmtNum(n2Init, 1)} − ${fmtNum(addMmol, 1)} = <strong>${fmtNum(Math.max(0, n2Fin), 1)} mmol</strong>.`;
+            } else {
+              n1Fin = n1Init - addMmol;
+              n2Fin = n2Init + addMmol;
+              if (n1Fin <= 0) {
+                const excessOH = (-n1Fin / 1000) / vol;
+                phFinal = excessOH > 1e-6 ? 14 + Math.log10(excessOH) : 10.0;
+                brokenMsg = `⚠️ <strong>Potere tamponante superato!</strong> Tutto l'acido debole (${fmtNum(n1Init, 1)} mmol di ${buf.sp1}) è stato neutralizzato dalla base forte aggiunta.`;
+              } else {
+                phFinal = buf.pka + Math.log10(n2Fin / n1Fin);
+              }
+              perturbSteps = `Aggiunta di <strong>${fmtNum(addMmol, 1)} mmol di NaOH</strong>: ${buf.sp1} + OH⁻ → ${buf.sp2} + H₂O.<br/>Moli finali: n(${buf.sp1}) = ${fmtNum(n1Init, 1)} − ${fmtNum(addMmol, 1)} = <strong>${fmtNum(Math.max(0, n1Fin), 1)} mmol</strong>; n(${buf.sp2}) = ${fmtNum(n2Init, 1)} + ${fmtNum(addMmol, 1)} = <strong>${fmtNum(n2Fin, 1)} mmol</strong>.`;
+            }
+          } else {
+            // Basic buffer: sp1 = B, sp2 = BH+
+            if (addType === "HCl") {
+              n1Fin = n1Init - addMmol;
+              n2Fin = n2Init + addMmol;
+              if (n1Fin <= 0) {
+                const excessH = (-n1Fin / 1000) / vol;
+                phFinal = excessH > 1e-6 ? -Math.log10(excessH) : 4.0;
+                brokenMsg = `⚠️ <strong>Potere tamponante superato!</strong> Tutta la base debole (${fmtNum(n1Init, 1)} mmol di ${buf.sp1}) è stata consumata.`;
+              } else {
+                phFinal = 14 - (buf.pkb + Math.log10(n2Fin / n1Fin));
+              }
+              perturbSteps = `Aggiunta di <strong>${fmtNum(addMmol, 1)} mmol di HCl</strong>: ${buf.sp1} + H⁺ → ${buf.sp2}.<br/>Moli finali: n(${buf.sp1}) = <strong>${fmtNum(Math.max(0, n1Fin), 1)} mmol</strong>; n(${buf.sp2}) = <strong>${fmtNum(n2Fin, 1)} mmol</strong>.`;
+            } else {
+              n1Fin = n1Init + addMmol;
+              n2Fin = n2Init - addMmol;
+              if (n2Fin <= 0) {
+                const excessOH = (-n2Fin / 1000) / vol;
+                phFinal = excessOH > 1e-6 ? 14 + Math.log10(excessOH) : 10.0;
+                brokenMsg = `⚠️ <strong>Potere tamponante superato!</strong> Tutto l'acido coniugato (${fmtNum(n2Init, 1)} mmol di ${buf.sp2}) è stato consumato.`;
+              } else {
+                phFinal = 14 - (buf.pkb + Math.log10(n2Fin / n1Fin));
+              }
+              perturbSteps = `Aggiunta di <strong>${fmtNum(addMmol, 1)} mmol di NaOH</strong>: ${buf.sp2} + OH⁻ → ${buf.sp1} + H₂O.<br/>Moli finali: n(${buf.sp1}) = <strong>${fmtNum(n1Fin, 1)} mmol</strong>; n(${buf.sp2}) = <strong>${fmtNum(Math.max(0, n2Fin), 1)} mmol</strong>.`;
+            }
+          }
+
+          // Compare with pure water
+          const cAdded = (addMmol / 1000) / vol;
+          const phWater = addType === "HCl"
+            ? -Math.log10(solveStrongDilute(cAdded).total)
+            : 14 + Math.log10(solveStrongDilute(cAdded).total);
+          const dBuf = phFinal - phInit;
+          const dWat = phWater - 7.0;
+          waterCompareHtml = `
+            <div class="alert-box alert-green">
+              🧪 <strong>Confronto con ${fmtNum(vol, 2)} L di acqua pura (pH 7,00):</strong>
+              la stessa aggiunta di ${fmtNum(addMmol, 1)} mmol di ${addType} porterebbe l'acqua pura a <strong>pH = ${fmtNum(phWater)}</strong> (ΔpH = ${dWat >= 0 ? "+" : ""}${fmtNum(dWat)}), mentre nel tampone la variazione è solo <strong>ΔpH = ${dBuf >= 0 ? "+" : ""}${fmtNum(dBuf)}</strong>!
+            </div>
+          `;
+        }
+
+        const inRange = phFinal >= (buf.pka - 1) && phFinal <= (buf.pka + 1);
+        const deltaPh = phFinal - phInit;
+        const eqStr = buf.type === "acid"
+          ? `pH = pK<sub>a</sub> + log([${buf.sp2}] / [${buf.sp1}]) = ${fmtNum(buf.pka)} + log(${fmtNum(c2, 4)} / ${fmtNum(c1, 4)})`
+          : `pOH = pK<sub>b</sub> + log([${buf.sp2}] / [${buf.sp1}]) = ${fmtNum(buf.pkb)} + log(${fmtNum(c2, 4)} / ${fmtNum(c1, 4)}) &nbsp;⇒&nbsp; pH = 14 − pOH`;
+
+        stage.innerHTML = `
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem;">
+            <div class="chem-eq">${eqStr}</div>
+            <span class="tag ${inRange ? "tag-neutral" : "tag-amber"}">${inRange ? `✅ Nell'intervallo tampone (${fmtNum(buf.pka - 1)} – ${fmtNum(buf.pka + 1)})` : `⚠️ Fuori intervallo ideale (${fmtNum(buf.pka - 1)} – ${fmtNum(buf.pka + 1)})`}</span>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-box"><div class="kpi-lbl">pH Iniziale</div><div class="kpi-val">${fmtNum(phInit)}</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">pH Finale</div><div class="kpi-val" style="color:var(--primary);">${fmtNum(phFinal)}</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">Variazione ΔpH</div><div class="kpi-val" style="color:${Math.abs(deltaPh) < 0.5 ? "var(--neutral)" : "var(--acid)"};">${deltaPh >= 0 ? "+" : ""}${fmtNum(deltaPh)}</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">pKₐ (coppia)</div><div class="kpi-val">${fmtNum(buf.pka)}</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">Intervallo Efficacia</div><div class="kpi-val" style="font-size:1rem;">${fmtNum(buf.pka - 1)} – ${fmtNum(buf.pka + 1)}</div></div>
+          </div>
+          ${renderPhScale(phFinal)}
+          <div class="step-box">
+            <strong>Analisi del tampone:</strong> ${buf.note}<br/>
+            Moli iniziali in ${fmtNum(vol, 2)} L: <strong>${fmtNum(n1Init, 1)} mmol</strong> di ${buf.sp1} e <strong>${fmtNum(n2Init, 1)} mmol</strong> di ${buf.sp2}.<br/>
+            ${perturbSteps ? perturbSteps + "<br/>" : ""}
+            <strong>pH risultante = ${fmtNum(phFinal)}</strong> (pOH = ${fmtNum(14 - phFinal)}).
+          </div>
+          ${brokenMsg ? `<div class="alert-box alert-red">${brokenMsg}</div>` : ""}
+          ${waterCompareHtml}
+        `;
+      }
+
+      ["p3System", "p3C1", "p3C2", "p3Vol", "p3AddType", "p3AddMmol"].forEach(id => {
+        document.getElementById(id).addEventListener("input", renderPart3);
+        document.getElementById(id).addEventListener("change", renderPart3);
+      });
+      document.querySelectorAll("[data-p3]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const [sys, c1, c2, vol, addType, mmol] = btn.dataset.p3.split("|");
+          document.getElementById("p3System").value = sys;
+          document.getElementById("p3C1").value = c1;
+          document.getElementById("p3C2").value = c2;
+          document.getElementById("p3Vol").value = vol;
+          document.getElementById("p3AddType").value = addType;
+          document.getElementById("p3AddMmol").value = mmol;
+          renderPart3();
+        });
+      });
+
+      // ==================== PARAMETRIC QUESTION GENERATOR (PARTS 1, 2, 3) ====================
+      function randPick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+      function makeNumericDistractors(val, minV = 0.2, maxV = 13.8) {
+        const offsets = shuffle([-2.0, -1.4, -0.85, -0.55, 0.55, 0.85, 1.4, 2.0, 14 - 2 * val]);
+        const out = [fmtNum(val)];
+        for (const off of offsets) {
+          const cand = val + off;
+          if (cand >= minV && cand <= maxV && Math.abs(cand - val) >= 0.35) {
+            const s = fmtNum(cand);
+            if (!out.includes(s)) out.push(s);
+          }
+          if (out.length === 4) break;
+        }
+        while (out.length < 4) {
+          const s = fmtNum(Math.min(maxV, Math.max(minV, val + (out.length * 0.7))));
+          if (!out.includes(s)) out.push(s); else out.push(fmtNum(Math.max(0.5, val - out.length * 0.6)));
+        }
+        return shuffle(out);
+      }
+
+      function generateQuestion(partFilter) {
+        const part = partFilter === "all" ? randPick(["part1", "part2", "part3"]) : partFilter;
+
+        if (part === "part1") {
+          const subtype = randPick(["strong_acid", "strong_base", "weak_acid", "weak_base", "dilute_trap"]);
+          if (subtype === "strong_acid") {
+            const sp = randPick(STRONG_ACIDS.slice(0, 5));
+            const C = randPick([0.1, 0.05, 0.02, 0.01, 0.005, 0.001, 0.0025]);
+            const ph = -Math.log10(C);
+            const askPoh = Math.random() < 0.35;
+            const target = askPoh ? (14 - ph) : ph;
+            return {
+              partLabel: "Parte 1 • Acido Forte", isNumeric: true, numVal: target,
+              promptHtml: `Calcola il <strong>${askPoh ? "pOH" : "pH"}</strong> di una soluzione acquosa di <strong>${sp.name} (${sp.html}) ${fmtNum(C, 4)} M</strong> a 25 °C.`,
+              correctDisplay: fmtNum(target),
+              options: makeNumericDistractors(target),
+              expl: `${sp.html} è un acido forte monoprotico: [H<sub>3</sub>O<sup>+</sup>] = ${fmtSci(C)} M → pH = −log(${fmtSci(C)}) = <strong>${fmtNum(ph)}</strong>${askPoh ? ` → pOH = 14,00 − ${fmtNum(ph)} = <strong>${fmtNum(14 - ph)}</strong>` : ""}.`
+            };
+          } else if (subtype === "strong_base") {
+            const sp = randPick(STRONG_BASES);
+            const C = randPick([0.1, 0.05, 0.02, 0.01, 0.005, 0.001]);
+            const oh = sp.nOH * C;
+            const poh = -Math.log10(oh);
+            const ph = 14 - poh;
+            return {
+              partLabel: "Parte 1 • Base Forte", isNumeric: true, numVal: ph,
+              promptHtml: `Calcola il <strong>pH</strong> di una soluzione acquosa di <strong>${sp.name} (${sp.html}) ${fmtNum(C, 4)} M</strong> a 25 °C.`,
+              correctDisplay: fmtNum(ph),
+              options: makeNumericDistractors(ph),
+              expl: `${sp.html} libera ${sp.nOH} OH<sup>−</sup> per formula: [OH<sup>−</sup>] = ${fmtSci(oh)} M → pOH = ${fmtNum(poh)} → <strong>pH = 14,00 − ${fmtNum(poh)} = ${fmtNum(ph)}</strong>.`
+            };
+          } else if (subtype === "weak_acid") {
+            const sp = randPick(WEAK_ACIDS.slice(0, 9));
+            const C = randPick([0.2, 0.1, 0.05, 0.02]);
+            const res = solveWeakQuadratic(sp.ka, C);
+            const ph = -Math.log10(res.xExact);
+            return {
+              partLabel: "Parte 1 • Acido Debole", isNumeric: true, numVal: ph,
+              promptHtml: `Calcola il <strong>pH</strong> di una soluzione di <strong>${sp.name} (${sp.html}) ${fmtNum(C, 2)} M</strong> (K<sub>a</sub> = ${fmtSci(sp.ka)}).`,
+              correctDisplay: fmtNum(ph),
+              options: makeNumericDistractors(ph),
+              expl: `[H<sub>3</sub>O<sup>+</sup>] = √(K<sub>a</sub>·C<sub>a</sub>) = √(${fmtSci(sp.ka)} × ${fmtNum(C, 2)}) = ${fmtSci(res.xExact)} M (α = ${fmtNum(res.alphaPct, 2)}%) → <strong>pH = ${fmtNum(ph)}</strong>.`
+            };
+          } else if (subtype === "weak_base") {
+            const sp = randPick(WEAK_BASES.slice(0, 4));
+            const C = randPick([0.2, 0.1, 0.05, 0.02]);
+            const res = solveWeakQuadratic(sp.kb, C);
+            const poh = -Math.log10(res.xExact);
+            const ph = 14 - poh;
+            return {
+              partLabel: "Parte 1 • Base Debole", isNumeric: true, numVal: ph,
+              promptHtml: `Calcola il <strong>pH</strong> di una soluzione di <strong>${sp.name} (${sp.html}) ${fmtNum(C, 2)} M</strong> (K<sub>b</sub> = ${fmtSci(sp.kb)}).`,
+              correctDisplay: fmtNum(ph),
+              options: makeNumericDistractors(ph),
+              expl: `[OH<sup>−</sup>] = √(K<sub>b</sub>·C<sub>b</sub>) = ${fmtSci(res.xExact)} M → pOH = ${fmtNum(poh)} → <strong>pH = 14,00 − ${fmtNum(poh)} = ${fmtNum(ph)}</strong>.`
+            };
+          } else {
+            const isAcid = Math.random() < 0.5;
+            const val = isAcid ? 6.98 : 7.02;
+            return {
+              partLabel: "Parte 1 • Soluzione Molto Diluita", isNumeric: true, numVal: val,
+              promptHtml: `Qual è il <strong>pH</strong> di una soluzione molto diluita di <strong>${isAcid ? "HCl" : "NaOH"} 1,0 × 10<sup>−8</sup> M</strong> in acqua ultrapura a 25 °C?`,
+              correctDisplay: fmtNum(val),
+              options: shuffle(isAcid ? ["6,98", "8,00", "6,00", "7,02"] : ["7,02", "6,00", "8,00", "6,98"]),
+              expl: `A concentrazione 10<sup>−8</sup> M non si può ignorare l'autoionizzazione dell'acqua (10<sup>−7</sup> M). Risolvendo (x + 10<sup>−8</sup>)·x = 10<sup>−14</sup> si ottiene <strong>pH = ${fmtNum(val)}</strong> (${isAcid ? "debolissimamente acida, mai 8!" : "debolissimamente basica, mai 6!"}).`
+            };
+          }
+        }
+
+        if (part === "part2") {
+          const subtype = randPick(["classify", "calc_acid", "calc_base"]);
+          if (subtype === "classify") {
+            const t = randPick(["acida", "basica", "neutra"]);
+            const salt = randPick(SALTS[t]);
+            const ansMap = { acida: "Idrolisi acida (pH < 7)", basica: "Idrolisi basica (pH > 7)", neutra: "Idrolisi neutra (pH = 7)" };
+            const correct = ansMap[t];
+            return {
+              partLabel: "Parte 2 • Classificazione Idrolisi", isNumeric: false,
+              promptHtml: `Sciogliendo in acqua il sale <strong>${salt.name} (${salt.html})</strong>, che tipo di idrolisi salina si verifica?`,
+              correctDisplay: correct,
+              options: shuffle([ansMap.acida, ansMap.basica, ansMap.neutra, "Nessuna dissociazione (sale insolubile)"]),
+              expl: t === "neutra"
+                ? `${salt.html} deriva da ${salt.origin}: entrambi gli ioni sono spettatori → <strong>idrolisi neutra (pH = 7,00)</strong>.`
+                : `${salt.html} libera lo ione attivo <strong>${salt.active}</strong>: <code>${salt.eq}</code> → <strong>${correct}</strong>.`
+            };
+          } else if (subtype === "calc_acid") {
+            const salt = randPick(SALTS.acida.filter(s => s.mult === 1));
+            const Cs = randPick([0.2, 0.1, 0.05]);
+            const Ki = KW / salt.kb;
+            const res = solveWeakQuadratic(Ki, Cs);
+            const ph = -Math.log10(res.xExact);
+            return {
+              partLabel: "Parte 2 • Calcolo Idrolisi Acida", isNumeric: true, numVal: ph,
+              promptHtml: `Calcola il <strong>pH</strong> di una soluzione <strong>${fmtNum(Cs, 2)} M</strong> di <strong>${salt.name} (${salt.html})</strong> (K<sub>b</sub> di ${salt.parentName} = ${fmtSci(salt.kb)}).`,
+              correctDisplay: fmtNum(ph),
+              options: makeNumericDistractors(ph),
+              expl: `Idrolisi acida: K<sub>i</sub> = K<sub>w</sub>/K<sub>b</sub> = ${fmtSci(Ki)}. [H<sub>3</sub>O<sup>+</sup>] = √(K<sub>i</sub>·C<sub>s</sub>) = ${fmtSci(res.xExact)} M → <strong>pH = ${fmtNum(ph)}</strong>.`
+            };
+          } else {
+            const salt = randPick(SALTS.basica.slice(0, 7));
+            const Cs = randPick([0.2, 0.1, 0.05]);
+            const Ki = KW / salt.ka;
+            const res = solveWeakQuadratic(Ki, Cs);
+            const poh = -Math.log10(res.xExact);
+            const ph = 14 - poh;
+            return {
+              partLabel: "Parte 2 • Calcolo Idrolisi Basica", isNumeric: true, numVal: ph,
+              promptHtml: `Calcola il <strong>pH</strong> di una soluzione <strong>${fmtNum(Cs, 2)} M</strong> di <strong>${salt.name} (${salt.html})</strong> (K<sub>a</sub> di ${salt.parentName} = ${fmtSci(salt.ka)}).`,
+              correctDisplay: fmtNum(ph),
+              options: makeNumericDistractors(ph),
+              expl: `Idrolisi basica: K<sub>i</sub> = K<sub>w</sub>/K<sub>a</sub> = ${fmtSci(Ki)}. [OH<sup>−</sup>] = √(K<sub>i</sub>·C<sub>s</sub>) = ${fmtSci(res.xExact)} M → pOH = ${fmtNum(poh)} → <strong>pH = ${fmtNum(ph)}</strong>.`
+            };
+          }
+        }
+
+        // Part 3: Buffers
+        const subtype = randPick(["hh_acid", "hh_base", "add_strong", "blood"]);
+        if (subtype === "hh_acid") {
+          const buf = randPick(BUFFERS.filter(b => b.type === "acid" && b.id !== "sangue"));
+          const cA = randPick([0.10, 0.15, 0.20]);
+          const cS = randPick([0.05, 0.10, 0.20, 0.30]);
+          const ph = buf.pka + Math.log10(cS / cA);
+          return {
+            partLabel: "Parte 3 • Tampone Acido (Henderson-Hasselbalch)", isNumeric: true, numVal: ph,
+            promptHtml: `Calcola il <strong>pH</strong> di una soluzione tampone formata da <strong>${buf.sp1} ${fmtNum(cA, 2)} M</strong> e <strong>${buf.sp2} ${fmtNum(cS, 2)} M</strong> (pK<sub>a</sub> = ${fmtNum(buf.pka)}).`,
+            correctDisplay: fmtNum(ph),
+            options: makeNumericDistractors(ph),
+            expl: `pH = pK<sub>a</sub> + log([${buf.sp2}]/[${buf.sp1}]) = ${fmtNum(buf.pka)} + log(${fmtNum(cS, 2)}/${fmtNum(cA, 2)}) = <strong>${fmtNum(ph)}</strong>.`
+          };
+        } else if (subtype === "hh_base") {
+          const buf = BUFFERS.find(b => b.id === "nh3_nh4");
+          const cB = randPick([0.10, 0.20, 0.30]);
+          const cS = randPick([0.10, 0.20]);
+          const poh = buf.pkb + Math.log10(cS / cB);
+          const ph = 14 - poh;
+          return {
+            partLabel: "Parte 3 • Tampone Basico", isNumeric: true, numVal: ph,
+            promptHtml: `Calcola il <strong>pH</strong> di una soluzione tampone costituita da <strong>NH<sub>3</sub> ${fmtNum(cB, 2)} M</strong> e <strong>NH<sub>4</sub>Cl ${fmtNum(cS, 2)} M</strong> (K<sub>b</sub> = 1,8×10<sup>−5</sup>, pK<sub>b</sub> = 4,74).`,
+            correctDisplay: fmtNum(ph),
+            options: makeNumericDistractors(ph),
+            expl: `pOH = pK<sub>b</sub> + log([NH<sub>4</sub><sup>+</sup>]/[NH<sub>3</sub>]) = 4,74 + log(${fmtNum(cS, 2)}/${fmtNum(cB, 2)}) = ${fmtNum(poh)} → <strong>pH = 14,00 − ${fmtNum(poh)} = ${fmtNum(ph)}</strong>.`
+          };
+        } else if (subtype === "add_strong") {
+          const isHCl = Math.random() < 0.5;
+          const add = randPick([0.02, 0.04, 0.05]);
+          const nA = 0.20 + (isHCl ? add : -add);
+          const nS = 0.20 + (isHCl ? -add : add);
+          const ph = 4.7447 + Math.log10(nS / nA);
+          return {
+            partLabel: "Parte 3 • Aggiunta di Acido/Base Forte al Tampone", isNumeric: true, numVal: ph,
+            promptHtml: `A 1,0 L di tampone <strong>CH<sub>3</sub>COOH 0,20 M / CH<sub>3</sub>COONa 0,20 M</strong> (pK<sub>a</sub> = 4,74) vengono aggiunte <strong>${fmtNum(add, 2)} mol di ${isHCl ? "HCl" : "NaOH"}</strong> (volume invariato). Qual è il nuovo <strong>pH</strong>?`,
+            correctDisplay: fmtNum(ph),
+            options: makeNumericDistractors(ph),
+            expl: `Dopo l'aggiunta di ${fmtNum(add, 2)} mol di ${isHCl ? "HCl" : "NaOH"}: n(CH<sub>3</sub>COOH) = ${fmtNum(nA, 2)} mol, n(CH<sub>3</sub>COO<sup>−</sup>) = ${fmtNum(nS, 2)} mol. pH = 4,74 + log(${fmtNum(nS, 2)}/${fmtNum(nA, 2)}) = <strong>${fmtNum(ph)}</strong>.`
+          };
+        } else {
+          const bloodQs = [
+            {
+              promptHtml: `Nel <strong>sistema tampone bicarbonato del sangue</strong> (H<sub>2</sub>CO<sub>3</sub>/HCO<sub>3</sub><sup>−</sup>, pK<sub>a1</sub> = 6,10 a 37 °C), quale rapporto [HCO<sub>3</sub><sup>−</sup>]/[H<sub>2</sub>CO<sub>3</sub>] mantiene il pH fisiologico a <strong>7,40</strong>?`,
+              correctDisplay: "20 : 1",
+              options: shuffle(["20 : 1", "1 : 1", "1 : 20", "10 : 1"]),
+              expl: `pH = 6,10 + log(20) = 6,10 + 1,30 = <strong>7,40</strong>. L'eccesso di bicarbonato protegge l'organismo dagli acidi metabolici.`
+            },
+            {
+              promptHtml: `In caso di <strong>iperventilazione</strong> (espirazione eccessiva di CO<sub>2</sub>), come varia l'equilibrio del tampone bicarbonato del sangue?`,
+              correctDisplay: "L'equilibrio si sposta a sinistra, [H₃O⁺] diminuisce e il pH aumenta (alcalosi respiratoria)",
+              options: shuffle([
+                "L'equilibrio si sposta a sinistra, [H₃O⁺] diminuisce e il pH aumenta (alcalosi respiratoria)",
+                "L'equilibrio si sposta a destra, [H₃O⁺] aumenta e il pH diminuisce (acidosi respiratoria)",
+                "Il pH rimane rigorosamente fermo a 7,00",
+                "Aumenta la concentrazione di acido carbonico nel plasma"
+              ]),
+              expl: `Espellendo troppa CO<sub>2</sub> cala [H<sub>2</sub>CO<sub>3</sub>]: per Le Châtelier <code>CO₂ + H₂O ⇌ H₂CO₃ ⇌ H⁺ + HCO₃⁻</code> arretra a sinistra consumando H<sup>+</sup> → <strong>alcalosi respiratoria (pH &gt; 7,45)</strong>.`
+            }
+          ];
+          const bq = randPick(bloodQs);
+          return Object.assign({ partLabel: "Parte 3 • Tampone del Sangue", isNumeric: false }, bq);
+        }
+      }
+
+      // ==================== TAB 4: PALESTRA INTERATTIVA ====================
+      let trStats = { ok: 0, ko: 0, streak: 0 };
+      let currentTrQ = null;
+
+      function parseUserNum(raw) {
+        return parseFloat(String(raw || "").trim().replace(",", "."));
+      }
+      function checkAnswer(q, raw, isFree) {
+        if (!isFree) return raw === q.correctDisplay;
+        if (q.isNumeric) {
+          const val = parseUserNum(raw);
+          return isFinite(val) && Math.abs(val - q.numVal) <= 0.06;
+        }
+        return raw.trim().toLowerCase() === q.correctDisplay.trim().toLowerCase();
+      }
+
+      function renderNextTrainerQ() {
+        const part = document.getElementById("trPart").value;
+        const ansMode = document.getElementById("trAnswerMode").value;
+        currentTrQ = generateQuestion(part);
+        const card = document.getElementById("trainerQuestionCard");
+        const isFree = ansMode === "free" && currentTrQ.isNumeric;
+
+        const bodyHtml = isFree
+          ? `<div style="display:flex; flex-wrap:wrap; gap:0.6rem; max-width:440px; margin-top:0.85rem;">
+               <input type="text" id="trFreeInp" placeholder="Inserisci valore numerico (es. 4,74)" autocomplete="off" style="flex:1;" />
+               <button class="btn btn-primary" id="btnCheckTrFree" type="button">Verifica</button>
+             </div>`
+          : `<div style="margin-top:0.9rem;">` + currentTrQ.options.map((opt, i) =>
+              `<button class="opt-btn tr-opt" data-val="${opt.replace(/"/g, "&quot;")}" type="button">
+                 <span class="tag tag-purple">${String.fromCharCode(65 + i)}</span>
+                 <span>${opt}</span>
+               </button>`
+            ).join("") + `</div>`;
+
+        card.innerHTML = `
+          <div style="margin-bottom:0.65rem;"><span class="tag tag-purple">${currentTrQ.partLabel}</span></div>
+          <div style="font-size:1.05rem;">${currentTrQ.promptHtml}</div>
+          ${bodyHtml}
+          <div id="trFeedback"></div>
+        `;
+
+        function showRes(ok, chosen) {
+          if (ok) { trStats.ok++; trStats.streak++; } else { trStats.ko++; trStats.streak = 0; }
+          document.getElementById("trainerScorePill").textContent = `✅ ${trStats.ok}  |  ❌ ${trStats.ko}  |  🔥 Serie: ${trStats.streak}`;
+          document.getElementById("trFeedback").innerHTML = `
+            <div class="feedback-banner ${ok ? "ok" : "ko"}">
+              <div style="font-weight:800; margin-bottom:0.3rem;">${ok ? "✅ Risposta Corretta!" : `❌ Non esatto (hai risposto: ${chosen || "vuoto"}). Risposta attesa: ${currentTrQ.correctDisplay}`}</div>
+              <div>${currentTrQ.expl}</div>
+            </div>
+          `;
+        }
+
+        if (isFree) {
+          const inp = document.getElementById("trFreeInp");
+          const btn = document.getElementById("btnCheckTrFree");
+          const runCheck = () => {
+            if (btn.disabled) return;
+            btn.disabled = true; inp.disabled = true;
+            showRes(checkAnswer(currentTrQ, inp.value, true), inp.value);
+          };
+          btn.addEventListener("click", runCheck);
+          inp.addEventListener("keydown", e => { if (e.key === "Enter") runCheck(); });
+          inp.focus();
+        } else {
+          card.querySelectorAll(".tr-opt").forEach(b => {
+            b.addEventListener("click", () => {
+              card.querySelectorAll(".tr-opt").forEach(x => x.disabled = true);
+              const ok = b.dataset.val === currentTrQ.correctDisplay;
+              b.classList.add(ok ? "ok" : "ko");
+              if (!ok) card.querySelectorAll(".tr-opt").forEach(x => { if (x.dataset.val === currentTrQ.correctDisplay) x.classList.add("ok"); });
+              showRes(ok, b.dataset.val);
+            });
+          });
+        }
+      }
+
+      document.getElementById("btnNextTrainerQ").addEventListener("click", renderNextTrainerQ);
+      document.getElementById("trPart").addEventListener("change", renderNextTrainerQ);
+      document.getElementById("trAnswerMode").addEventListener("change", renderNextTrainerQ);
+
+      // ==================== TAB 5: VERIFICA AUTOMATICA ====================
+      let examQs = [];
+      function startExam() {
+        const preset = document.getElementById("exPreset").value;
+        const ansMode = document.getElementById("exAnsMode").value;
+        examQs = [];
+        if (preset === "full18") {
+          for (let i = 0; i < 6; i++) examQs.push(generateQuestion("part1"));
+          for (let i = 0; i < 6; i++) examQs.push(generateQuestion("part2"));
+          for (let i = 0; i < 6; i++) examQs.push(generateQuestion("part3"));
+        } else {
+          const p = preset.split("_")[0];
+          for (let i = 0; i < 12; i++) examQs.push(generateQuestion(p));
+        }
+
+        const area = document.getElementById("examArea");
+        let html = `<div id="examScoreBanner"></div>`;
+        examQs.forEach((q, idx) => {
+          const isFree = ansMode === "free" && q.isNumeric;
+          const bodyHtml = isFree
+            ? `<input type="text" class="ex-free-inp" data-idx="${idx}" placeholder="Valore numerico (es. 4,74)" style="max-width:300px; margin-top:0.55rem;" />`
+            : `<div style="margin-top:0.55rem;">` + q.options.map((opt, oi) =>
+                `<label style="display:flex; align-items:center; gap:0.55rem; padding:0.42rem 0.65rem; border:1px solid var(--border); border-radius:8px; margin-bottom:0.35rem; cursor:pointer; background:var(--surface-alt);">
+                   <input type="radio" name="ex_q_${idx}" value="${opt.replace(/"/g, "&quot;")}" />
+                   <span><strong>${String.fromCharCode(65 + oi)})</strong> ${opt}</span>
+                 </label>`
+              ).join("") + `</div>`;
+
+          html += `
+            <article class="card">
+              <div style="display:flex; justify-content:space-between; gap:0.5rem; margin-bottom:0.4rem;">
+                <span class="tag" style="background:#0f172a; color:#fff;">Quesito ${idx + 1} / ${examQs.length}</span>
+                <span class="tag tag-purple">${q.partLabel}</span>
+              </div>
+              <div style="font-size:1rem;">${q.promptHtml}</div>
+              ${bodyHtml}
+              <div id="ex-fb-${idx}"></div>
+            </article>
+          `;
+        });
+        html += `<div class="card no-print" style="text-align:center;"><button class="btn btn-primary" id="btnGradeExam" type="button" style="font-size:1rem; padding:0.8rem 1.8rem;">✅ Correggi Verifica &amp; Calcola Voto</button></div>`;
+        area.innerHTML = html;
+
+        document.getElementById("btnGradeExam").addEventListener("click", () => {
+          let ok = 0, ko = 0, om = 0;
+          examQs.forEach((q, idx) => {
+            const isFree = ansMode === "free" && q.isNumeric;
+            let raw = "";
+            if (isFree) {
+              const el = document.querySelector(`.ex-free-inp[data-idx="${idx}"]`);
+              raw = el ? el.value.trim() : "";
+              if (el) el.disabled = true;
+            } else {
+              const sel = document.querySelector(`input[name="ex_q_${idx}"]:checked`);
+              raw = sel ? sel.value : "";
+              document.querySelectorAll(`input[name="ex_q_${idx}"]`).forEach(r => r.disabled = true);
+            }
+            let isOk = false;
+            if (!raw) om++;
+            else {
+              isOk = checkAnswer(q, raw, isFree);
+              if (isOk) ok++; else ko++;
+            }
+            document.getElementById(`ex-fb-${idx}`).innerHTML = `
+              <div class="feedback-banner ${isOk ? "ok" : "ko"}">
+                <strong>${isOk ? "✅ Esatta" : (!raw ? "⚪ Omessa" : "❌ Errata")}</strong> — Risposta corretta: <strong>${q.correctDisplay}</strong><br/>
+                ${q.expl}
+              </div>
+            `;
+          });
+          const voto10 = ((ok / examQs.length) * 10).toFixed(1).replace(".", ",");
+          const voto30 = Math.round((ok / examQs.length) * 30);
+          document.getElementById("examScoreBanner").innerHTML = `
+            <div class="card" style="background:linear-gradient(135deg,#0c4a6e,#0f766e); color:#fff; border:none;">
+              <h3 style="margin:0 0 0.35rem;">Risultato Verifica Acidi, Basi, Idrolisi &amp; Tamponi</h3>
+              <div style="font-size:1.75rem; font-weight:850;">Voto: ${voto10} / 10 &nbsp;(${voto30} / 30)</div>
+              <div style="margin-top:0.35rem;">✅ Esatte: <strong>${ok}</strong> &nbsp;•&nbsp; ❌ Errate: <strong>${ko}</strong> &nbsp;•&nbsp; ⚪ Omesse: <strong>${om}</strong> su ${examQs.length}</div>
+            </div>
+          `;
+          document.getElementById("btnGradeExam").disabled = true;
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+      document.getElementById("btnStartExam").addEventListener("click", startExam);
+
+      // ==================== TAB 6: REFERENCE TABLES ====================
+      function renderRefTables() {
+        let aHtml = `<table class="ref-table"><thead><tr><th>Acido Debole</th><th>Formula</th><th>K<sub>a</sub> (25 °C)</th><th>pK<sub>a</sub></th></tr></thead><tbody>`;
+        for (const a of WEAK_ACIDS) {
+          aHtml += `<tr><td style="font-weight:650;">${a.name}</td><td><strong>${a.html}</strong></td><td>${fmtSci(a.ka)}</td><td>${fmtNum(-Math.log10(a.ka))}</td></tr>`;
+        }
+        aHtml += `</tbody></table>`;
+        document.getElementById("refAcidsTable").innerHTML = aHtml;
+
+        let bHtml = `<table class="ref-table"><thead><tr><th>Base Debole</th><th>Formula</th><th>K<sub>b</sub> (25 °C)</th><th>pK<sub>b</sub></th></tr></thead><tbody>`;
+        for (const b of WEAK_BASES) {
+          bHtml += `<tr><td style="font-weight:650;">${b.name}</td><td><strong>${b.html}</strong></td><td>${fmtSci(b.kb)}</td><td>${fmtNum(-Math.log10(b.kb))}</td></tr>`;
+        }
+        bHtml += `</tbody></table>`;
+        document.getElementById("refBasesTable").innerHTML = bHtml;
+      }
+
+      // Initialize all views
+      populateP1Species();
+      populateP2Salts();
+      populateP3Systems();
+      renderNextTrainerQ();
+      renderRefTables();
+    })();
+  </script>
+</body>
+</html>
