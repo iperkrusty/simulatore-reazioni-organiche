@@ -392,15 +392,36 @@
         <details class="minor-method">
           <summary>📌 Breve confronto: Metodo della Variazione del Numero di Ossidazione (N.O.)</summary>
           <div style="margin-top:0.6rem; font-size:0.88rem; color:var(--text);">
-            Il metodo del cambiamento del N.O. è utile per equazioni molecolari semplici (es. <code>Fe + CuSO₄ → FeSO₄ + Cu</code> o combustioni), ma diventa meno immediato in forma ionica con H⁺/OH⁻. I suoi 4 passaggi sintetici sono:
+            Il metodo del cambiamento del N.O. (es. su <code>MnO₄⁻ + Fe²⁺ → Mn²⁺ + Fe³⁺</code>) è utile per equazioni semplici, ma meno sistematico del metodo a semi-reazioni:
             <ol style="margin:0.4rem 0 0 1.2rem;">
-              <li>Assegnare il N.O. a tutti gli atomi e individuare chi aumenta (ossidazione, ΔN.O. &gt; 0) e chi diminuisce (riduzione, ΔN.O. &lt; 0).</li>
-              <li>Moltiplicare le due specie con il m.c.m. affinché gli elettroni ceduti eguaglino quelli acquistati.</li>
-              <li>Bilanciare a vista gli altri elementi non redox (metalli, non metalli).</li>
-              <li>Bilanciare infine O e H con H₂O e con l'acido/base d'ambiente.</li>
+              <li>Assegnare i N.O. e calcolare elettroni ceduti dal riducente e acquistati dall'ossidante.</li>
+              <li>Bilanciare gli elettroni scambiati con il m.c.m. (es. 1 MnO₄⁻ : 5 Fe²⁺).</li>
+              <li>Bilanciare la carica con H⁺ (ambiente acido) o OH⁻ (ambiente basico).</li>
+              <li>Bilanciare infine O e H aggiungendo molecole di H₂O.</li>
             </ol>
           </div>
         </details>
+      </div>
+
+      <!-- Terminology & Redox Reaction Types from Lezione 6b -->
+      <div class="card">
+        <h3 class="card-title">🧭 Terminologia REDOX &amp; Tipi di Reazioni di Ossidoriduzione</h3>
+        <div class="grid-2" style="margin-top:0.75rem;">
+          <div class="step-box" style="margin:0; border-left-color:var(--anode);">
+            <strong>Ossidazione vs. Riduzione (Agente Riducente vs. Ossidante)</strong><br/>
+            • <strong>Ossidazione:</strong> perdita di elettroni (↑ N.O.). La specie che cede elettroni è l'<strong>agente riducente</strong> (si ossida per ridurre l'altra specie).<br/>
+            • <strong>Riduzione:</strong> acquisto di elettroni (↓ N.O.). La specie che accetta elettroni è l'<strong>agente ossidante</strong> (si riduce per ossidare l'altra specie).<br/>
+            • <em>Esempio:</em> <code>3 Cu²⁺ + 2 Al → 3 Cu + 2 Al³⁺</code> → <strong>Al</strong> è il riducente (0 → +3, cede 6 e⁻), <strong>Cu²⁺</strong> è l'ossidante (+2 → 0, acquista 6 e⁻).
+          </div>
+          <div class="step-box" style="margin:0; border-left-color:var(--teal);">
+            <strong>Classificazione dei Tipi di Reazione REDOX</strong><br/>
+            • <strong>Combinazione (X + Y → Z):</strong> <code>2 Mg(s) + O₂(g) → 2 MgO(s)</code><br/>
+            • <strong>Decomposizione (Z → X + Y):</strong> <code>2 HgO(s) → 2 Hg(l) + O₂(g)</code><br/>
+            • <strong>Spostamento / Scambio semplice (X + YZ → XZ + Y):</strong> metallo + acido (<code>Ni + 2 HCl → NiCl₂ + H₂</code>, <code>Zn + 2 H⁺ → Zn²⁺ + H₂</code>) o scambio tra metalli (<code>2 Al + 3 Cu²⁺ → 2 Al³⁺ + 3 Cu</code>)<br/>
+            • <strong>Combustione:</strong> <code>C₃H₈(g) + 5 O₂(g) → 3 CO₂(g) + 4 H₂O(g)</code><br/>
+            • <strong>Disproporzionamento / Comproporzionamento:</strong> stessa specie che contemporaneamente si ossida e si riduce (es. <code>Cl₂ → Cl⁻ + ClO⁻</code>) o viceversa (<code>IO₃⁻ + 5 I⁻ → 3 I₂</code>).
+          </div>
+        </div>
       </div>
     </section>
 
@@ -629,11 +650,24 @@
           redPair: "MnO₄⁻ → Mn²⁺  (Mn: +7 → +2)",
           step2: "Gli atomi diversi da O e H (Fe e Mn) sono già 1 a sinistra e 1 a destra.",
           step3: "Riduzione: 4 atomi di O a sinistra → aggiungo 4 H₂O a destra e 8 H⁺ a sinistra:<br/><code>MnO₄⁻ + 8 H⁺ → Mn²⁺ + 4 H₂O</code><br/>Ossidazione: nessun O o H da bilanciare (<code>Fe²⁺ → Fe³⁺</code>).",
-          step4: "Bilancio le cariche con gli elettroni:<br/>• Riduzione: carica sx (+7), dx (+2) → aggiungo <strong>5 e⁻</strong> a sinistra: <code>MnO₄⁻ + 8 H⁺ + 5 e⁻ → Mn²⁺ + 4 H₂O</code><br/>• Ossidazione: carica sx (+2), dx (+3) → aggiungo <strong>1 e⁻</strong> a destra: <code>Fe²⁺ → Fe³⁺ + 1 e⁻</code>",
-          step5: "m.c.m.(5, 1) = <strong>5 e⁻</strong>: moltiplico l'ossidazione × 5 e la riduzione × 1:<br/>• <code>5 Fe²⁺ → 5 Fe³⁺ + 5 e⁻</code><br/>• <code>MnO₄⁻ + 8 H⁺ + 5 e⁻ → Mn²⁺ + 4 H₂O</code>",
+          step4: "Aggiunta elettroni (da ΔN.O.) e bilancio di carica:<br/>• Riduzione (Mn: +7 → +2, +5 e⁻): carica sx (−1 − 5 = −6), dx (+2) → aggiungo <strong>8 H⁺</strong> a sinistra e poi <strong>4 H₂O</strong> a destra: <code>MnO₄⁻ + 5 e⁻ + 8 H⁺ → Mn²⁺ + 4 H₂O</code><br/>• Ossidazione (Fe: +2 → +3): <code>Fe²⁺ → Fe³⁺ + 1 e⁻</code>",
+          step5: "m.c.m.(5, 1) = <strong>5 e⁻</strong>: moltiplico l'ossidazione × 5 e la riduzione × 1:<br/>• <code>5 Fe²⁺ → 5 Fe³⁺ + 5 e⁻</code><br/>• <code>MnO₄⁻ + 5 e⁻ + 8 H⁺ → Mn²⁺ + 4 H₂O</code>",
           balanced: "MnO₄⁻ + 5 Fe²⁺ + 8 H⁺ → Mn²⁺ + 5 Fe³⁺ + 4 H₂O",
           eCount: 5,
           verify: "Atomi: 1 Mn, 5 Fe, 4 O, 8 H • Carica netta: (−1) + 5(+2) + 8(+1) = +17 a sx; (+2) + 5(+3) = +17 a dx ✅"
+        },
+        {
+          id: "al_cu", env: "acido", title: "Alluminio + Rame(II) (Scambio semplice tra metalli — Lez. 6b)",
+          unbalanced: "Al(s) + Cu²⁺(aq) → Al³⁺(aq) + Cu(s)",
+          oxPair: "Al → Al³⁺  (Al: 0 → +3, agente riducente)",
+          redPair: "Cu²⁺ → Cu  (Cu: +2 → 0, agente ossidante)",
+          step2: "Al e Cu sono già bilanciati (1 atomo per lato in ciascuna semireazione).",
+          step3: "Non compaiono atomi di O o H: non servono né H⁺ né H₂O.",
+          step4: "Aggiunta elettroni in base a ΔN.O.:<br/>• Ossidazione: <code>Al → Al³⁺ + 3 e⁻</code><br/>• Riduzione: <code>Cu²⁺ + 2 e⁻ → Cu</code>",
+          step5: "m.c.m.(3, 2) = <strong>6 e⁻</strong>: moltiplico l'ossidazione × 2 e la riduzione × 3:<br/>• <code>2 Al → 2 Al³⁺ + 6 e⁻</code><br/>• <code>3 Cu²⁺ + 6 e⁻ → 3 Cu</code>",
+          balanced: "2 Al(s) + 3 Cu²⁺(aq) → 2 Al³⁺(aq) + 3 Cu(s)",
+          eCount: 6,
+          verify: "Atomi: 2 Al, 3 Cu • Carica netta: +6 a sx e +6 a dx ✅"
         },
         {
           id: "cr2o7_fe", env: "acido", title: "Dicromato + Ferro(II) in ambiente acido",
@@ -1108,9 +1142,9 @@
           }
         }
 
-        // Redox half-reactions
+        // Redox half-reactions + Oxidant/Reductant & Reaction Types (Lezione 6b)
         const c = randPick(REDOX_CASES);
-        const sub = randPick(["e_count", "balanced_eq"]);
+        const sub = randPick(["e_count", "balanced_eq", "ox_red_agent", "rxn_type"]);
         if (sub === "e_count") {
           const opts = shuffle([String(c.eCount), String(c.eCount + 2), String(Math.max(1, c.eCount - 2)), String(c.eCount * 2)]);
           return {
@@ -1119,6 +1153,39 @@
             correctDisplay: String(c.eCount),
             options: [...new Set(opts)].length === 4 ? opts : shuffle([String(c.eCount), "2", "4", "8"]),
             expl: `Equazione bilanciata: <code>${c.balanced}</code> (${c.eCount} e⁻ scambiati). ${c.verify}`
+          };
+        } else if (sub === "ox_red_agent") {
+          const bank = [
+            { eq: "3 Cu²⁺(aq) + 2 Al(s) → 3 Cu(s) + 2 Al³⁺(aq)", ask: "agente riducente", ans: "Al(s) (si ossida da 0 a +3 cedendo elettroni)", opts: ["Al(s) (si ossida da 0 a +3 cedendo elettroni)", "Cu²⁺(aq) (si riduce da +2 a 0)", "Cu(s)", "Al³⁺(aq)"] },
+            { eq: "Zn(s) + 2 H⁺(aq) → Zn²⁺(aq) + H₂(g)", ask: "agente ossidante", ans: "H⁺(aq) (si riduce da +1 a 0 acquistando elettroni)", opts: ["H⁺(aq) (si riduce da +1 a 0 acquistando elettroni)", "Zn(s) (si ossida da 0 a +2)", "H₂(g)", "Zn²⁺(aq)"] },
+            { eq: "2 Mg(s) + O₂(g) → 2 MgO(s)", ask: "agente ossidante", ans: "O₂(g) (si riduce da 0 a −2)", opts: ["O₂(g) (si riduce da 0 a −2)", "Mg(s) (si ossida da 0 a +2)", "MgO(s)", "Nessuna specie (non è una redox)"] },
+            { eq: "MnO₄⁻ + 5 Fe²⁺ + 8 H⁺ → Mn²⁺ + 5 Fe³⁺ + 4 H₂O", ask: "agente ossidante", ans: "MnO₄⁻ (Mn si riduce da +7 a +2)", opts: ["MnO₄⁻ (Mn si riduce da +7 a +2)", "Fe²⁺ (Fe si ossida da +2 a +3)", "H⁺", "H₂O"] },
+          ];
+          const b = randPick(bank);
+          return {
+            topicLabel: "⚖️ REDOX • Ossidante & Riducente", isNumeric: false,
+            promptHtml: `Nella reazione <code>${b.eq}</code>, quale specie funge da <strong>${b.ask}</strong>?`,
+            correctDisplay: b.ans,
+            options: shuffle(b.opts),
+            expl: `Ricorda: l'<strong>agente riducente</strong> cede elettroni e si ossida (↑ N.O.); l'<strong>agente ossidante</strong> acquista elettroni e si riduce (↓ N.O.). Risposta: <strong>${b.ans}</strong>.`
+          };
+        } else if (sub === "rxn_type") {
+          const bank = [
+            { eq: "2 Mg(s) + O₂(g) → 2 MgO(s)", ans: "Reazione di combinazione", expl: "Due reagenti (X + Y) formano un unico prodotto (Z)." },
+            { eq: "2 HgO(s) → 2 Hg(l) + O₂(g)", ans: "Reazione di decomposizione", expl: "Un solo reagente (Z) si scinde in due prodotti (X + Y)." },
+            { eq: "Ni(s) + 2 HCl(aq) → NiCl₂(aq) + H₂(g)", ans: "Reazione di spostamento (scambio semplice)", expl: "Il metallo Ni sposta l'idrogeno dall'acido formando H₂(g) e Ni²⁺." },
+            { eq: "C₃H₈(g) + 5 O₂(g) → 3 CO₂(g) + 4 H₂O(g)", ans: "Reazione di combustione", expl: "Ossidazione rapida di un idrocarburo con O₂ a CO₂ e H₂O." },
+            { eq: "Cl₂ + 2 OH⁻ → Cl⁻ + ClO⁻ + H₂O", ans: "Reazione di disproporzionamento", expl: "Il cloro (N.O. 0) contemporaneamente si riduce a Cl⁻ (−1) e si ossida a ClO⁻ (+1)." },
+          ];
+          const b = randPick(bank);
+          const allTypes = ["Reazione di combinazione", "Reazione di decomposizione", "Reazione di spostamento (scambio semplice)", "Reazione di combustione", "Reazione di disproporzionamento"];
+          const distractors = shuffle(allTypes.filter(t => t !== b.ans)).slice(0, 3);
+          return {
+            topicLabel: "⚖️ REDOX • Tipi di Reazione", isNumeric: false,
+            promptHtml: `A quale <strong>tipologia di reazione redox</strong> appartiene la seguente trasformazione?<br/><code>${b.eq}</code>`,
+            correctDisplay: b.ans,
+            options: shuffle([b.ans, ...distractors]),
+            expl: `${b.expl}`
           };
         } else {
           const others = shuffle(REDOX_CASES.filter(r => r.id !== c.id)).slice(0, 3).map(r => r.balanced);
