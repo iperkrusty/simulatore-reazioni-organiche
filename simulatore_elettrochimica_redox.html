@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulatore Elettrochimica &amp; Reazioni REDOX — Semestre Filtro</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --anode: #dc2626;
+      --anode-soft: #fef2f2;
+      --cathode: #059669;
+      --cathode-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --purple: #6d28d9;
+      --purple-soft: #f5f3ff;
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, #1e1b4b 0%, #1d4ed8 55%, #0f766e 100%);
+      color: #fff;
+      padding: 1.35rem 1.25rem 0;
+      box-shadow: 0 6px 24px rgba(30, 27, 75, 0.28);
+    }
+    .header-inner { max-width: 1180px; margin: 0 auto; }
+    .header-top {
+      display: flex; flex-wrap: wrap; align-items: flex-start;
+      justify-content: space-between; gap: 1rem; padding-bottom: 1.1rem;
+    }
+    .brand-badges { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.45rem; }
+    .pill-badge {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+      padding: 0.22rem 0.65rem; border-radius: 999px;
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.24); color: #fff;
+    }
+    h1 { margin: 0; font-size: clamp(1.32rem, 2.5vw, 1.82rem); font-weight: 800; letter-spacing: -0.02em; }
+    .hero-sub { margin: 0.25rem 0 0; font-size: 0.92rem; color: rgba(255,255,255,0.9); max-width: 800px; }
+    .portal-links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .portal-link {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      background: rgba(255,255,255,0.14); color: #fff; text-decoration: none;
+      padding: 0.48rem 0.85rem; border-radius: 10px; font-size: 0.84rem; font-weight: 650;
+      border: 1px solid rgba(255,255,255,0.24); transition: background 0.18s;
+    }
+    .portal-link:hover { background: rgba(255,255,255,0.24); }
+
+    .nav-tabs { display: flex; gap: 0.35rem; overflow-x: auto; padding-top: 0.2rem; }
+    .nav-tab {
+      border: none; background: transparent; color: rgba(255,255,255,0.82);
+      font-weight: 700; font-size: 0.86rem; padding: 0.72rem 0.95rem;
+      border-radius: 11px 11px 0 0; cursor: pointer; white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-tab:hover { background: rgba(255,255,255,0.12); color: #fff; }
+    .nav-tab.active { background: var(--bg); color: #1e3a8a; }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 1.4rem 1.25rem 3rem; }
+    .view-panel { display: none; }
+    .view-panel.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.35rem; box-shadow: var(--shadow); margin-bottom: 1.2rem;
+    }
+    .card-title { margin: 0 0 0.25rem; font-size: 1.12rem; font-weight: 800; color: #0f172a; }
+    .card-desc { margin: 0 0 1rem; font-size: 0.88rem; color: var(--muted); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.9rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem; }
+
+    label.field-label {
+      display: block; font-size: 0.76rem; font-weight: 750; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--muted); margin-bottom: 0.32rem;
+    }
+    select, input[type="text"], input[type="number"], input[type="search"] {
+      width: 100%; padding: 0.58rem 0.75rem; border: 1.5px solid var(--border-strong);
+      border-radius: 9px; font-size: 0.92rem; background: #fff; color: var(--text); font-family: inherit;
+    }
+    select:focus, input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+      border: none; border-radius: 10px; padding: 0.62rem 1.1rem;
+      font-size: 0.9rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-teal { background: var(--teal); color: #fff; }
+    .btn-teal:hover { background: #115e59; }
+    .btn-outline { background: #fff; color: var(--text); border: 1.5px solid var(--border-strong); }
+    .btn-outline:hover { background: var(--surface-alt); border-color: #94a3b8; }
+
+    .stage-box {
+      background: linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%);
+      border: 1.5px solid #bfdbfe; border-radius: 14px; padding: 1.25rem; margin-top: 1.05rem;
+    }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 0.7rem; margin-top: 0.75rem;
+    }
+    .kpi-box {
+      background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 0.7rem 0.9rem;
+    }
+    .kpi-lbl { font-size: 0.72rem; font-weight: 750; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; }
+    .kpi-val { font-size: 1.2rem; font-weight: 850; color: #0f172a; margin-top: 0.15rem; }
+
+    .step-box {
+      background: #fff; border-left: 4px solid var(--primary); border-radius: 0 10px 10px 0;
+      padding: 0.85rem 1.05rem; margin-top: 0.85rem; font-size: 0.9rem;
+      border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    }
+    .step-item {
+      background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--primary);
+      border-radius: 10px; padding: 0.8rem 1rem; margin-bottom: 0.65rem;
+    }
+    .step-num {
+      display: inline-block; background: var(--primary); color: #fff; font-weight: 800;
+      font-size: 0.75rem; padding: 0.14rem 0.55rem; border-radius: 999px; margin-right: 0.45rem;
+    }
+
+    .alert-box { border-radius: 10px; padding: 0.8rem 1rem; margin-top: 0.85rem; font-size: 0.88rem; }
+    .alert-amber { background: var(--amber-soft); border: 1px solid #f59e0b; color: #92400e; }
+    .alert-green { background: var(--cathode-soft); border: 1px solid #6ee7b7; color: #065f46; }
+    .alert-red { background: var(--anode-soft); border: 1px solid #fca5a5; color: #991b1b; }
+    .alert-blue { background: var(--primary-soft); border: 1px solid #93c5fd; color: #1e40af; }
+
+    .tag {
+      display: inline-flex; align-items: center; gap: 0.25rem;
+      padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.76rem; font-weight: 750;
+    }
+    .tag-anode { background: var(--anode-soft); color: var(--anode); }
+    .tag-cathode { background: var(--cathode-soft); color: var(--cathode); }
+    .tag-blue { background: var(--primary-soft); color: var(--primary); }
+    .tag-purple { background: var(--purple-soft); color: var(--purple); }
+    .tag-amber { background: var(--amber-soft); color: #b45309; }
+
+    .preset-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.9rem; }
+    .preset-chip {
+      border: 1.5px solid var(--border-strong); background: #fff; color: #0f172a;
+      border-radius: 999px; padding: 0.34rem 0.78rem; font-size: 0.81rem; font-weight: 650;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .preset-chip:hover { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-hover); }
+
+    .chem-eq {
+      font-family: "Cambria Math", "Segoe UI", serif; font-size: 1.02rem;
+      background: #fff; border: 1px solid var(--border); border-radius: 8px;
+      padding: 0.5rem 0.85rem; display: inline-block; margin: 0.3rem 0; font-weight: 650;
+    }
+
+    .cell-svg-wrap {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 0.75rem; margin-top: 0.85rem; text-align: center; overflow-x: auto;
+    }
+
+    .opt-btn {
+      display: flex; align-items: center; gap: 0.65rem; width: 100%; text-align: left;
+      padding: 0.7rem 0.9rem; border: 1.5px solid var(--border-strong); border-radius: 10px;
+      background: #fff; cursor: pointer; font-size: 0.95rem; font-family: inherit;
+      margin-bottom: 0.5rem; transition: all 0.15s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+    .opt-btn.ok { border-color: #059669; background: #ecfdf5; color: #065f46; font-weight: 700; }
+    .opt-btn.ko { border-color: #dc2626; background: #fef2f2; color: #991b1b; }
+
+    .feedback-banner { border-radius: 10px; padding: 0.9rem 1rem; margin-top: 0.85rem; font-size: 0.9rem; }
+    .feedback-banner.ok { background: #ecfdf5; border: 1.5px solid #10b981; color: #065f46; }
+    .feedback-banner.ko { background: #fef2f2; border: 1.5px solid #ef4444; color: #991b1b; }
+
+    .table-wrap { overflow-x: auto; }
+    table.ref-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    table.ref-table th, table.ref-table td {
+      padding: 0.52rem 0.72rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle;
+    }
+    table.ref-table th {
+      background: var(--surface-alt); font-size: 0.75rem; text-transform: uppercase;
+      color: var(--muted); letter-spacing: 0.04em;
+    }
+    table.ref-table tr:hover td { background: #f8fafc; }
+
+    .score-pill {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: #0f172a; color: #fff; border-radius: 999px;
+      padding: 0.42rem 0.95rem; font-weight: 750; font-size: 0.85rem;
+    }
+
+    details.minor-method {
+      margin-top: 1rem; background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 10px; padding: 0.75rem 1rem;
+    }
+    details.minor-method summary { cursor: pointer; font-weight: 750; color: var(--muted); font-size: 0.9rem; }
+
+    @media print {
+      .app-header, .no-print { display: none !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div>
+          <div class="brand-badges">
+            <span class="pill-badge">⚡ Chimica UD4 • Semestre Filtro</span>
+            <span class="pill-badge">Pila &amp; E° • Elettrolisi • Redox a Semi-Reazioni</span>
+          </div>
+          <h1>Simulatore Elettrochimica &amp; Reazioni REDOX</h1>
+          <p class="hero-sub">Cella galvanica interattiva con scelta libera dei metalli ed equazione di Nernst, scheda completa di teoria e pratica sull'elettrolisi (leggi di Faraday), bilanciamento REDOX passo-passo con metodo delle semi-reazioni, palestra e verifica automatica.</p>
+        </div>
+        <div class="portal-links">
+          <a class="portal-link" href="eserciziario_semestre_filtro.html">🎯 Eserciziario Semestre Filtro</a>
+          <a class="portal-link" href="index.html">← Portale</a>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="galvanic" type="button">🔋 Cella Galvanica &amp; E°</button>
+        <button class="nav-tab" data-tab="electrolysis" type="button">⚡ Elettrolisi (Teoria &amp; Pratica)</button>
+        <button class="nav-tab" data-tab="redox" type="button">⚖️ REDOX: Metodo Semi-Reazioni</button>
+        <button class="nav-tab" data-tab="trainer" type="button">🎯 Palestra Interattiva</button>
+        <button class="nav-tab" data-tab="exam" type="button">📝 Verifica Automatica</button>
+        <button class="nav-tab" data-tab="potentials" type="button">📋 Tavola Potenziali E°</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== TAB 1: CELLA GALVANICA (PILA) & E° ==================== -->
+    <section id="view-galvanic" class="view-panel active">
+      <div class="card">
+        <h2 class="card-title">🔋 Costruttore Interattivo di Cella Galvanica (Pila)</h2>
+        <p class="card-desc">Seleziona due qualsiasi elettrodi metallici o semicelle standard: il simulatore determina automaticamente <strong>Anodo (−, ossidazione)</strong> e <strong>Catodo (+, riduzione)</strong>, calcola la f.e.m. standard <strong>ΔE° = E°<sub>cat</sub> − E°<sub>an</sub></strong>, ΔG°, K<sub>eq</sub>, disegna lo schema della pila e applica l'<strong>equazione di Nernst</strong> a 25 °C.</p>
+
+        <div class="preset-row">
+          <button class="preset-chip" data-cell="Zn|Cu|1|1" type="button">🔋 Pila Daniell (Zn / Cu → +1,10 V)</button>
+          <button class="preset-chip" data-cell="Cu|Ag|1|1" type="button">Cu / Ag (+0,46 V)</button>
+          <button class="preset-chip" data-cell="Mg|Fe|1|1" type="button">Mg / Fe (+1,93 V)</button>
+          <button class="preset-chip" data-cell="Al|Cu|1|1" type="button">Al / Cu (+2,00 V)</button>
+          <button class="preset-chip" data-cell="Zn|H2|1|1" type="button">Zn / SHE (+0,76 V)</button>
+          <button class="preset-chip" data-cell="Zn|Cu|0.01|1" type="button">📐 Daniell non standard (Nernst)</button>
+        </div>
+
+        <div class="grid-4">
+          <div>
+            <label class="field-label" for="cellElecA">Semicella 1 (Metallo / Coppia A)</label>
+            <select id="cellElecA"></select>
+          </div>
+          <div>
+            <label class="field-label" for="cellConcA">Conc. Ione A [M<sup>n+</sup>] (M)</label>
+            <input type="number" id="cellConcA" value="1" step="any" min="0.0001" max="10" />
+          </div>
+          <div>
+            <label class="field-label" for="cellElecB">Semicella 2 (Metallo / Coppia B)</label>
+            <select id="cellElecB"></select>
+          </div>
+          <div>
+            <label class="field-label" for="cellConcB">Conc. Ione B [M<sup>n+</sup>] (M)</label>
+            <input type="number" id="cellConcB" value="1" step="any" min="0.0001" max="10" />
+          </div>
+        </div>
+
+        <div class="stage-box" id="galvanicStage"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ELETTROLISI (TEORIA & PRATICA) ==================== -->
+    <section id="view-electrolysis" class="view-panel">
+      <div class="card">
+        <h2 class="card-title">⚡ Laboratorio di Elettrolisi &amp; Leggi di Faraday</h2>
+        <p class="card-desc">Seleziona un elettrolita (sale fuso o soluzione acquosa), imposta corrente <strong>I (A)</strong> e durata <strong>t (min)</strong> per calcolare carica <strong>Q</strong>, moli di elettroni, massa depositata al catodo e volume di gas sviluppato (a STP e 25 °C).</p>
+
+        <div class="preset-row">
+          <button class="preset-chip" data-el="nacl_fuso|10|30" type="button">NaCl fuso (10 A, 30 min)</button>
+          <button class="preset-chip" data-el="nacl_aq|5|60" type="button">Processo Cloro-Soda NaCl(aq)</button>
+          <button class="preset-chip" data-el="cuso4_aq|2.5|40" type="button">Raffinazione CuSO₄(aq)</button>
+          <button class="preset-chip" data-el="agno3_aq|1.5|20" type="button">Argentatura AgNO₃(aq)</button>
+          <button class="preset-chip" data-el="h2o_acid|3|30" type="button">Elettrolisi H₂O (H₂SO₄)</button>
+          <button class="preset-chip" data-el="al2o3_fuso|100|60" type="button">Hall-Héroult Al₂O₃ fuso</button>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label class="field-label" for="elSystem">Cella Elettrolitica / Elettrolita</label>
+            <select id="elSystem"></select>
+          </div>
+          <div>
+            <label class="field-label" for="elCurrent">Intensità di Corrente I (Ampere, A)</label>
+            <input type="number" id="elCurrent" value="5" step="any" min="0.01" max="100000" />
+          </div>
+          <div>
+            <label class="field-label" for="elMinutes">Tempo di Elettrolisi t (minuti)</label>
+            <input type="number" id="elMinutes" value="30" step="any" min="0.1" max="10000" />
+          </div>
+        </div>
+
+        <div class="stage-box" id="electrolysisStage"></div>
+      </div>
+
+      <!-- Comprehensive Theory Section on Electrolysis -->
+      <div class="card">
+        <h3 class="card-title">📚 Scheda Teorica Completa sull'Elettrolisi</h3>
+        <div class="table-wrap" style="margin-top:0.75rem;">
+          <table class="ref-table">
+            <thead>
+              <tr>
+                <th>Caratteristica</th>
+                <th>🔋 Cella Galvanica (Pila)</th>
+                <th>⚡ Cella Elettrolitica (Elettrolisi)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Trasformazione energetica</strong></td><td>Energia chimica → Energia elettrica</td><td>Energia elettrica → Energia chimica</td></tr>
+              <tr><td><strong>Spontaneità</strong></td><td>Reazione spontanea (<strong>ΔG &lt; 0</strong>, <strong>ΔE &gt; 0</strong>)</td><td>Reazione non spontanea (<strong>ΔG &gt; 0</strong>, <strong>ΔE &lt; 0</strong>, serve generatore esterno V &gt; |ΔE°|)</td></tr>
+              <tr><td><strong>Anodo (dove avviene l'ossidazione)</strong></td><td><span class="tag tag-anode">Polo Negativo (−)</span> — cede elettroni al circuito</td><td><span class="tag tag-anode">Polo Positivo (+)</span> — collegato al + del generatore (ossida anioni o H₂O)</td></tr>
+              <tr><td><strong>Catodo (dove avviene la riduzione)</strong></td><td><span class="tag tag-cathode">Polo Positivo (+)</span> — riceve elettroni</td><td><span class="tag tag-cathode">Polo Negativo (−)</span> — collegato al − del generatore (riduce cationi o H₂O)</td></tr>
+              <tr><td><strong>Regola universale invariante</strong></td><td colspan="2"><strong>ANODO = sempre OSSIDAZIONE (perdita e⁻)</strong> &nbsp;•&nbsp; <strong>CATODO = sempre RIDUZIONE (acquisto e⁻)</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid-2" style="margin-top:1rem;">
+          <div class="step-box" style="margin:0;">
+            <strong>1. Elettrolisi di Sali Fusi vs. Soluzioni Acquose</strong><br/>
+            • <strong>Sale fuso</strong> (es. NaCl fuso a ~801 °C): sono presenti solo Na⁺ e Cl⁻. Non c'è acqua, quindi al catodo (−) si riduce Na⁺ → Na(l) e all'anodo (+) si ossida 2 Cl⁻ → Cl₂(g) + 2 e⁻.<br/>
+            • <strong>Soluzione acquosa</strong> (es. NaCl(aq)): l'acqua compete a entrambi gli elettrodi!<br/>
+            &nbsp;&nbsp;– Al <strong>catodo (−)</strong> si riduce la specie con <strong>E° più alto</strong>: H₂O (−0,83 V a pH 7) batte Na⁺ (−2,71 V), K⁺, Mg²⁺, Al³⁺ → si sviluppa <strong>H₂(g)</strong> (e OH⁻). Invece Cu²⁺ (+0,34 V) e Ag⁺ (+0,80 V) battono H₂O → si deposita il metallo.<br/>
+            &nbsp;&nbsp;– All'<strong>anodo (+)</strong> si ossida la specie con <strong>E° più basso</strong>, ma per effetto della <strong>sovratensione dell'O₂</strong> in soluzioni concentrate di Cl⁻ si sviluppa <strong>Cl₂(g)</strong> prima di O₂(g) (<em>processo cloro-soda</em>: 2 NaCl + 2 H₂O → H₂ + Cl₂ + 2 NaOH).
+          </div>
+          <div class="step-box" style="margin:0; border-left-color:var(--teal);">
+            <strong>2. Le Due Leggi di Faraday (Stechiometria Elettrolitica)</strong><br/>
+            • <strong>Carica totale:</strong> <code>Q = I · t</code> (Coulomb = Ampere × secondi)<br/>
+            • <strong>Costante di Faraday:</strong> <code>F = 96.485 C/mol e⁻</code> (carica di 1 mole di elettroni)<br/>
+            • <strong>Moli di elettroni scambiati:</strong> <code>n(e⁻) = Q / F = (I · t) / 96.485</code><br/>
+            • <strong>Massa depositata/disciolta:</strong> <code>m = (M · I · t) / (z · F)</code>, dove <em>M</em> è la massa molare e <em>z</em> sono gli elettroni per mole di specie (es. z=1 per Ag⁺, z=2 per Cu²⁺, z=3 per Al³⁺).<br/>
+            • <strong>Applicazioni industriali chiave:</strong> produzione di <strong>Al</strong> (Hall-Héroult su Al₂O₃ in criolite), <strong>elettroraffinazione del Cu</strong> (rame puro al 99,99% al catodo), <strong>galvanostegia</strong> (argentatura, cromatura, doratura) e produzione di <strong>H₂ verde</strong>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: BILANCIAMENTO REDOX (METODO SEMI-REAZIONI) ==================== -->
+    <section id="view-redox" class="view-panel">
+      <div class="card">
+        <h2 class="card-title">⚖️ Bilanciamento REDOX — Metodo delle Semi-Reazioni (Ionico-Elettronico)</h2>
+        <p class="card-desc">Il metodo ionico-elettronico (a semi-reazioni) è il più rigoroso e richiesto all'università perché gestisce in modo sistematico sia le reazioni in <strong>ambiente acido (H⁺)</strong> sia quelle in <strong>ambiente basico (OH⁻)</strong>, incluse disproporzioni e comproporzioni.</p>
+
+        <div class="grid-2" style="margin-bottom:0.85rem;">
+          <div>
+            <label class="field-label" for="redoxEnvFilter">Filtra per Ambiente</label>
+            <select id="redoxEnvFilter">
+              <option value="all" selected>Tutti gli ambienti (Acido + Basico)</option>
+              <option value="acido">🔴 Solo Ambiente Acido (H⁺ / H₂O)</option>
+              <option value="basico">🔵 Solo Ambiente Basico (OH⁻ / H₂O)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="redoxSelect">Seleziona una Reazione REDOX da Bilanciare Passo-Passo</label>
+            <select id="redoxSelect"></select>
+          </div>
+        </div>
+
+        <div class="stage-box" id="redoxStage"></div>
+
+        <details class="minor-method">
+          <summary>📌 Breve confronto: Metodo della Variazione del Numero di Ossidazione (N.O.)</summary>
+          <div style="margin-top:0.6rem; font-size:0.88rem; color:var(--text);">
+            Il metodo del cambiamento del N.O. è utile per equazioni molecolari semplici (es. <code>Fe + CuSO₄ → FeSO₄ + Cu</code> o combustioni), ma diventa meno immediato in forma ionica con H⁺/OH⁻. I suoi 4 passaggi sintetici sono:
+            <ol style="margin:0.4rem 0 0 1.2rem;">
+              <li>Assegnare il N.O. a tutti gli atomi e individuare chi aumenta (ossidazione, ΔN.O. &gt; 0) e chi diminuisce (riduzione, ΔN.O. &lt; 0).</li>
+              <li>Moltiplicare le due specie con il m.c.m. affinché gli elettroni ceduti eguaglino quelli acquistati.</li>
+              <li>Bilanciare a vista gli altri elementi non redox (metalli, non metalli).</li>
+              <li>Bilanciare infine O e H con H₂O e con l'acido/base d'ambiente.</li>
+            </ol>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: PALESTRA INTERATTIVA ==================== -->
+    <section id="view-trainer" class="view-panel">
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem; margin-bottom:0.85rem;">
+          <div>
+            <h2 class="card-title" style="margin:0;">🎯 Palestra Interattiva (Pila, Elettrolisi &amp; Semi-Reazioni REDOX)</h2>
+            <p class="card-desc" style="margin:0.15rem 0 0;">Allenati su calcolo di ΔE°, spontaneità, leggi di Faraday, prodotti di elettrolisi e bilanciamento a semi-reazioni.</p>
+          </div>
+          <div class="score-pill" id="trainerScorePill">✅ 0 &nbsp;|&nbsp; ❌ 0 &nbsp;|&nbsp; 🔥 Serie: 0</div>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label class="field-label" for="trTopic">Argomento</label>
+            <select id="trTopic">
+              <option value="all" selected>🔀 Mix completo (Pila + Elettrolisi + REDOX)</option>
+              <option value="galvanic">🔋 Solo Cella Galvanica, E° &amp; Spontaneità</option>
+              <option value="electrolysis">⚡ Solo Elettrolisi &amp; Leggi di Faraday</option>
+              <option value="redox">⚖️ Solo Bilanciamento REDOX (Semi-Reazioni)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="trAnsMode">Modalità Risposta</label>
+            <select id="trAnsMode">
+              <option value="mc" selected>Scelta Multipla (4 opzioni)</option>
+              <option value="free">Risposta Numerica / Libera (per calcoli)</option>
+            </select>
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button class="btn btn-primary" id="btnNextTrainerQ" type="button" style="width:100%;">Nuovo Esercizio →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="trainerQuestionCard"></div>
+    </section>
+
+    <!-- ==================== TAB 5: VERIFICA AUTOMATICA ==================== -->
+    <section id="view-exam" class="view-panel">
+      <div class="card no-print">
+        <h2 class="card-title">📝 Genera Verifica Automatica di Elettrochimica &amp; REDOX</h2>
+        <p class="card-desc">Componi una verifica bilanciata sulle 3 aree (Pila &amp; E°, Elettrolisi/Faraday, Semi-Reazioni REDOX) con correzione automatica e voto in decimi e trentesimi.</p>
+        <div class="grid-3">
+          <div>
+            <label class="field-label" for="exPreset">Modello di Verifica</label>
+            <select id="exPreset">
+              <option value="full18" selected>Verifica Completa Bilanciata (18 quesiti: 6 Pila + 6 Elettrolisi + 6 REDOX)</option>
+              <option value="galvanic_12">Verifica Cella Galvanica &amp; Potenziali E° (12 quesiti)</option>
+              <option value="electrolysis_12">Verifica Elettrolisi &amp; Leggi di Faraday (12 quesiti)</option>
+              <option value="redox_12">Verifica Bilanciamento REDOX a Semi-Reazioni (12 quesiti)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="exAnsMode">Modalità Risposta</label>
+            <select id="exAnsMode">
+              <option value="mc" selected>Scelta Multipla (4 opzioni)</option>
+              <option value="free">Scrittura Libera / Numerica</option>
+            </select>
+          </div>
+          <div style="display:flex; align-items:flex-end; gap:0.5rem;">
+            <button class="btn btn-primary" id="btnStartExam" type="button" style="flex:1;">Genera Verifica →</button>
+            <button class="btn btn-outline" onclick="window.print()" type="button" title="Stampa">🖨️</button>
+          </div>
+        </div>
+      </div>
+      <div id="examArea"></div>
+    </section>
+
+    <!-- ==================== TAB 6: TAVOLA POTENZIALI STANDARD E° ==================== -->
+    <section id="view-potentials" class="view-panel">
+      <div class="card">
+        <h2 class="card-title">📋 Tavola dei Potenziali Standard di Riduzione E° (25 °C, 1 M, 1 atm)</h2>
+        <p class="card-desc">Ordinata dal più forte <strong>ossidante</strong> (E° più alto, in alto) al più forte <strong>riducente</strong> (E° più basso, in basso). Riferimento: elettrodo standard a idrogeno SHE (2 H⁺ + 2 e⁻ ⇌ H₂, E° = 0,00 V).</p>
+        <input type="search" id="potSearch" placeholder="Cerca per elemento, ione o formula (es. Cu, Zn, MnO4, Ag, Fe, Cl2)..." style="max-width:460px; margin-bottom:0.85rem;" />
+        <div class="table-wrap" id="potTableWrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const FARADAY = 96485; // C / mol e-
+      const RT_OVER_F_298 = 0.05916; // V (base 10 log at 25 °C)
+
+      function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+      function lcm(a, b) { return (a * b) / gcd(a, b); }
+      function fmtNum(v, dec = 2) { return isFinite(v) ? v.toFixed(dec).replace(".", ",") : "—"; }
+      function fmtSign(v, dec = 2) { return (v >= 0 ? "+" : "") + fmtNum(v, dec); }
+
+      // ==================== ELECTRODES FOR GALVANIC CELL ====================
+      const ELECTRODES = [
+        { id: "Li", name: "Litio", ox: "Li⁺", red: "Li(s)", oxHtml: "Li<sup>+</sup>", redHtml: "Li(s)", n: 1, E0: -3.04, color: "#94a3b8", isMetal: true },
+        { id: "K", name: "Potassio", ox: "K⁺", red: "K(s)", oxHtml: "K<sup>+</sup>", redHtml: "K(s)", n: 1, E0: -2.93, color: "#cbd5e1", isMetal: true },
+        { id: "Ca", name: "Calcio", ox: "Ca²⁺", red: "Ca(s)", oxHtml: "Ca<sup>2+</sup>", redHtml: "Ca(s)", n: 2, E0: -2.87, color: "#a8a29e", isMetal: true },
+        { id: "Na", name: "Sodio", ox: "Na⁺", red: "Na(s)", oxHtml: "Na<sup>+</sup>", redHtml: "Na(s)", n: 1, E0: -2.71, color: "#94a3b8", isMetal: true },
+        { id: "Mg", name: "Magnesio", ox: "Mg²⁺", red: "Mg(s)", oxHtml: "Mg<sup>2+</sup>", redHtml: "Mg(s)", n: 2, E0: -2.37, color: "#cbd5e1", isMetal: true },
+        { id: "Al", name: "Alluminio", ox: "Al³⁺", red: "Al(s)", oxHtml: "Al<sup>3+</sup>", redHtml: "Al(s)", n: 3, E0: -1.66, color: "#d1d5db", isMetal: true },
+        { id: "Mn", name: "Manganese", ox: "Mn²⁺", red: "Mn(s)", oxHtml: "Mn<sup>2+</sup>", redHtml: "Mn(s)", n: 2, E0: -1.18, color: "#9ca3af", isMetal: true },
+        { id: "Zn", name: "Zinco", ox: "Zn²⁺", red: "Zn(s)", oxHtml: "Zn<sup>2+</sup>", redHtml: "Zn(s)", n: 2, E0: -0.76, color: "#94a3b8", isMetal: true },
+        { id: "Cr", name: "Cromo", ox: "Cr³⁺", red: "Cr(s)", oxHtml: "Cr<sup>3+</sup>", redHtml: "Cr(s)", n: 3, E0: -0.74, color: "#64748b", isMetal: true },
+        { id: "Fe", name: "Ferro (II)", ox: "Fe²⁺", red: "Fe(s)", oxHtml: "Fe<sup>2+</sup>", redHtml: "Fe(s)", n: 2, E0: -0.44, color: "#78716c", isMetal: true },
+        { id: "Cd", name: "Cadmio", ox: "Cd²⁺", red: "Cd(s)", oxHtml: "Cd<sup>2+</sup>", redHtml: "Cd(s)", n: 2, E0: -0.40, color: "#9ca3af", isMetal: true },
+        { id: "Co", name: "Cobalto", ox: "Co²⁺", red: "Co(s)", oxHtml: "Co<sup>2+</sup>", redHtml: "Co(s)", n: 2, E0: -0.28, color: "#6b7280", isMetal: true },
+        { id: "Ni", name: "Nichel", ox: "Ni²⁺", red: "Ni(s)", oxHtml: "Ni<sup>2+</sup>", redHtml: "Ni(s)", n: 2, E0: -0.25, color: "#a1a1aa", isMetal: true },
+        { id: "Sn", name: "Stagno", ox: "Sn²⁺", red: "Sn(s)", oxHtml: "Sn<sup>2+</sup>", redHtml: "Sn(s)", n: 2, E0: -0.14, color: "#d4d4d8", isMetal: true },
+        { id: "Pb", name: "Piombo", ox: "Pb²⁺", red: "Pb(s)", oxHtml: "Pb<sup>2+</sup>", redHtml: "Pb(s)", n: 2, E0: -0.13, color: "#52525b", isMetal: true },
+        { id: "H2", name: "Idrogeno (SHE)", ox: "2 H⁺", red: "H₂(g)", oxHtml: "2 H<sup>+</sup>", redHtml: "H<sub>2</sub>(g)", n: 2, E0: 0.00, color: "#38bdf8", isMetal: false, inert: "Pt" },
+        { id: "Cu", name: "Rame (II)", ox: "Cu²⁺", red: "Cu(s)", oxHtml: "Cu<sup>2+</sup>", redHtml: "Cu(s)", n: 2, E0: 0.34, color: "#d97706", isMetal: true },
+        { id: "Ag", name: "Argento", ox: "Ag⁺", red: "Ag(s)", oxHtml: "Ag<sup>+</sup>", redHtml: "Ag(s)", n: 1, E0: 0.80, color: "#e2e8f0", isMetal: true },
+        { id: "Hg", name: "Mercurio (II)", ox: "Hg²⁺", red: "Hg(l)", oxHtml: "Hg<sup>2+</sup>", redHtml: "Hg(l)", n: 2, E0: 0.85, color: "#94a3b8", isMetal: true },
+        { id: "Pd", name: "Palladio", ox: "Pd²⁺", red: "Pd(s)", oxHtml: "Pd<sup>2+</sup>", redHtml: "Pd(s)", n: 2, E0: 0.99, color: "#cbd5e1", isMetal: true },
+        { id: "Pt", name: "Platino", ox: "Pt²⁺", red: "Pt(s)", oxHtml: "Pt<sup>2+</sup>", redHtml: "Pt(s)", n: 2, E0: 1.18, color: "#e5e7eb", isMetal: true },
+        { id: "Au", name: "Oro (III)", ox: "Au³⁺", red: "Au(s)", oxHtml: "Au<sup>3+</sup>", redHtml: "Au(s)", n: 3, E0: 1.50, color: "#eab308", isMetal: true },
+      ];
+
+      // Full standard potentials table (from Tabella_Potenziali.pdf)
+      const FULL_POTENTIALS = [
+        { half: "F₂(g) + 2 e⁻ ⇌ 2 F⁻", E0: 2.87 },
+        { half: "H₂O₂ + 2 H⁺ + 2 e⁻ ⇌ 2 H₂O", E0: 1.77 },
+        { half: "PbO₂(s) + SO₄²⁻ + 4 H⁺ + 2 e⁻ ⇌ PbSO₄(s) + 2 H₂O", E0: 1.69 },
+        { half: "MnO₄⁻ + 8 H⁺ + 5 e⁻ ⇌ Mn²⁺ + 4 H₂O", E0: 1.51 },
+        { half: "Au³⁺ + 3 e⁻ ⇌ Au(s)", E0: 1.50 },
+        { half: "Cl₂(g) + 2 e⁻ ⇌ 2 Cl⁻", E0: 1.36 },
+        { half: "Cr₂O₇²⁻ + 14 H⁺ + 6 e⁻ ⇌ 2 Cr³⁺ + 7 H₂O", E0: 1.33 },
+        { half: "O₂(g) + 4 H⁺ + 4 e⁻ ⇌ 2 H₂O", E0: 1.23 },
+        { half: "Br₂(l) + 2 e⁻ ⇌ 2 Br⁻", E0: 1.08 },
+        { half: "Pd²⁺ + 2 e⁻ ⇌ Pd(s)", E0: 0.99 },
+        { half: "NO₃⁻ + 4 H⁺ + 3 e⁻ ⇌ NO(g) + 2 H₂O", E0: 0.96 },
+        { half: "Hg²⁺ + 2 e⁻ ⇌ Hg(l)", E0: 0.85 },
+        { half: "Ag⁺ + e⁻ ⇌ Ag(s)", E0: 0.80 },
+        { half: "Fe³⁺ + e⁻ ⇌ Fe²⁺", E0: 0.77 },
+        { half: "O₂(g) + 2 H⁺ + 2 e⁻ ⇌ H₂O₂", E0: 0.68 },
+        { half: "I₂(s) + 2 e⁻ ⇌ 2 I⁻", E0: 0.54 },
+        { half: "Cu²⁺ + 2 e⁻ ⇌ Cu(s)", E0: 0.34 },
+        { half: "Sn⁴⁺ + 2 e⁻ ⇌ Sn²⁺", E0: 0.15 },
+        { half: "2 H⁺ + 2 e⁻ ⇌ H₂(g)  [Elettrodo Standard SHE]", E0: 0.00 },
+        { half: "Pb²⁺ + 2 e⁻ ⇌ Pb(s)", E0: -0.13 },
+        { half: "Sn²⁺ + 2 e⁻ ⇌ Sn(s)", E0: -0.14 },
+        { half: "Ni²⁺ + 2 e⁻ ⇌ Ni(s)", E0: -0.25 },
+        { half: "Co²⁺ + 2 e⁻ ⇌ Co(s)", E0: -0.28 },
+        { half: "Cd²⁺ + 2 e⁻ ⇌ Cd(s)", E0: -0.40 },
+        { half: "Fe²⁺ + 2 e⁻ ⇌ Fe(s)", E0: -0.44 },
+        { half: "Cr³⁺ + 3 e⁻ ⇌ Cr(s)", E0: -0.74 },
+        { half: "Zn²⁺ + 2 e⁻ ⇌ Zn(s)", E0: -0.76 },
+        { half: "2 H₂O + 2 e⁻ ⇌ H₂(g) + 2 OH⁻ (pH 14)", E0: -0.83 },
+        { half: "Mn²⁺ + 2 e⁻ ⇌ Mn(s)", E0: -1.18 },
+        { half: "Al³⁺ + 3 e⁻ ⇌ Al(s)", E0: -1.66 },
+        { half: "Mg²⁺ + 2 e⁻ ⇌ Mg(s)", E0: -2.37 },
+        { half: "Na⁺ + e⁻ ⇌ Na(s)", E0: -2.71 },
+        { half: "Ca²⁺ + 2 e⁻ ⇌ Ca(s)", E0: -2.87 },
+        { half: "K⁺ + e⁻ ⇌ K(s)", E0: -2.93 },
+        { half: "Li⁺ + e⁻ ⇌ Li(s)", E0: -3.04 },
+      ];
+
+      // ==================== ELECTROLYSIS SYSTEMS ====================
+      const ELECTROLYSIS_SYSTEMS = [
+        {
+          id: "nacl_fuso", name: "NaCl fuso (elettrolisi di sale fuso ~801 °C)",
+          cathodeEq: "Na⁺ + e⁻ → Na(l)", anodeEq: "2 Cl⁻ → Cl₂(g) + 2 e⁻",
+          overall: "2 NaCl(l) → 2 Na(l) + Cl₂(g)", emin: 4.07,
+          catProduct: { label: "Sodio metallico Na(l)", isGas: false, M: 22.99, z: 1 },
+          anProduct: { label: "Cloro gassoso Cl₂(g)", isGas: true, M: 70.90, z: 2 },
+          note: "In assenza di acqua (sale fuso) Na⁺ si riduce direttamente a sodio metallico al catodo (−) e Cl⁻ si ossida a Cl₂ all'anodo (+)."
+        },
+        {
+          id: "nacl_aq", name: "NaCl(aq) concentrata — Processo Cloro-Soda",
+          cathodeEq: "2 H₂O + 2 e⁻ → H₂(g) + 2 OH⁻", anodeEq: "2 Cl⁻ → Cl₂(g) + 2 e⁻",
+          overall: "2 NaCl(aq) + 2 H₂O(l) → H₂(g) + Cl₂(g) + 2 NaOH(aq)", emin: 2.19,
+          catProduct: { label: "Idrogeno gassoso H₂(g)", isGas: true, M: 2.016, z: 2 },
+          anProduct: { label: "Cloro gassoso Cl₂(g)", isGas: true, M: 70.90, z: 2 },
+          note: "Al catodo si riduce H₂O (non Na⁺, perché E°(H₂O) > E°(Na⁺)) liberando H₂ e rendendo la soluzione basica (NaOH). All'anodo per sovratensione dell'O₂ si sviluppa Cl₂."
+        },
+        {
+          id: "cuso4_aq", name: "CuSO₄(aq) con elettrodi inerti (o raffinazione Cu)",
+          cathodeEq: "Cu²⁺ + 2 e⁻ → Cu(s)", anodeEq: "2 H₂O → O₂(g) + 4 H⁺ + 4 e⁻",
+          overall: "2 Cu²⁺ + 2 H₂O → 2 Cu(s) + O₂(g) + 4 H⁺", emin: 0.89,
+          catProduct: { label: "Rame metallico Cu(s)", isGas: false, M: 63.55, z: 2 },
+          anProduct: { label: "Ossigeno gassoso O₂(g)", isGas: true, M: 32.00, z: 4 },
+          note: "Cu²⁺ (+0,34 V) si riduce più facilmente dell'acqua, depositandosi come rame puro al catodo (−). Con anodo di rame impuro si ha l'elettroraffinazione industriale."
+        },
+        {
+          id: "agno3_aq", name: "AgNO₃(aq) — Galvanostegia (Argentatura)",
+          cathodeEq: "Ag⁺ + e⁻ → Ag(s)", anodeEq: "2 H₂O → O₂(g) + 4 H⁺ + 4 e⁻",
+          overall: "4 Ag⁺ + 2 H₂O → 4 Ag(s) + O₂(g) + 4 H⁺", emin: 0.43,
+          catProduct: { label: "Argento metallico Ag(s)", isGas: false, M: 107.87, z: 1 },
+          anProduct: { label: "Ossigeno gassoso O₂(g)", isGas: true, M: 32.00, z: 4 },
+          note: "Con z = 1 ed elevata massa molare (107,87 g/mol), l'argento deposita una massa notevole per Coulomb di carica (storicamente usato per definire l'Ampere)."
+        },
+        {
+          id: "h2o_acid", name: "Elettrolisi dell'Acqua acidulata (H₂SO₄ diluito)",
+          cathodeEq: "2 H⁺ + 2 e⁻ → H₂(g)", anodeEq: "2 H₂O → O₂(g) + 4 H⁺ + 4 e⁻",
+          overall: "2 H₂O(l) → 2 H₂(g) + O₂(g)", emin: 1.23,
+          catProduct: { label: "Idrogeno gassoso H₂(g)", isGas: true, M: 2.016, z: 2 },
+          anProduct: { label: "Ossigeno gassoso O₂(g)", isGas: true, M: 32.00, z: 4 },
+          note: "Il volume di H₂ al catodo è sempre esattamente il DOPPIO del volume di O₂ all'anodo (rapporto stechiometrico 2 : 1)."
+        },
+        {
+          id: "al2o3_fuso", name: "Al₂O₃ fusa in criolite — Processo Hall-Héroult",
+          cathodeEq: "Al³⁺ + 3 e⁻ → Al(l)", anodeEq: "2 O²⁻ → O₂(g) + 4 e⁻ (su anodi di C → CO₂)",
+          overall: "2 Al₂O₃(l) → 4 Al(l) + 3 O₂(g)", emin: 2.10,
+          catProduct: { label: "Alluminio metallico Al(l)", isGas: false, M: 26.98, z: 3 },
+          anProduct: { label: "Ossigeno O₂(g) (reagisce con C)", isGas: true, M: 32.00, z: 4 },
+          note: "Servono 3 moli di elettroni per ogni mole di Al (z = 3), motivo per cui la produzione primaria di alluminio è altamente energivora."
+        },
+        {
+          id: "aucl3_aq", name: "AuCl₃(aq) — Doratura Elettrolitica",
+          cathodeEq: "Au³⁺ + 3 e⁻ → Au(s)", anodeEq: "2 Cl⁻ → Cl₂(g) + 2 e⁻",
+          overall: "2 AuCl₃(aq) → 2 Au(s) + 3 Cl₂(g)", emin: 0.14,
+          catProduct: { label: "Oro metallico Au(s)", isGas: false, M: 196.97, z: 3 },
+          anProduct: { label: "Cloro gassoso Cl₂(g)", isGas: true, M: 70.90, z: 2 },
+          note: "Au³⁺ (+1,50 V) ha un potenziale molto positivo e si riduce facilmente al catodo formando un rivestimento sottile e uniforme di oro."
+        }
+      ];
+
+      // ==================== REDOX HALF-REACTION STEP-BY-STEP LIBRARY ====================
+      const REDOX_CASES = [
+        {
+          id: "mno4_fe", env: "acido", title: "Permanganato + Ferro(II) in ambiente acido",
+          unbalanced: "MnO₄⁻ + Fe²⁺ → Mn²⁺ + Fe³⁺  (ambiente acido)",
+          oxPair: "Fe²⁺ → Fe³⁺  (Fe: +2 → +3)",
+          redPair: "MnO₄⁻ → Mn²⁺  (Mn: +7 → +2)",
+          step2: "Gli atomi diversi da O e H (Fe e Mn) sono già 1 a sinistra e 1 a destra.",
+          step3: "Riduzione: 4 atomi di O a sinistra → aggiungo 4 H₂O a destra e 8 H⁺ a sinistra:<br/><code>MnO₄⁻ + 8 H⁺ → Mn²⁺ + 4 H₂O</code><br/>Ossidazione: nessun O o H da bilanciare (<code>Fe²⁺ → Fe³⁺</code>).",
+          step4: "Bilancio le cariche con gli elettroni:<br/>• Riduzione: carica sx (+7), dx (+2) → aggiungo <strong>5 e⁻</strong> a sinistra: <code>MnO₄⁻ + 8 H⁺ + 5 e⁻ → Mn²⁺ + 4 H₂O</code><br/>• Ossidazione: carica sx (+2), dx (+3) → aggiungo <strong>1 e⁻</strong> a destra: <code>Fe²⁺ → Fe³⁺ + 1 e⁻</code>",
+          step5: "m.c.m.(5, 1) = <strong>5 e⁻</strong>: moltiplico l'ossidazione × 5 e la riduzione × 1:<br/>• <code>5 Fe²⁺ → 5 Fe³⁺ + 5 e⁻</code><br/>• <code>MnO₄⁻ + 8 H⁺ + 5 e⁻ → Mn²⁺ + 4 H₂O</code>",
+          balanced: "MnO₄⁻ + 5 Fe²⁺ + 8 H⁺ → Mn²⁺ + 5 Fe³⁺ + 4 H₂O",
+          eCount: 5,
+          verify: "Atomi: 1 Mn, 5 Fe, 4 O, 8 H • Carica netta: (−1) + 5(+2) + 8(+1) = +17 a sx; (+2) + 5(+3) = +17 a dx ✅"
+        },
+        {
+          id: "cr2o7_fe", env: "acido", title: "Dicromato + Ferro(II) in ambiente acido",
+          unbalanced: "Cr₂O₇²⁻ + Fe²⁺ → Cr³⁺ + Fe³⁺  (ambiente acido)",
+          oxPair: "Fe²⁺ → Fe³⁺  (Fe: +2 → +3)",
+          redPair: "Cr₂O₇²⁻ → Cr³⁺  (Cr: +6 → +3)",
+          step2: "Bilancio gli atomi di cromo: <code>Cr₂O₇²⁻ → 2 Cr³⁺</code> (2 atomi di Cr per lato).",
+          step3: "Aggiungo 7 H₂O a destra per i 7 O e 14 H⁺ a sinistra:<br/><code>Cr₂O₇²⁻ + 14 H⁺ → 2 Cr³⁺ + 7 H₂O</code>",
+          step4: "Bilancio le cariche:<br/>• Riduzione: sx (−2 + 14 = +12), dx (2×+3 = +6) → aggiungo <strong>6 e⁻</strong> a sinistra.<br/>• Ossidazione: <code>Fe²⁺ → Fe³⁺ + 1 e⁻</code>.",
+          step5: "m.c.m.(6, 1) = <strong>6 e⁻</strong>: moltiplico l'ossidazione × 6 e sommo.",
+          balanced: "Cr₂O₇²⁻ + 6 Fe²⁺ + 14 H⁺ → 2 Cr³⁺ + 6 Fe³⁺ + 7 H₂O",
+          eCount: 6,
+          verify: "Atomi: 2 Cr, 6 Fe, 7 O, 14 H • Carica netta: +24 a sx e +24 a dx ✅"
+        },
+        {
+          id: "cu_no3", env: "acido", title: "Rame + Acido nitrico diluito (formazione di NO)",
+          unbalanced: "Cu + NO₃⁻ → Cu²⁺ + NO  (ambiente acido)",
+          oxPair: "Cu → Cu²⁺  (Cu: 0 → +2)",
+          redPair: "NO₃⁻ → NO  (N: +5 → +2)",
+          step2: "Cu e N sono già bilanciati (1 per lato).",
+          step3: "Riduzione: 3 O a sx e 1 O a dx → aggiungo 2 H₂O a dx e 4 H⁺ a sx:<br/><code>NO₃⁻ + 4 H⁺ → NO + 2 H₂O</code>",
+          step4: "Bilancio le cariche:<br/>• Ossidazione: <code>Cu → Cu²⁺ + 2 e⁻</code><br/>• Riduzione: sx (+3), dx (0) → <code>NO₃⁻ + 4 H⁺ + 3 e⁻ → NO + 2 H₂O</code>",
+          step5: "m.c.m.(2, 3) = <strong>6 e⁻</strong>: moltiplico ossidazione × 3 e riduzione × 2.",
+          balanced: "3 Cu + 2 NO₃⁻ + 8 H⁺ → 3 Cu²⁺ + 2 NO + 4 H₂O",
+          eCount: 6,
+          verify: "Atomi: 3 Cu, 2 N, 6 O, 8 H • Carica netta: +6 a sx e +6 a dx ✅"
+        },
+        {
+          id: "mno4_c2o4", env: "acido", title: "Permanganato + Ossalato (titolazione permanganometrica)",
+          unbalanced: "MnO₄⁻ + C₂O₄²⁻ → Mn²⁺ + CO₂  (ambiente acido)",
+          oxPair: "C₂O₄²⁻ → 2 CO₂  (C: +3 → +4)",
+          redPair: "MnO₄⁻ → Mn²⁺  (Mn: +7 → +2)",
+          step2: "Bilancio il carbonio nell'ossidazione: <code>C₂O₇</code> → <code>C₂O₄²⁻ → 2 CO₂</code> (2 C per lato; gli O sono già 4 per lato!).",
+          step3: "Riduzione: aggiungo 4 H₂O a dx e 8 H⁺ a sx: <code>MnO₄⁻ + 8 H⁺ → Mn²⁺ + 4 H₂O</code>.",
+          step4: "Bilancio le cariche:<br/>• Ossidazione: <code>C₂O₄²⁻ → 2 CO₂ + 2 e⁻</code><br/>• Riduzione: <code>MnO₄⁻ + 8 H⁺ + 5 e⁻ → Mn²⁺ + 4 H₂O</code>",
+          step5: "m.c.m.(2, 5) = <strong>10 e⁻</strong>: ossidazione × 5, riduzione × 2.",
+          balanced: "2 MnO₄⁻ + 5 C₂O₄²⁻ + 16 H⁺ → 2 Mn²⁺ + 10 CO₂ + 8 H₂O",
+          eCount: 10,
+          verify: "Atomi: 2 Mn, 10 C, 28 O, 16 H • Carica netta: +4 a sx e +4 a dx ✅"
+        },
+        {
+          id: "io3_i", env: "acido", title: "Comproporzionamento Iodato + Ioduro → Iodio",
+          unbalanced: "IO₃⁻ + I⁻ → I₂  (ambiente acido)",
+          oxPair: "2 I⁻ → I₂  (I: −1 → 0)",
+          redPair: "2 IO₃⁻ → I₂  (I: +5 → 0)",
+          step2: "Bilancio lo iodio in entrambe le semireazioni: <code>2 I⁻ → I₂</code> e <code>2 IO₃⁻ → I₂</code>.",
+          step3: "Riduzione: 6 O a sx → aggiungo 6 H₂O a dx e 12 H⁺ a sx: <code>2 IO₃⁻ + 12 H⁺ → I₂ + 6 H₂O</code>.",
+          step4: "Cariche:<br/>• Ossidazione: <code>2 I⁻ → I₂ + 2 e⁻</code><br/>• Riduzione: sx (+10), dx (0) → <code>2 IO₃⁻ + 12 H⁺ + 10 e⁻ → I₂ + 6 H₂O</code>",
+          step5: "m.c.m.(2, 10) = <strong>10 e⁻</strong>: moltiplico l'ossidazione × 5, sommo e divido tutti i coefficienti per 2!",
+          balanced: "IO₃⁻ + 5 I⁻ + 6 H⁺ → 3 I₂ + 3 H₂O",
+          eCount: 5,
+          verify: "Atomi: 6 I, 3 O, 6 H • Carica netta: 0 a sx e 0 a dx ✅"
+        },
+        {
+          id: "cl2_disprop", env: "basico", title: "Disproporzionamento del Cloro in ambiente basico",
+          unbalanced: "Cl₂ → Cl⁻ + ClO⁻  (ambiente basico)",
+          oxPair: "Cl₂ → 2 ClO⁻  (Cl: 0 → +1)",
+          redPair: "Cl₂ → 2 Cl⁻  (Cl: 0 → −1)",
+          step2: "Bilancio il cloro: <code>Cl₂ → 2 ClO⁻</code> (ox) e <code>Cl₂ → 2 Cl⁻</code> (red).",
+          step3: "In <strong>ambiente basico</strong>: nell'ossidazione mancano 2 O a sinistra → aggiungo 2 H₂O a sx e 4 H⁺ a dx, poi neutralizzo i 4 H⁺ sommando 4 OH⁻ a entrambi i lati (4 H⁺ + 4 OH⁻ = 4 H₂O, semplifico 2 H₂O):<br/><code>Cl₂ + 4 OH⁻ → 2 ClO⁻ + 2 H₂O</code>",
+          step4: "Cariche:<br/>• Ossidazione: sx (−4), dx (−2) → <code>Cl₂ + 4 OH⁻ → 2 ClO⁻ + 2 H₂O + 2 e⁻</code><br/>• Riduzione: <code>Cl₂ + 2 e⁻ → 2 Cl⁻</code>",
+          step5: "Gli elettroni sono già uguali (<strong>2 e⁻</strong>). Sommo e semplifico tutti i coefficienti dividendo per 2.",
+          balanced: "Cl₂ + 2 OH⁻ → Cl⁻ + ClO⁻ + H₂O",
+          eCount: 1,
+          verify: "Atomi: 2 Cl, 2 O, 2 H • Carica netta: −2 a sx e −2 a dx ✅"
+        },
+        {
+          id: "mno4_i_base", env: "basico", title: "Permanganato + Ioduro in ambiente basico (formazione MnO₂)",
+          unbalanced: "MnO₄⁻ + I⁻ → MnO₂ + I₂  (ambiente basico)",
+          oxPair: "2 I⁻ → I₂  (I: −1 → 0)",
+          redPair: "MnO₄⁻ → MnO₂  (Mn: +7 → +4)",
+          step2: "Bilancio lo iodio: <code>2 I⁻ → I₂</code>; Mn già bilanciato.",
+          step3: "Riduzione in ambiente basico: 4 O a sx, 2 O a dx → metto 2 H₂O a sx e 4 OH⁻ a dx:<br/><code>MnO₄⁻ + 2 H₂O → MnO₂ + 4 OH⁻</code>",
+          step4: "Cariche:<br/>• Ossidazione: <code>2 I⁻ → I₂ + 2 e⁻</code><br/>• Riduzione: sx (−1), dx (−4) → <code>MnO₄⁻ + 2 H₂O + 3 e⁻ → MnO₂ + 4 OH⁻</code>",
+          step5: "m.c.m.(2, 3) = <strong>6 e⁻</strong>: moltiplico ossidazione × 3 e riduzione × 2, poi sommo.",
+          balanced: "2 MnO₄⁻ + 6 I⁻ + 4 H₂O → 2 MnO₂ + 3 I₂ + 8 OH⁻",
+          eCount: 6,
+          verify: "Atomi: 2 Mn, 6 I, 12 O, 8 H • Carica netta: −8 a sx e −8 a dx ✅"
+        },
+        {
+          id: "croh3_clo", env: "basico", title: "Idrossido di Cromo(III) + Ipoclorito in ambiente basico",
+          unbalanced: "Cr(OH)₃ + ClO⁻ → CrO₄²⁻ + Cl⁻  (ambiente basico)",
+          oxPair: "Cr(OH)₃ → CrO₄²⁻  (Cr: +3 → +6)",
+          redPair: "ClO⁻ → Cl⁻  (Cl: +1 → −1)",
+          step2: "Cr e Cl sono già 1 per lato.",
+          step3: "Ambiente basico:<br/>• Ossidazione: <code>Cr(OH)₃ + 5 OH⁻ → CrO₄²⁻ + 4 H₂O</code><br/>• Riduzione: <code>ClO⁻ + H₂O → Cl⁻ + 2 OH⁻</code>",
+          step4: "Cariche:<br/>• Ossidazione: sx (−5), dx (−2) → <code>Cr(OH)₃ + 5 OH⁻ → CrO₄²⁻ + 4 H₂O + 3 e⁻</code><br/>• Riduzione: sx (−1), dx (−3) → <code>ClO⁻ + H₂O + 2 e⁻ → Cl⁻ + 2 OH⁻</code>",
+          step5: "m.c.m.(3, 2) = <strong>6 e⁻</strong>: ossidazione × 2, riduzione × 3; semplifico H₂O (8 − 3 = 5) e OH⁻ (10 − 6 = 4).",
+          balanced: "2 Cr(OH)₃ + 3 ClO⁻ + 4 OH⁻ → 2 CrO₄²⁻ + 3 Cl⁻ + 5 H₂O",
+          eCount: 6,
+          verify: "Atomi: 2 Cr, 3 Cl, 13 O, 10 H • Carica netta: −7 a sx e −7 a dx ✅"
+        }
+      ];
+
+      // ==================== TAB NAVIGATION ====================
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+          document.getElementById("view-" + btn.dataset.tab).classList.add("active");
+        });
+      });
+
+      // ==================== TAB 1: GALVANIC CELL ====================
+      function populateCellSelectors() {
+        const opts = ELECTRODES.map(e => `<option value="${e.id}">${e.red} / ${e.ox} — ${e.name} (E° = ${fmtSign(e.E0)} V)</option>`).join("");
+        document.getElementById("cellElecA").innerHTML = opts;
+        document.getElementById("cellElecB").innerHTML = opts;
+        document.getElementById("cellElecA").value = "Zn";
+        document.getElementById("cellElecB").value = "Cu";
+        renderGalvanicCell();
+      }
+
+      function renderGalvanicCell() {
+        const idA = document.getElementById("cellElecA").value;
+        const idB = document.getElementById("cellElecB").value;
+        const cA = parseFloat(document.getElementById("cellConcA").value) || 1;
+        const cB = parseFloat(document.getElementById("cellConcB").value) || 1;
+        const stage = document.getElementById("galvanicStage");
+
+        const elA = ELECTRODES.find(e => e.id === idA);
+        const elB = ELECTRODES.find(e => e.id === idB);
+
+        if (idA === idB) {
+          // Concentration cell!
+          const Econc = (RT_OVER_F_298 / elA.n) * Math.log10(Math.max(cA, cB) / Math.min(cA, cB));
+          stage.innerHTML = `
+            <div class="alert-box alert-amber">
+              <strong>Hai scelto lo stesso metallo (${elA.name}) su entrambi gli elettrodi!</strong><br/>
+              ΔE° = 0,00 V. ${Math.abs(cA - cB) > 1e-9
+                ? `Poiché le concentrazioni sono diverse (${fmtNum(cA, 4)} M vs ${fmtNum(cB, 4)} M), si forma una <strong>pila a concentrazione</strong> con f.e.m. <strong>E = +${fmtNum(Econc, 3)} V</strong> (anodo = comparto più diluito).`
+                : `Con concentrazioni uguali non circola corrente (E = 0,00 V). Scegli due metalli diversi per costruire una pila galvanica!`}
+            </div>
+          `;
+          return;
+        }
+
+        // Determine Anode (lower E0) and Cathode (higher E0)
+        const aIsAnode = elA.E0 < elB.E0;
+        const anode = aIsAnode ? elA : elB;
+        const cathode = aIsAnode ? elB : elA;
+        const cAn = aIsAnode ? cA : cB;
+        const cCat = aIsAnode ? cB : cA;
+
+        const dE0 = cathode.E0 - anode.E0;
+        const nTot = lcm(anode.n, cathode.n);
+        const mAn = nTot / anode.n;
+        const mCat = nTot / cathode.n;
+
+        // Nernst: Q = [An_ox]^mAn / [Cat_ox]^mCat
+        const Q = Math.pow(cAn, mAn) / Math.pow(cCat, mCat);
+        const Ecell = dE0 - (RT_OVER_F_298 / nTot) * Math.log10(Q);
+        const dG0_kJ = (-nTot * FARADAY * dE0) / 1000;
+        const logK = (nTot * dE0) / RT_OVER_F_298;
+
+        const cAnStr = mAn > 1 ? mAn + " " : "";
+        const cCatStr = mCat > 1 ? mCat + " " : "";
+        const overallEq = `${cAnStr}${anode.redHtml} + ${cCatStr}${cathode.oxHtml} → ${cAnStr}${anode.oxHtml} + ${cCatStr}${cathode.redHtml}`;
+        const iupacNotation = `${anode.inert ? anode.inert + "(s) | " : ""}${anode.red} | ${anode.ox} (${fmtNum(cAn, 3)} M) || ${cathode.ox} (${fmtNum(cCat, 3)} M) | ${cathode.red}${cathode.inert ? " | " + cathode.inert + "(s)" : ""}`;
+
+        // Dynamic SVG Galvanic Cell Diagram
+        const svgHtml = `
+          <svg viewBox="0 0 680 250" style="max-width:680px; width:100%; height:auto;">
+            <!-- Wire & Voltmeter -->
+            <path d="M 145 75 L 145 28 L 300 28" fill="none" stroke="#1e293b" stroke-width="3"/>
+            <path d="M 380 28 L 535 28 L 535 75" fill="none" stroke="#1e293b" stroke-width="3"/>
+            <circle cx="340" cy="28" r="24" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+            <text x="340" y="25" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="800">V</text>
+            <text x="340" y="39" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">${fmtSign(Ecell)}V</text>
+            <!-- Electron flow arrow -->
+            <text x="225" y="19" text-anchor="middle" fill="#dc2626" font-size="12" font-weight="800">e⁻ ────▶</text>
+            <text x="455" y="19" text-anchor="middle" fill="#059669" font-size="12" font-weight="800">────▶ e⁻</text>
+
+            <!-- Left Beaker (Anode) -->
+            <rect x="65" y="100" width="180" height="125" rx="10" fill="#fef2f2" stroke="#94a3b8" stroke-width="2.5"/>
+            <rect x="68" y="135" width="174" height="87" rx="6" fill="#fee2e2" opacity="0.85"/>
+            <rect x="130" y="75" width="30" height="115" rx="4" fill="${anode.color}" stroke="#334155" stroke-width="2"/>
+            <text x="145" y="242" text-anchor="middle" fill="#dc2626" font-size="12.5" font-weight="800">ANODO (−) • OSSIDAZIONE</text>
+            <text x="145" y="128" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="800">${anode.red}</text>
+            <text x="145" y="208" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="700">${anode.ox} (${fmtNum(cAn, 2)} M)</text>
+
+            <!-- Right Beaker (Cathode) -->
+            <rect x="435" y="100" width="180" height="125" rx="10" fill="#ecfdf5" stroke="#94a3b8" stroke-width="2.5"/>
+            <rect x="438" y="135" width="174" height="87" rx="6" fill="#d1fae5" opacity="0.85"/>
+            <rect x="520" y="75" width="30" height="115" rx="4" fill="${cathode.color}" stroke="#334155" stroke-width="2"/>
+            <text x="535" y="242" text-anchor="middle" fill="#059669" font-size="12.5" font-weight="800">CATODO (+) • RIDUZIONE</text>
+            <text x="535" y="128" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="800">${cathode.red}</text>
+            <text x="535" y="208" text-anchor="middle" fill="#065f46" font-size="12" font-weight="700">${cathode.ox} (${fmtNum(cCat, 2)} M)</text>
+
+            <!-- Salt Bridge -->
+            <path d="M 210 175 L 210 112 Q 210 92 230 92 L 450 92 Q 470 92 470 112 L 470 175" fill="none" stroke="#f59e0b" stroke-width="18" stroke-linecap="round" opacity="0.45"/>
+            <path d="M 210 175 L 210 112 Q 210 92 230 92 L 450 92 Q 470 92 470 112 L 470 175" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="5,4"/>
+            <text x="340" y="80" text-anchor="middle" fill="#92400e" font-size="11.5" font-weight="800">Ponte Salino (KNO₃)</text>
+            <text x="340" y="109" text-anchor="middle" fill="#92400e" font-size="11" font-weight="700">◀ NO₃⁻ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; K⁺ ▶</text>
+          </svg>
+        `;
+
+        stage.innerHTML = `
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem;">
+            <div class="chem-eq">${overallEq}</div>
+            <span class="tag ${Ecell > 0 ? "tag-cathode" : "tag-anode"}">${Ecell > 0 ? "✅ Reazione Spontanea (ΔE > 0, ΔG < 0)" : "⚠️ Polarità invertita per effetto Nernst!"}</span>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-box"><div class="kpi-lbl">ΔE° Standard</div><div class="kpi-val" style="color:var(--primary);">${fmtSign(dE0)} V</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">E<sub>cella</sub> (Nernst 25 °C)</div><div class="kpi-val" style="color:var(--cathode);">${fmtSign(Ecell, 3)} V</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">Elettroni n</div><div class="kpi-val">${nTot} e⁻</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">ΔG° = −nFΔE°</div><div class="kpi-val" style="font-size:1.05rem;">${fmtNum(dG0_kJ, 1)} kJ/mol</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">log₁₀(K<sub>eq</sub>)</div><div class="kpi-val" style="font-size:1.05rem;">${fmtNum(logK, 1)}</div></div>
+          </div>
+
+          <div class="cell-svg-wrap">${svgHtml}</div>
+
+          <div class="grid-2" style="margin-top:0.85rem;">
+            <div class="step-box" style="margin:0; border-left-color:var(--anode);">
+              <strong style="color:var(--anode);">Anodo (−) — Ossidazione (${anode.name}, E° = ${fmtSign(anode.E0)} V):</strong><br/>
+              <code>${anode.redHtml} → ${anode.oxHtml} + ${anode.n} e⁻</code><br/>
+              Poiché ha E° <em>più basso</em>, cede elettroni e l'elettrodo si consuma (si ossida in soluzione).
+            </div>
+            <div class="step-box" style="margin:0; border-left-color:var(--cathode);">
+              <strong style="color:var(--cathode);">Catodo (+) — Riduzione (${cathode.name}, E° = ${fmtSign(cathode.E0)} V):</strong><br/>
+              <code>${cathode.oxHtml} + ${cathode.n} e⁻ → ${cathode.redHtml}</code><br/>
+              Poiché ha E° <em>più alto</em>, acquista elettroni e la massa dell'elettrodo aumenta.
+            </div>
+          </div>
+          <div class="step-box">
+            <strong>Notazione convenzionale IUPAC:</strong> <code>${iupacNotation}</code><br/>
+            <strong>Calcolo Nernst:</strong> E = ΔE° − (0,0592 / ${nTot}) · log(${fmtNum(Q, 4)}) = ${fmtSign(dE0)} − (${fmtNum((RT_OVER_F_298 / nTot) * Math.log10(Q), 3)}) = <strong>${fmtSign(Ecell, 3)} V</strong>.
+          </div>
+        `;
+      }
+
+      ["cellElecA", "cellElecB", "cellConcA", "cellConcB"].forEach(id => {
+        document.getElementById(id).addEventListener("input", renderGalvanicCell);
+        document.getElementById(id).addEventListener("change", renderGalvanicCell);
+      });
+      document.querySelectorAll("[data-cell]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const [a, b, ca, cb] = btn.dataset.cell.split("|");
+          document.getElementById("cellElecA").value = a;
+          document.getElementById("cellElecB").value = b;
+          document.getElementById("cellConcA").value = ca;
+          document.getElementById("cellConcB").value = cb;
+          renderGalvanicCell();
+        });
+      });
+
+      // ==================== TAB 2: ELECTROLYSIS & FARADAY ====================
+      function populateElSystems() {
+        document.getElementById("elSystem").innerHTML = ELECTROLYSIS_SYSTEMS.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
+        renderElectrolysis();
+      }
+
+      function renderElectrolysis() {
+        const sys = ELECTROLYSIS_SYSTEMS.find(s => s.id === document.getElementById("elSystem").value) || ELECTROLYSIS_SYSTEMS[0];
+        const I = parseFloat(document.getElementById("elCurrent").value);
+        const mins = parseFloat(document.getElementById("elMinutes").value);
+        const stage = document.getElementById("electrolysisStage");
+        if (!isFinite(I) || I <= 0 || !isFinite(mins) || mins <= 0) {
+          stage.innerHTML = `<div class="alert-box alert-red">Inserisci corrente I &gt; 0 e tempo t &gt; 0.</div>`;
+          return;
+        }
+        const tSec = mins * 60;
+        const Q = I * tSec;
+        const nE = Q / FARADAY;
+
+        const catMol = nE / sys.catProduct.z;
+        const catMass = catMol * sys.catProduct.M;
+        const catVolStp = sys.catProduct.isGas ? catMol * 22.414 : null;
+
+        const anMol = nE / sys.anProduct.z;
+        const anMass = anMol * sys.anProduct.M;
+        const anVolStp = sys.anProduct.isGas ? anMol * 22.414 : null;
+
+        stage.innerHTML = `
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem;">
+            <div class="chem-eq">${sys.overall}</div>
+            <span class="tag tag-amber">Tensione minima teorica E<sub>min</sub> ≈ ${fmtNum(sys.emin)} V</span>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-box"><div class="kpi-lbl">Carica Q = I·t</div><div class="kpi-val">${Q.toLocaleString("it-IT", { maximumFractionDigits: 0 })} C</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">Moli elettroni n(e⁻)</div><div class="kpi-val">${fmtNum(nE, 4)} mol</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">Catodo (−): ${sys.catProduct.label.split(" ")[0]}</div><div class="kpi-val" style="color:var(--cathode);">${sys.catProduct.isGas ? fmtNum(catVolStp, 2) + " L (STP)" : fmtNum(catMass, 2) + " g"}</div></div>
+            <div class="kpi-box"><div class="kpi-lbl">Anodo (+): ${sys.anProduct.label.split(" ")[0]}</div><div class="kpi-val" style="color:var(--anode);">${sys.anProduct.isGas ? fmtNum(anVolStp, 2) + " L (STP)" : fmtNum(anMass, 2) + " g"}</div></div>
+          </div>
+
+          <div class="grid-2" style="margin-top:0.85rem;">
+            <div class="step-box" style="margin:0; border-left-color:var(--cathode);">
+              <strong style="color:var(--cathode);">Catodo (−) — Riduzione:</strong> <code>${sys.cathodeEq}</code><br/>
+              • Prodotto: <strong>${sys.catProduct.label}</strong> (z = ${sys.catProduct.z} e⁻/mol)<br/>
+              • Moli: n = ${fmtNum(nE, 4)} / ${sys.catProduct.z} = <strong>${fmtNum(catMol, 4)} mol</strong><br/>
+              • Massa: <strong>${fmtNum(catMass, 3)} g</strong>${catVolStp !== null ? ` • Volume: <strong>${fmtNum(catVolStp, 2)} L</strong> (STP) / <strong>${fmtNum(catMol * 24.465, 2)} L</strong> (25 °C)` : ""}
+            </div>
+            <div class="step-box" style="margin:0; border-left-color:var(--anode);">
+              <strong style="color:var(--anode);">Anodo (+) — Ossidazione:</strong> <code>${sys.anodeEq}</code><br/>
+              • Prodotto: <strong>${sys.anProduct.label}</strong> (z = ${sys.anProduct.z} e⁻/mol)<br/>
+              • Moli: n = ${fmtNum(nE, 4)} / ${sys.anProduct.z} = <strong>${fmtNum(anMol, 4)} mol</strong><br/>
+              • Massa: <strong>${fmtNum(anMass, 3)} g</strong>${anVolStp !== null ? ` • Volume: <strong>${fmtNum(anVolStp, 2)} L</strong> (STP) / <strong>${fmtNum(anMol * 24.465, 2)} L</strong> (25 °C)` : ""}
+            </div>
+          </div>
+          <div class="step-box"><strong>Spiegazione chimica:</strong> ${sys.note}</div>
+        `;
+      }
+
+      ["elSystem", "elCurrent", "elMinutes"].forEach(id => {
+        document.getElementById(id).addEventListener("input", renderElectrolysis);
+        document.getElementById(id).addEventListener("change", renderElectrolysis);
+      });
+      document.querySelectorAll("[data-el]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const [id, I, m] = btn.dataset.el.split("|");
+          document.getElementById("elSystem").value = id;
+          document.getElementById("elCurrent").value = I;
+          document.getElementById("elMinutes").value = m;
+          renderElectrolysis();
+        });
+      });
+
+      // ==================== TAB 3: REDOX HALF-REACTIONS ====================
+      function populateRedoxSelect() {
+        const env = document.getElementById("redoxEnvFilter").value;
+        const list = env === "all" ? REDOX_CASES : REDOX_CASES.filter(r => r.env === env);
+        document.getElementById("redoxSelect").innerHTML = list.map(r => `<option value="${r.id}">[${r.env.toUpperCase()}] ${r.title}</option>`).join("");
+        renderRedoxCase();
+      }
+
+      function renderRedoxCase() {
+        const c = REDOX_CASES.find(r => r.id === document.getElementById("redoxSelect").value) || REDOX_CASES[0];
+        document.getElementById("redoxStage").innerHTML = `
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.75rem;">
+            <div>
+              <div style="font-size:0.75rem; text-transform:uppercase; font-weight:750; color:var(--muted);">Equazione da bilanciare</div>
+              <div class="chem-eq">${c.unbalanced}</div>
+            </div>
+            <span class="tag ${c.env === "acido" ? "tag-anode" : "tag-blue"}">Ambiente ${c.env.toUpperCase()} • ${c.eCount} e⁻ scambiati</span>
+          </div>
+
+          <div class="step-item"><span class="step-num">Passo 1</span><strong>Separa le due semi-reazioni:</strong><br/>• Ossidazione: <code>${c.oxPair}</code><br/>• Riduzione: <code>${c.redPair}</code></div>
+          <div class="step-item"><span class="step-num">Passo 2</span><strong>Bilancia gli atomi diversi da O e H:</strong><br/>${c.step2}</div>
+          <div class="step-item"><span class="step-num">Passo 3</span><strong>Bilancia O con H₂O e H con ${c.env === "acido" ? "H⁺" : "OH⁻ / H₂O"}:</strong><br/>${c.step3}</div>
+          <div class="step-item"><span class="step-num">Passo 4</span><strong>Bilancia le cariche elettriche aggiungendo e⁻:</strong><br/>${c.step4}</div>
+          <div class="step-item"><span class="step-num">Passo 5</span><strong>Uguaglia gli elettroni scambiati (m.c.m.):</strong><br/>${c.step5}</div>
+          <div class="alert-box alert-green">
+            <strong>✅ Passo 6 — Equazione Ionica Netta Bilanciata:</strong><br/>
+            <div class="chem-eq" style="font-size:1.1rem; border-color:#10b981; margin-top:0.35rem;">${c.balanced}</div><br/>
+            <span style="font-size:0.84rem;">${c.verify}</span>
+          </div>
+        `;
+      }
+
+      document.getElementById("redoxEnvFilter").addEventListener("change", populateRedoxSelect);
+      document.getElementById("redoxSelect").addEventListener("change", renderRedoxCase);
+
+      // ==================== PARAMETRIC QUESTION GENERATOR ====================
+      function randPick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function generateQuestion(topicFilter) {
+        const topic = topicFilter === "all" ? randPick(["galvanic", "electrolysis", "redox"]) : topicFilter;
+
+        if (topic === "galvanic") {
+          const metals = ELECTRODES.filter(e => ["Mg","Al","Zn","Fe","Ni","Sn","Pb","Cu","Ag","Au"].includes(e.id));
+          const e1 = randPick(metals);
+          let e2 = randPick(metals);
+          while (e2.id === e1.id) e2 = randPick(metals);
+          const an = e1.E0 < e2.E0 ? e1 : e2;
+          const cat = e1.E0 < e2.E0 ? e2 : e1;
+          const dE0 = cat.E0 - an.E0;
+          const sub = randPick(["calc_E0", "who_anode", "electron_flow"]);
+          if (sub === "calc_E0") {
+            const opts = shuffle([
+              fmtSign(dE0) + " V",
+              fmtSign(-dE0) + " V",
+              fmtSign(Math.abs(cat.E0 + an.E0)) + " V",
+              fmtSign(dE0 + 0.45) + " V"
+            ]);
+            return {
+              topicLabel: "🔋 Cella Galvanica • Calcolo ΔE°", isNumeric: true, numVal: dE0,
+              promptHtml: `Calcola la f.e.m. standard <strong>ΔE°</strong> (in Volt) della cella galvanica costruita con <strong>${an.name}</strong> (E° = ${fmtSign(an.E0)} V) e <strong>${cat.name}</strong> (E° = ${fmtSign(cat.E0)} V).`,
+              correctDisplay: fmtSign(dE0) + " V",
+              options: opts,
+              expl: `Il catodo è ${cat.name} (E° maggiore = ${fmtSign(cat.E0)} V), l'anodo è ${an.name} (E° minore = ${fmtSign(an.E0)} V). ΔE° = E°<sub>cat</sub> − E°<sub>an</sub> = (${fmtSign(cat.E0)}) − (${fmtSign(an.E0)}) = <strong>${fmtSign(dE0)} V</strong>.`
+            };
+          } else if (sub === "who_anode") {
+            const correct = `${an.name} (${an.red} → ${an.ox} + ${an.n} e⁻)`;
+            return {
+              topicLabel: "🔋 Cella Galvanica • Anodo vs Catodo", isNumeric: false,
+              promptHtml: `In una pila costituita dalle semicelle <strong>${an.ox}/${an.red}</strong> (E° = ${fmtSign(an.E0)} V) e <strong>${cat.ox}/${cat.red}</strong> (E° = ${fmtSign(cat.E0)} V), quale elettrodo funge da <strong>Anodo (polo −, ossidazione)</strong>?`,
+              correctDisplay: correct,
+              options: shuffle([
+                correct,
+                `${cat.name} (${cat.red} → ${cat.ox} + ${cat.n} e⁻)`,
+                `${cat.name} (${cat.ox} + ${cat.n} e⁻ → ${cat.red})`,
+                `Entrambi gli elettrodi si ossidano contemporaneamente`
+              ]),
+              expl: `Funge da anodo la coppia con potenziale standard di riduzione E° <strong>più basso</strong> (${an.name}, ${fmtSign(an.E0)} V &lt; ${fmtSign(cat.E0)} V).`
+            };
+          } else {
+            const correct = `Dall'anodo di ${an.name} (−) al catodo di ${cat.name} (+)`;
+            return {
+              topicLabel: "🔋 Cella Galvanica • Flusso Elettroni", isNumeric: false,
+              promptHtml: `Nella pila spontanea <strong>${an.name} / ${cat.name}</strong> (E°(${an.id}) = ${fmtSign(an.E0)} V; E°(${cat.id}) = ${fmtSign(cat.E0)} V), in quale verso fluiscono gli elettroni nel circuito esterno?`,
+              correctDisplay: correct,
+              options: shuffle([
+                correct,
+                `Dal catodo di ${cat.name} (+) all'anodo di ${an.name} (−)`,
+                `Attraverso il ponte salino da ${an.name} a ${cat.name}`,
+                `Non fluiscono elettroni in assenza di un generatore esterno`
+              ]),
+              expl: `Nel circuito esterno gli elettroni viaggiano sempre dall'<strong>anodo (−)</strong> al <strong>catodo (+)</strong>, mentre nel ponte salino migrano solo gli ioni.`
+            };
+          }
+        }
+
+        if (topic === "electrolysis") {
+          const sub = randPick(["faraday_mass", "polarity", "aqueous_vs_molten"]);
+          if (sub === "faraday_mass") {
+            const choices = [
+              { sym: "Ag", M: 107.87, z: 1, ion: "Ag⁺" },
+              { sym: "Cu", M: 63.55, z: 2, ion: "Cu²⁺" },
+              { sym: "Al", M: 26.98, z: 3, ion: "Al³⁺" }
+            ];
+            const el = randPick(choices);
+            const I = randPick([2, 5, 10]);
+            const mins = randPick([15, 30, 60]);
+            const m = (el.M * I * mins * 60) / (el.z * FARADAY);
+            return {
+              topicLabel: "⚡ Elettrolisi • Leggi di Faraday", isNumeric: true, numVal: m,
+              promptHtml: `Quanti grammi di <strong>${el.sym}</strong> (M = ${fmtNum(el.M)} g/mol) si depositano al catodo facendo passare una corrente di <strong>${I} A</strong> per <strong>${mins} minuti</strong> in una soluzione contenente ioni <strong>${el.ion}</strong>?`,
+              correctDisplay: fmtNum(m, 2) + " g",
+              options: shuffle([
+                fmtNum(m, 2) + " g",
+                fmtNum(m * 2, 2) + " g",
+                fmtNum(m / 2, 2) + " g",
+                fmtNum(m * 1.45, 2) + " g"
+              ]),
+              expl: `Q = I·t = ${I} × ${mins * 60} = ${I * mins * 60} C; n(e⁻) = Q/96485 = ${fmtNum((I * mins * 60) / FARADAY, 4)} mol; m = (n(e⁻)/${el.z}) × ${fmtNum(el.M)} = <strong>${fmtNum(m, 2)} g</strong>.`
+            };
+          } else if (sub === "polarity") {
+            return {
+              topicLabel: "⚡ Elettrolisi • Teoria", isNumeric: false,
+              promptHtml: `In una <strong>cella elettrolitica</strong>, qual è la polarità degli elettrodi e dove avviene la riduzione?`,
+              correctDisplay: "Anodo positivo (+) = ossidazione; Catodo negativo (−) = riduzione",
+              options: shuffle([
+                "Anodo positivo (+) = ossidazione; Catodo negativo (−) = riduzione",
+                "Anodo negativo (−) = ossidazione; Catodo positivo (+) = riduzione",
+                "Anodo positivo (+) = riduzione; Catodo negativo (−) = ossidazione",
+                "La polarità non dipende dal generatore esterno"
+              ]),
+              expl: `Nell'elettrolisi le polarità sono invertite rispetto alla pila (anodo +, catodo −), ma vale sempre la regola universale: <strong>anodo = ossidazione, catodo = riduzione</strong>.`
+            };
+          } else {
+            return {
+              topicLabel: "⚡ Elettrolisi • NaCl(aq) vs NaCl fuso", isNumeric: false,
+              promptHtml: `Quale prodotto si forma al <strong>catodo (−)</strong> durante l'elettrolisi di una soluzione acquosa di <strong>NaCl(aq)</strong>?`,
+              correctDisplay: "Idrogeno gassoso H₂(g) (con formazione di ioni OH⁻)",
+              options: shuffle([
+                "Idrogeno gassoso H₂(g) (con formazione di ioni OH⁻)",
+                "Sodio metallico Na(s)",
+                "Cloro gassoso Cl₂(g)",
+                "Ossigeno gassoso O₂(g)"
+              ]),
+              expl: `In acqua H₂O si riduce molto più facilmente di Na⁺ (E° = −2,71 V), producendo <strong>H₂(g)</strong> e ioni OH⁻ al catodo (processo cloro-soda).`
+            };
+          }
+        }
+
+        // Redox half-reactions
+        const c = randPick(REDOX_CASES);
+        const sub = randPick(["e_count", "balanced_eq"]);
+        if (sub === "e_count") {
+          const opts = shuffle([String(c.eCount), String(c.eCount + 2), String(Math.max(1, c.eCount - 2)), String(c.eCount * 2)]);
+          return {
+            topicLabel: "⚖️ REDOX • Elettroni Scambiati", isNumeric: true, numVal: c.eCount,
+            promptHtml: `Bilanciando con il metodo delle semi-reazioni la seguente redox:<br/><code>${c.unbalanced}</code><br/>Quanti <strong>elettroni (e⁻)</strong> vengono complessivamente scambiati nell'equazione bilanciata ai minimi coefficienti interi?`,
+            correctDisplay: String(c.eCount),
+            options: [...new Set(opts)].length === 4 ? opts : shuffle([String(c.eCount), "2", "4", "8"]),
+            expl: `Equazione bilanciata: <code>${c.balanced}</code> (${c.eCount} e⁻ scambiati). ${c.verify}`
+          };
+        } else {
+          const others = shuffle(REDOX_CASES.filter(r => r.id !== c.id)).slice(0, 3).map(r => r.balanced);
+          return {
+            topicLabel: "⚖️ REDOX • Bilanciamento a Semi-Reazioni", isNumeric: false,
+            promptHtml: `Individua l'equazione ionica netta correttamente bilanciata con il metodo delle semi-reazioni per:<br/><code>${c.unbalanced}</code>`,
+            correctDisplay: c.balanced,
+            options: shuffle([c.balanced, ...others]),
+            expl: `${c.step5}<br/>Risultato: <code>${c.balanced}</code>. ${c.verify}`
+          };
+        }
+      }
+
+      // ==================== TAB 4: PALESTRA ====================
+      let trStats = { ok: 0, ko: 0, streak: 0 };
+      let currentTrQ = null;
+      function checkAns(q, raw, isFree) {
+        if (!isFree) return raw === q.correctDisplay;
+        const v = parseFloat(String(raw || "").replace(",", ".").replace(/[^0-9.\-+]/g, ""));
+        return isFinite(v) && Math.abs(v - q.numVal) <= Math.max(0.06, Math.abs(q.numVal) * 0.03);
+      }
+
+      function renderNextTrainerQ() {
+        currentTrQ = generateQuestion(document.getElementById("trTopic").value);
+        const isFree = document.getElementById("trAnsMode").value === "free" && currentTrQ.isNumeric;
+        const card = document.getElementById("trainerQuestionCard");
+        const bodyHtml = isFree
+          ? `<div style="display:flex; flex-wrap:wrap; gap:0.6rem; max-width:420px; margin-top:0.85rem;">
+               <input type="text" id="trFreeInp" placeholder="Inserisci il valore numerico..." autocomplete="off" style="flex:1;" />
+               <button class="btn btn-primary" id="btnCheckTrFree" type="button">Verifica</button>
+             </div>`
+          : `<div style="margin-top:0.9rem;">` + currentTrQ.options.map((opt, i) =>
+              `<button class="opt-btn tr-opt" data-val="${opt.replace(/"/g, "&quot;")}" type="button">
+                 <span class="tag tag-purple">${String.fromCharCode(65 + i)}</span>
+                 <span>${opt}</span>
+               </button>`
+            ).join("") + `</div>`;
+
+        card.innerHTML = `
+          <div style="margin-bottom:0.65rem;"><span class="tag tag-purple">${currentTrQ.topicLabel}</span></div>
+          <div style="font-size:1.05rem;">${currentTrQ.promptHtml}</div>
+          ${bodyHtml}
+          <div id="trFeedback"></div>
+        `;
+
+        function showRes(ok, chosen) {
+          if (ok) { trStats.ok++; trStats.streak++; } else { trStats.ko++; trStats.streak = 0; }
+          document.getElementById("trainerScorePill").textContent = `✅ ${trStats.ok}  |  ❌ ${trStats.ko}  |  🔥 Serie: ${trStats.streak}`;
+          document.getElementById("trFeedback").innerHTML = `
+            <div class="feedback-banner ${ok ? "ok" : "ko"}">
+              <div style="font-weight:800; margin-bottom:0.3rem;">${ok ? "✅ Risposta Corretta!" : `❌ Non esatto (hai risposto: ${chosen || "vuoto"}). Risposta attesa: ${currentTrQ.correctDisplay}`}</div>
+              <div>${currentTrQ.expl}</div>
+            </div>
+          `;
+        }
+
+        if (isFree) {
+          const inp = document.getElementById("trFreeInp");
+          const btn = document.getElementById("btnCheckTrFree");
+          const run = () => { if (btn.disabled) return; btn.disabled = true; inp.disabled = true; showRes(checkAns(currentTrQ, inp.value, true), inp.value); };
+          btn.addEventListener("click", run);
+          inp.addEventListener("keydown", e => { if (e.key === "Enter") run(); });
+          inp.focus();
+        } else {
+          card.querySelectorAll(".tr-opt").forEach(b => {
+            b.addEventListener("click", () => {
+              card.querySelectorAll(".tr-opt").forEach(x => x.disabled = true);
+              const ok = b.dataset.val === currentTrQ.correctDisplay;
+              b.classList.add(ok ? "ok" : "ko");
+              if (!ok) card.querySelectorAll(".tr-opt").forEach(x => { if (x.dataset.val === currentTrQ.correctDisplay) x.classList.add("ok"); });
+              showRes(ok, b.dataset.val);
+            });
+          });
+        }
+      }
+      document.getElementById("btnNextTrainerQ").addEventListener("click", renderNextTrainerQ);
+      document.getElementById("trTopic").addEventListener("change", renderNextTrainerQ);
+      document.getElementById("trAnsMode").addEventListener("change", renderNextTrainerQ);
+
+      // ==================== TAB 5: VERIFICA AUTOMATICA ====================
+      let examQs = [];
+      function startExam() {
+        const preset = document.getElementById("exPreset").value;
+        const ansMode = document.getElementById("exAnsMode").value;
+        examQs = [];
+        if (preset === "full18") {
+          for (let i = 0; i < 6; i++) examQs.push(generateQuestion("galvanic"));
+          for (let i = 0; i < 6; i++) examQs.push(generateQuestion("electrolysis"));
+          for (let i = 0; i < 6; i++) examQs.push(generateQuestion("redox"));
+        } else {
+          const t = preset.split("_")[0];
+          for (let i = 0; i < 12; i++) examQs.push(generateQuestion(t));
+        }
+
+        const area = document.getElementById("examArea");
+        let html = `<div id="examScoreBanner"></div>`;
+        examQs.forEach((q, idx) => {
+          const isFree = ansMode === "free" && q.isNumeric;
+          const bodyHtml = isFree
+            ? `<input type="text" class="ex-free-inp" data-idx="${idx}" placeholder="Valore numerico..." style="max-width:280px; margin-top:0.55rem;" />`
+            : `<div style="margin-top:0.55rem;">` + q.options.map((opt, oi) =>
+                `<label style="display:flex; align-items:center; gap:0.55rem; padding:0.42rem 0.65rem; border:1px solid var(--border); border-radius:8px; margin-bottom:0.35rem; cursor:pointer; background:var(--surface-alt);">
+                   <input type="radio" name="ex_q_${idx}" value="${opt.replace(/"/g, "&quot;")}" />
+                   <span><strong>${String.fromCharCode(65 + oi)})</strong> ${opt}</span>
+                 </label>`
+              ).join("") + `</div>`;
+          html += `
+            <article class="card">
+              <div style="display:flex; justify-content:space-between; gap:0.5rem; margin-bottom:0.4rem;">
+                <span class="tag" style="background:#0f172a; color:#fff;">Quesito ${idx + 1} / ${examQs.length}</span>
+                <span class="tag tag-purple">${q.topicLabel}</span>
+              </div>
+              <div style="font-size:1rem;">${q.promptHtml}</div>
+              ${bodyHtml}
+              <div id="ex-fb-${idx}"></div>
+            </article>
+          `;
+        });
+        html += `<div class="card no-print" style="text-align:center;"><button class="btn btn-primary" id="btnGradeExam" type="button" style="font-size:1rem; padding:0.8rem 1.8rem;">✅ Correggi Verifica &amp; Calcola Voto</button></div>`;
+        area.innerHTML = html;
+
+        document.getElementById("btnGradeExam").addEventListener("click", () => {
+          let ok = 0, ko = 0, om = 0;
+          examQs.forEach((q, idx) => {
+            const isFree = ansMode === "free" && q.isNumeric;
+            let raw = "";
+            if (isFree) {
+              const el = document.querySelector(`.ex-free-inp[data-idx="${idx}"]`);
+              raw = el ? el.value.trim() : "";
+              if (el) el.disabled = true;
+            } else {
+              const sel = document.querySelector(`input[name="ex_q_${idx}"]:checked`);
+              raw = sel ? sel.value : "";
+              document.querySelectorAll(`input[name="ex_q_${idx}"]`).forEach(r => r.disabled = true);
+            }
+            let isOk = false;
+            if (!raw) om++;
+            else { isOk = checkAns(q, raw, isFree); if (isOk) ok++; else ko++; }
+            document.getElementById(`ex-fb-${idx}`).innerHTML = `
+              <div class="feedback-banner ${isOk ? "ok" : "ko"}">
+                <strong>${isOk ? "✅ Esatta" : (!raw ? "⚪ Omessa" : "❌ Errata")}</strong> — Risposta corretta: <strong>${q.correctDisplay}</strong><br/>
+                ${q.expl}
+              </div>
+            `;
+          });
+          const voto10 = ((ok / examQs.length) * 10).toFixed(1).replace(".", ",");
+          const voto30 = Math.round((ok / examQs.length) * 30);
+          document.getElementById("examScoreBanner").innerHTML = `
+            <div class="card" style="background:linear-gradient(135deg,#1e1b4b,#1d4ed8); color:#fff; border:none;">
+              <h3 style="margin:0 0 0.35rem;">Risultato Verifica Elettrochimica &amp; REDOX</h3>
+              <div style="font-size:1.75rem; font-weight:850;">Voto: ${voto10} / 10 &nbsp;(${voto30} / 30)</div>
+              <div style="margin-top:0.35rem;">✅ Esatte: <strong>${ok}</strong> &nbsp;•&nbsp; ❌ Errate: <strong>${ko}</strong> &nbsp;•&nbsp; ⚪ Omesse: <strong>${om}</strong> su ${examQs.length}</div>
+            </div>
+          `;
+          document.getElementById("btnGradeExam").disabled = true;
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+      document.getElementById("btnStartExam").addEventListener("click", startExam);
+
+      // ==================== TAB 6: POTENTIALS TABLE ====================
+      function renderPotentialsTable() {
+        const q = (document.getElementById("potSearch").value || "").trim().toLowerCase();
+        const rows = FULL_POTENTIALS.filter(p => !q || p.half.toLowerCase().includes(q));
+        let html = `<table class="ref-table"><thead><tr><th>Semireazione di Riduzione</th><th>E° (Volt)</th><th>Forza Relativa</th></tr></thead><tbody>`;
+        for (const p of rows) {
+          const isShe = p.E0 === 0;
+          const badge = isShe
+            ? `<span class="tag tag-amber">Riferimento (0,00 V)</span>`
+            : (p.E0 > 0 ? `<span class="tag tag-cathode">Ossidante (tende a ridursi)</span>` : `<span class="tag tag-anode">Riducente (tende a ossidarsi)</span>`);
+          html += `<tr style="${isShe ? "background:#fffbeb; font-weight:750;" : ""}"><td><strong>${p.half}</strong></td><td style="font-weight:800; color:${p.E0 >= 0 ? "var(--cathode)" : "var(--anode)"};">${fmtSign(p.E0)} V</td><td>${badge}</td></tr>`;
+        }
+        html += `</tbody></table>`;
+        document.getElementById("potTableWrap").innerHTML = html;
+      }
+      document.getElementById("potSearch").addEventListener("input", renderPotentialsTable);
+
+      // Initialize all views
+      populateCellSelectors();
+      populateElSystems();
+      populateRedoxSelect();
+      renderNextTrainerQ();
+      renderPotentialsTable();
+    })();
+  </script>
+</body>
+</html>

@@ -5,7 +5,8 @@ Portale didattico interattivo in HTML5 standalone per lo studio dei meccanismi d
 👉 **Portale principale:** https://iperkrusty.github.io/simulatore-reazioni-organiche/  
 👉 **Eserciziario & Simulatore Semestre Filtro:** https://iperkrusty.github.io/simulatore-reazioni-organiche/eserciziario_semestre_filtro.html  
 👉 **Simulatore di Nomenclatura Chimica:** https://iperkrusty.github.io/simulatore-reazioni-organiche/simulatore_nomenclatura.html  
-👉 **Simulatore Acidi, Basi, Idrolisi & Tamponi:** https://iperkrusty.github.io/simulatore-reazioni-organiche/simulatore_acidi_basi_tamponi.html
+👉 **Simulatore Acidi, Basi, Idrolisi & Tamponi:** https://iperkrusty.github.io/simulatore-reazioni-organiche/simulatore_acidi_basi_tamponi.html  
+👉 **Simulatore Elettrochimica & Reazioni REDOX:** https://iperkrusty.github.io/simulatore-reazioni-organiche/simulatore_elettrochimica_redox.html
 
 ---
 
@@ -30,6 +31,14 @@ Banca dati strutturata di **688 quesiti commentati** (**474 di Chimica e Propede
 - **Espansione & Rigenerazione da Ulteriori Fonti (`➕ Fonti & Rigenera`):**
   - Importazione diretta nel browser di file **`.csv`**, **`.json`** e **`.txt`**, incollaggio di nuovi quesiti o inserimento manuale, con esportazione 1-clic del file `banca_dati_semestre_filtro.js` aggiornato.
   - Pipeline locale (`RIGENERA_BANCA_DATI.bat` + `scripts/rigenera_banca_dati.py` + `fonti_config.json`) per aggiungere intere cartelle di nuove fonti (inclusi PDF) e rigenerare automaticamente la banca dati.
+
+---
+
+## ⚡ Simulatore Elettrochimica & Reazioni REDOX (`simulatore_elettrochimica_redox.html`)
+- **Cella Galvanica (Pila) & Potenziale `E°`:** scelta libera di due metalli/semicelle con schema SVG dinamico, determinazione automatica di Anodo (`−`) e Catodo (`+`), calcolo di `ΔE°`, `ΔG°`, `log K_eq`, notazione IUPAC ed equazione di Nernst a 25 °C.
+- **Elettrolisi (Teoria & Pratica):** confronto completo Pila vs. Cella Elettrolitica, sali fusi vs. soluzioni acquose (cloro-soda, Hall-Héroult, raffinazione Cu, galvanostegia) e calcolatore interattivo delle **Leggi di Faraday** (carica `Q`, moli di `e⁻`, massa depositata in g e volumi di gas a STP/25 °C).
+- **Bilanciamento REDOX (Metodo delle Semi-Reazioni):** svolgimento guidato in 6 passaggi (ambiente acido `H⁺` e basico `OH⁻`), con breve confronto rispetto al metodo della variazione del N.O.
+- **Palestra interattiva, Verifica automatica (in `/10` e `/30`) e Tavola ricercabile dei Potenziali Standard `E°`.**
 
 ---
 
