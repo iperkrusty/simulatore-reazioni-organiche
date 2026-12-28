@@ -376,9 +376,9 @@
           <div>
             <label class="field-label" for="redoxEnvFilter">Filtra per Ambiente</label>
             <select id="redoxEnvFilter">
-              <option value="all" selected>Tutti gli ambienti (Acido + Basico)</option>
-              <option value="acido">🔴 Solo Ambiente Acido (H⁺ / H₂O)</option>
-              <option value="basico">🔵 Solo Ambiente Basico (OH⁻ / H₂O)</option>
+              <option value="all" selected>Tutti gli ambienti (24 esempi: 13 Acido + 11 Basico)</option>
+              <option value="acido">🔴 Solo Ambiente Acido (13 esempi — H⁺ / H₂O)</option>
+              <option value="basico">🔵 Solo Ambiente Basico (11 esempi — OH⁻ / H₂O)</option>
             </select>
           </div>
           <div>
@@ -759,6 +759,202 @@
           balanced: "2 Cr(OH)₃ + 3 ClO⁻ + 4 OH⁻ → 2 CrO₄²⁻ + 3 Cl⁻ + 5 H₂O",
           eCount: 6,
           verify: "Atomi: 2 Cr, 3 Cl, 13 O, 10 H • Carica netta: −7 a sx e −7 a dx ✅"
+        },
+        // ==================== ADDITIONAL EXAMPLES FROM PERIODNI.COM ====================
+        {
+          id: "h2o2_disprop", env: "acido", title: "Disproporzionamento dell'acqua ossigenata (H₂O₂)",
+          unbalanced: "H₂O₂ → H₂O + O₂  (ambiente acido)",
+          oxPair: "H₂O₂ → O₂  (O: −1 → 0)",
+          redPair: "H₂O₂ → 2 H₂O  (O: −1 → −2)",
+          step2: "Nella riduzione servono 2 H₂O per bilanciare i 2 atomi di O di H₂O₂: <code>H₂O₂ → 2 H₂O</code>.",
+          step3: "Bilancio H con H⁺:<br/>• Ossidazione: <code>H₂O₂ → O₂ + 2 H⁺</code><br/>• Riduzione: <code>H₂O₂ + 2 H⁺ → 2 H₂O</code>",
+          step4: "Bilancio le cariche con gli elettroni:<br/>• Ossidazione: <code>H₂O₂ → O₂ + 2 H⁺ + 2 e⁻</code><br/>• Riduzione: <code>H₂O₂ + 2 H⁺ + 2 e⁻ → 2 H₂O</code>",
+          step5: "Gli elettroni scambiati sono già uguali (<strong>2 e⁻</strong>). Sommo ed elimino 2 H⁺ e 2 e⁻.",
+          balanced: "2 H₂O₂ → 2 H₂O + O₂",
+          eCount: 2,
+          verify: "Atomi: 4 H, 4 O • Carica netta: 0 a sx e 0 a dx ✅"
+        },
+        {
+          id: "mn_bio3", env: "acido", title: "Manganese(II) + Bismutato (Mn²⁺ + BiO₃⁻)",
+          unbalanced: "Mn²⁺ + BiO₃⁻ → MnO₄⁻ + Bi³⁺  (ambiente acido)",
+          oxPair: "Mn²⁺ → MnO₄⁻  (Mn: +2 → +7)",
+          redPair: "BiO₃⁻ → Bi³⁺  (Bi: +5 → +3)",
+          step2: "Mn e Bi sono già 1 atomo per lato in ciascuna semireazione.",
+          step3: "Bilancio O con H₂O e H con H⁺:<br/>• Ossidazione: <code>Mn²⁺ + 4 H₂O → MnO₄⁻ + 8 H⁺</code><br/>• Riduzione: <code>BiO₃⁻ + 6 H⁺ → Bi³⁺ + 3 H₂O</code>",
+          step4: "Bilancio le cariche con gli elettroni:<br/>• Ossidazione: <code>Mn²⁺ + 4 H₂O → MnO₄⁻ + 8 H⁺ + 5 e⁻</code><br/>• Riduzione: <code>BiO₃⁻ + 6 H⁺ + 2 e⁻ → Bi³⁺ + 3 H₂O</code>",
+          step5: "m.c.m.(5, 2) = <strong>10 e⁻</strong>: ossidazione × 2, riduzione × 5; semplifico H⁺ (30 − 16 = 14) e H₂O (15 − 8 = 7).",
+          balanced: "2 Mn²⁺ + 5 BiO₃⁻ + 14 H⁺ → 2 MnO₄⁻ + 5 Bi³⁺ + 7 H₂O",
+          eCount: 10,
+          verify: "Atomi: 2 Mn, 5 Bi, 15 O, 14 H • Carica netta: +13 a sx e +13 a dx ✅"
+        },
+        {
+          id: "cr2o7_h2c2o4", env: "acido", title: "Dicromato + Acido ossalico (Cr₂O₇²⁻ + H₂C₂O₄)",
+          unbalanced: "Cr₂O₇²⁻ + H₂C₂O₄ → Cr³⁺ + CO₂  (ambiente acido)",
+          oxPair: "H₂C₂O₄ → 2 CO₂  (C: +3 → +4)",
+          redPair: "Cr₂O₇²⁻ → 2 Cr³⁺  (Cr: +6 → +3)",
+          step2: "Bilancio C (×2) e Cr (×2): <code>H₂C₂O₄ → 2 CO₂</code> e <code>Cr₂O₇²⁻ → 2 Cr³⁺</code>.",
+          step3: "Bilancio O con H₂O e H con H⁺:<br/>• Ossidazione: <code>H₂C₂O₄ → 2 CO₂ + 2 H⁺</code><br/>• Riduzione: <code>Cr₂O₇²⁻ + 14 H⁺ → 2 Cr³⁺ + 7 H₂O</code>",
+          step4: "Cariche:<br/>• Ossidazione: <code>H₂C₂O₄ → 2 CO₂ + 2 H⁺ + 2 e⁻</code><br/>• Riduzione: <code>Cr₂O₇²⁻ + 14 H⁺ + 6 e⁻ → 2 Cr³⁺ + 7 H₂O</code>",
+          step5: "m.c.m.(2, 6) = <strong>6 e⁻</strong>: ossidazione × 3, riduzione × 1; semplifico H⁺ (14 − 6 = 8).",
+          balanced: "Cr₂O₇²⁻ + 3 H₂C₂O₄ + 8 H⁺ → 2 Cr³⁺ + 6 CO₂ + 7 H₂O",
+          eCount: 6,
+          verify: "Atomi: 2 Cr, 6 C, 19 O, 14 H • Carica netta: +6 a sx e +6 a dx ✅"
+        },
+        {
+          id: "mn_s2o8", env: "acido", title: "Manganese(II) + Perossodisolfato (Mn²⁺ + S₂O₈²⁻)",
+          unbalanced: "Mn²⁺ + S₂O₈²⁻ → MnO₄⁻ + HSO₄⁻  (ambiente acido)",
+          oxPair: "Mn²⁺ → MnO₄⁻  (Mn: +2 → +7)",
+          redPair: "S₂O₈²⁻ → 2 HSO₄⁻  (O perossidico: −1 → −2)",
+          step2: "Bilancio lo zolfo nella riduzione: <code>S₂O₈²⁻ → 2 HSO₄⁻</code> (2 S e 8 O già bilanciati!).",
+          step3: "Bilancio O e H:<br/>• Ossidazione: <code>Mn²⁺ + 4 H₂O → MnO₄⁻ + 8 H⁺</code><br/>• Riduzione: <code>S₂O₈²⁻ + 2 H⁺ → 2 HSO₄⁻</code>",
+          step4: "Cariche:<br/>• Ossidazione: <code>Mn²⁺ + 4 H₂O → MnO₄⁻ + 8 H⁺ + 5 e⁻</code><br/>• Riduzione: <code>S₂O₈²⁻ + 2 H⁺ + 2 e⁻ → 2 HSO₄⁻</code>",
+          step5: "m.c.m.(5, 2) = <strong>10 e⁻</strong>: ossidazione × 2, riduzione × 5; semplifico H⁺ (16 − 10 = 6 a destra).",
+          balanced: "2 Mn²⁺ + 5 S₂O₈²⁻ + 8 H₂O → 2 MnO₄⁻ + 10 HSO₄⁻ + 6 H⁺",
+          eCount: 10,
+          verify: "Atomi: 2 Mn, 10 S, 48 O, 16 H • Carica netta: −6 a sx e −6 a dx ✅"
+        },
+        {
+          id: "etoh_cr2o7", env: "acido", title: "Etanolo + Dicromato (Test dell'etilometro)",
+          unbalanced: "CH₃CH₂OH + Cr₂O₇²⁻ → CH₃COOH + Cr³⁺  (ambiente acido)",
+          oxPair: "CH₃CH₂OH → CH₃COOH  (C alcolico: −1 → +3)",
+          redPair: "Cr₂O₇²⁻ → 2 Cr³⁺  (Cr: +6 → +3)",
+          step2: "Bilancio il cromo nella riduzione: <code>Cr₂O₇²⁻ → 2 Cr³⁺</code> (i 2 C dell'etanolo sono già bilanciati).",
+          step3: "Bilancio O con H₂O e H con H⁺:<br/>• Ossidazione: <code>CH₃CH₂OH + H₂O → CH₃COOH + 4 H⁺</code><br/>• Riduzione: <code>Cr₂O₇²⁻ + 14 H⁺ → 2 Cr³⁺ + 7 H₂O</code>",
+          step4: "Cariche:<br/>• Ossidazione: <code>CH₃CH₂OH + H₂O → CH₃COOH + 4 H⁺ + 4 e⁻</code><br/>• Riduzione: <code>Cr₂O₇²⁻ + 14 H⁺ + 6 e⁻ → 2 Cr³⁺ + 7 H₂O</code>",
+          step5: "m.c.m.(4, 6) = <strong>12 e⁻</strong>: ossidazione × 3, riduzione × 2; semplifico H⁺ (28 − 12 = 16) e H₂O (14 − 3 = 11).",
+          balanced: "3 CH₃CH₂OH + 2 Cr₂O₇²⁻ + 16 H⁺ → 3 CH₃COOH + 4 Cr³⁺ + 11 H₂O",
+          eCount: 12,
+          verify: "Atomi: 6 C, 4 Cr, 17 O, 34 H • Carica netta: +12 a sx e +12 a dx ✅"
+        },
+        {
+          id: "zn_no3_nh4", env: "acido", title: "Zinco + Nitrato → Ione ammonio (Zn + HNO₃ molto diluito)",
+          unbalanced: "Zn + NO₃⁻ → Zn²⁺ + NH₄⁺  (ambiente acido)",
+          oxPair: "Zn → Zn²⁺  (Zn: 0 → +2)",
+          redPair: "NO₃⁻ → NH₄⁺  (N: +5 → −3)",
+          step2: "Zn e N sono già bilanciati (1 per lato).",
+          step3: "Riduzione: 3 O a sx → 3 H₂O a dx, poi servono 4 + 6 = 10 H⁺ a sx:<br/><code>NO₃⁻ + 10 H⁺ → NH₄⁺ + 3 H₂O</code>",
+          step4: "Cariche:<br/>• Ossidazione: <code>Zn → Zn²⁺ + 2 e⁻</code><br/>• Riduzione: sx (+9), dx (+1) → <code>NO₃⁻ + 10 H⁺ + 8 e⁻ → NH₄⁺ + 3 H₂O</code>",
+          step5: "m.c.m.(2, 8) = <strong>8 e⁻</strong>: moltiplico l'ossidazione × 4 e sommo.",
+          balanced: "4 Zn + NO₃⁻ + 10 H⁺ → 4 Zn²⁺ + NH₄⁺ + 3 H₂O",
+          eCount: 8,
+          verify: "Atomi: 4 Zn, 1 N, 3 O, 10 H • Carica netta: +9 a sx e +9 a dx ✅"
+        },
+        {
+          id: "p4_no3", env: "acido", title: "Fosforo bianco + Acido nitrico (P₄ + NO₃⁻)",
+          unbalanced: "P₄ + NO₃⁻ → H₃PO₄ + NO  (ambiente acido)",
+          oxPair: "P₄ → 4 H₃PO₄  (P: 0 → +5)",
+          redPair: "NO₃⁻ → NO  (N: +5 → +2)",
+          step2: "Bilancio il fosforo: <code>P₄ → 4 H₃PO₄</code>.",
+          step3: "Bilancio O e H:<br/>• Ossidazione: <code>P₄ + 16 H₂O → 4 H₃PO₄ + 20 H⁺</code><br/>• Riduzione: <code>NO₃⁻ + 4 H⁺ → NO + 2 H₂O</code>",
+          step4: "Cariche:<br/>• Ossidazione: <code>P₄ + 16 H₂O → 4 H₃PO₄ + 20 H⁺ + 20 e⁻</code><br/>• Riduzione: <code>NO₃⁻ + 4 H⁺ + 3 e⁻ → NO + 2 H₂O</code>",
+          step5: "m.c.m.(20, 3) = <strong>60 e⁻</strong>: ossidazione × 3, riduzione × 20; semplifico H⁺ (80 − 60 = 20) e H₂O (48 − 40 = 8).",
+          balanced: "3 P₄ + 20 NO₃⁻ + 20 H⁺ + 8 H₂O → 12 H₃PO₄ + 20 NO",
+          eCount: 60,
+          verify: "Atomi: 12 P, 20 N, 68 O, 36 H • Carica netta: 0 a sx e 0 a dx ✅"
+        },
+        {
+          id: "i_clo_base", env: "basico", title: "Ioduro + Ipoclorito in ambiente alcalino (I⁻ + ClO⁻)",
+          unbalanced: "I⁻ + ClO⁻ → I₂ + Cl⁻  (ambiente basico)",
+          oxPair: "2 I⁻ → I₂  (I: −1 → 0)",
+          redPair: "ClO⁻ → Cl⁻  (Cl: +1 → −1)",
+          step2: "Bilancio lo iodio: <code>2 I⁻ → I₂</code>.",
+          step3: "Riduzione in ambiente basico: 1 O in eccesso a sx → aggiungo H₂O a sx e 2 OH⁻ a dx:<br/><code>ClO⁻ + H₂O → Cl⁻ + 2 OH⁻</code>",
+          step4: "Cariche:<br/>• Ossidazione: <code>2 I⁻ → I₂ + 2 e⁻</code><br/>• Riduzione: <code>ClO⁻ + H₂O + 2 e⁻ → Cl⁻ + 2 OH⁻</code>",
+          step5: "Gli elettroni sono già uguali (<strong>2 e⁻</strong>). Sommo direttamente le due semireazioni.",
+          balanced: "2 I⁻ + ClO⁻ + H₂O → I₂ + Cl⁻ + 2 OH⁻",
+          eCount: 2,
+          verify: "Atomi: 2 I, 1 Cl, 2 O, 2 H • Carica netta: −3 a sx e −3 a dx ✅"
+        },
+        {
+          id: "mno4_so3_base", env: "basico", title: "Permanganato + Solfito in ambiente alcalino",
+          unbalanced: "MnO₄⁻ + SO₃²⁻ → MnO₂ + SO₄²⁻  (ambiente basico)",
+          oxPair: "SO₃²⁻ → SO₄²⁻  (S: +4 → +6)",
+          redPair: "MnO₄⁻ → MnO₂  (Mn: +7 → +4)",
+          step2: "Mn e S sono già 1 per lato.",
+          step3: "Ambiente basico:<br/>• Ossidazione: <code>SO₃²⁻ + 2 OH⁻ → SO₄²⁻ + H₂O</code><br/>• Riduzione: <code>MnO₄⁻ + 2 H₂O → MnO₂ + 4 OH⁻</code>",
+          step4: "Cariche:<br/>• Ossidazione: <code>SO₃²⁻ + 2 OH⁻ → SO₄²⁻ + H₂O + 2 e⁻</code><br/>• Riduzione: <code>MnO₄⁻ + 2 H₂O + 3 e⁻ → MnO₂ + 4 OH⁻</code>",
+          step5: "m.c.m.(2, 3) = <strong>6 e⁻</strong>: ossidazione × 3, riduzione × 2; semplifico H₂O (4 − 3 = 1) e OH⁻ (8 − 6 = 2).",
+          balanced: "2 MnO₄⁻ + 3 SO₃²⁻ + H₂O → 2 MnO₂ + 3 SO₄²⁻ + 2 OH⁻",
+          eCount: 6,
+          verify: "Atomi: 2 Mn, 3 S, 18 O, 2 H • Carica netta: −8 a sx e −8 a dx ✅"
+        },
+        {
+          id: "mno4_br_base", env: "basico", title: "Permanganato + Bromuro → Bromato in ambiente alcalino",
+          unbalanced: "MnO₄⁻ + Br⁻ → MnO₂ + BrO₃⁻  (ambiente basico)",
+          oxPair: "Br⁻ → BrO₃⁻  (Br: −1 → +5)",
+          redPair: "MnO₄⁻ → MnO₂  (Mn: +7 → +4)",
+          step2: "Mn e Br sono già 1 per lato.",
+          step3: "Ambiente basico:<br/>• Ossidazione: <code>Br⁻ + 6 OH⁻ → BrO₃⁻ + 3 H₂O</code><br/>• Riduzione: <code>MnO₄⁻ + 2 H₂O → MnO₂ + 4 OH⁻</code>",
+          step4: "Cariche:<br/>• Ossidazione: <code>Br⁻ + 6 OH⁻ → BrO₃⁻ + 3 H₂O + 6 e⁻</code><br/>• Riduzione: <code>MnO₄⁻ + 2 H₂O + 3 e⁻ → MnO₂ + 4 OH⁻</code>",
+          step5: "m.c.m.(6, 3) = <strong>6 e⁻</strong>: ossidazione × 1, riduzione × 2; semplifico H₂O (4 − 3 = 1) e OH⁻ (8 − 6 = 2).",
+          balanced: "2 MnO₄⁻ + Br⁻ + H₂O → 2 MnO₂ + BrO₃⁻ + 2 OH⁻",
+          eCount: 6,
+          verify: "Atomi: 2 Mn, 1 Br, 9 O, 2 H • Carica netta: −3 a sx e −3 a dx ✅"
+        },
+        {
+          id: "zn_no3_base", env: "basico", title: "Zinco + Nitrato → Tetraidrossozincato + Ammoniaca",
+          unbalanced: "Zn + NO₃⁻ → Zn(OH)₄²⁻ + NH₃  (ambiente basico)",
+          oxPair: "Zn → Zn(OH)₄²⁻  (Zn: 0 → +2)",
+          redPair: "NO₃⁻ → NH₃  (N: +5 → −3)",
+          step2: "Zn e N sono già bilanciati (1 per lato).",
+          step3: "Ambiente basico:<br/>• Ossidazione: <code>Zn + 4 OH⁻ → Zn(OH)₄²⁻</code><br/>• Riduzione: <code>NO₃⁻ + 6 H₂O → NH₃ + 9 OH⁻</code>",
+          step4: "Cariche:<br/>• Ossidazione: <code>Zn + 4 OH⁻ → Zn(OH)₄²⁻ + 2 e⁻</code><br/>• Riduzione: <code>NO₃⁻ + 6 H₂O + 8 e⁻ → NH₃ + 9 OH⁻</code>",
+          step5: "m.c.m.(2, 8) = <strong>8 e⁻</strong>: ossidazione × 4, riduzione × 1; semplifico OH⁻ (16 − 9 = 7 a sx).",
+          balanced: "4 Zn + NO₃⁻ + 7 OH⁻ + 6 H₂O → 4 Zn(OH)₄²⁻ + NH₃",
+          eCount: 8,
+          verify: "Atomi: 4 Zn, 1 N, 16 O, 19 H • Carica netta: −8 a sx e −8 a dx ✅"
+        },
+        {
+          id: "pboh4_clo_base", env: "basico", title: "Tetraidrossoplumbito + Ipoclorito in ambiente alcalino",
+          unbalanced: "Pb(OH)₄²⁻ + ClO⁻ → PbO₂ + Cl⁻  (ambiente basico)",
+          oxPair: "Pb(OH)₄²⁻ → PbO₂  (Pb: +2 → +4)",
+          redPair: "ClO⁻ → Cl⁻  (Cl: +1 → −1)",
+          step2: "Pb e Cl sono già 1 per lato.",
+          step3: "Ambiente basico:<br/>• Ossidazione: <code>Pb(OH)₄²⁻ → PbO₂ + 2 H₂O</code><br/>• Riduzione: <code>ClO⁻ + H₂O → Cl⁻ + 2 OH⁻</code>",
+          step4: "Cariche:<br/>• Ossidazione: <code>Pb(OH)₄²⁻ → PbO₂ + 2 H₂O + 2 e⁻</code><br/>• Riduzione: <code>ClO⁻ + H₂O + 2 e⁻ → Cl⁻ + 2 OH⁻</code>",
+          step5: "Gli elettroni sono già uguali (<strong>2 e⁻</strong>). Sommo e semplifico H₂O (2 − 1 = 1 a destra).",
+          balanced: "Pb(OH)₄²⁻ + ClO⁻ → PbO₂ + Cl⁻ + H₂O + 2 OH⁻",
+          eCount: 2,
+          verify: "Atomi: 1 Pb, 1 Cl, 5 O, 4 H • Carica netta: −3 a sx e −3 a dx ✅"
+        },
+        {
+          id: "h2o2_clo4_base", env: "basico", title: "Acqua ossigenata + Perclorato in ambiente alcalino",
+          unbalanced: "H₂O₂ + ClO₄⁻ → O₂ + ClO₂⁻  (ambiente basico)",
+          oxPair: "H₂O₂ → O₂  (O: −1 → 0)",
+          redPair: "ClO₄⁻ → ClO₂⁻  (Cl: +7 → +3)",
+          step2: "Atomi di Cl già bilanciati (1 per lato).",
+          step3: "Ambiente basico:<br/>• Ossidazione: <code>H₂O₂ + 2 OH⁻ → O₂ + 2 H₂O</code><br/>• Riduzione: <code>ClO₄⁻ + 2 H₂O → ClO₂⁻ + 4 OH⁻</code>",
+          step4: "Cariche:<br/>• Ossidazione: <code>H₂O₂ + 2 OH⁻ → O₂ + 2 H₂O + 2 e⁻</code><br/>• Riduzione: <code>ClO₄⁻ + 2 H₂O + 4 e⁻ → ClO₂⁻ + 4 OH⁻</code>",
+          step5: "m.c.m.(2, 4) = <strong>4 e⁻</strong>: ossidazione × 2, riduzione × 1; gli 4 OH⁻ si eliminano e H₂O si semplifica (4 − 2 = 2).",
+          balanced: "2 H₂O₂ + ClO₄⁻ → 2 O₂ + ClO₂⁻ + 2 H₂O",
+          eCount: 4,
+          verify: "Atomi: 1 Cl, 8 O, 4 H • Carica netta: −1 a sx e −1 a dx ✅"
+        },
+        {
+          id: "ch3oh_mno4_base", env: "basico", title: "Metanolo + Permanganato → Carbonato + Manganato",
+          unbalanced: "CH₃OH + MnO₄⁻ → CO₃²⁻ + MnO₄²⁻  (ambiente basico)",
+          oxPair: "CH₃OH → CO₃²⁻  (C: −2 → +4)",
+          redPair: "MnO₄⁻ → MnO₄²⁻  (Mn: +7 → +6)",
+          step2: "C e Mn sono già 1 per lato.",
+          step3: "Ambiente basico:<br/>• Ossidazione: <code>CH₃OH + 8 OH⁻ → CO₃²⁻ + 6 H₂O</code><br/>• Riduzione: nessun O o H da aggiungere (<code>MnO₄⁻ → MnO₄²⁻</code>).",
+          step4: "Cariche:<br/>• Ossidazione: <code>CH₃OH + 8 OH⁻ → CO₃²⁻ + 6 H₂O + 6 e⁻</code><br/>• Riduzione: <code>MnO₄⁻ + 1 e⁻ → MnO₄²⁻</code>",
+          step5: "m.c.m.(6, 1) = <strong>6 e⁻</strong>: moltiplico la riduzione × 6 e sommo.",
+          balanced: "CH₃OH + 6 MnO₄⁻ + 8 OH⁻ → CO₃²⁻ + 6 MnO₄²⁻ + 6 H₂O",
+          eCount: 6,
+          verify: "Atomi: 1 C, 6 Mn, 33 O, 12 H • Carica netta: −14 a sx e −14 a dx ✅"
+        },
+        {
+          id: "n2h4_fecn6_base", env: "basico", title: "Idrazina + Esacianoferrato(III) in ambiente alcalino",
+          unbalanced: "N₂H₄ + Fe(CN)₆³⁻ → N₂ + Fe(CN)₆⁴⁻  (ambiente basico)",
+          oxPair: "N₂H₄ → N₂  (N: −2 → 0)",
+          redPair: "Fe(CN)₆³⁻ → Fe(CN)₆⁴⁻  (Fe: +3 → +2)",
+          step2: "Atomi di N e Fe già bilanciati in ciascuna semireazione.",
+          step3: "Ambiente basico:<br/>• Ossidazione: <code>N₂H₄ + 4 OH⁻ → N₂ + 4 H₂O</code><br/>• Riduzione: già bilanciata in massa.",
+          step4: "Cariche:<br/>• Ossidazione: <code>N₂H₄ + 4 OH⁻ → N₂ + 4 H₂O + 4 e⁻</code><br/>• Riduzione: <code>Fe(CN)₆³⁻ + 1 e⁻ → Fe(CN)₆⁴⁻</code>",
+          step5: "m.c.m.(4, 1) = <strong>4 e⁻</strong>: moltiplico la riduzione × 4 e sommo.",
+          balanced: "N₂H₄ + 4 Fe(CN)₆³⁻ + 4 OH⁻ → N₂ + 4 Fe(CN)₆⁴⁻ + 4 H₂O",
+          eCount: 4,
+          verify: "Atomi: 4 Fe, 24 C, 26 N, 4 O, 8 H • Carica netta: −16 a sx e −16 a dx ✅"
         }
       ];
 
